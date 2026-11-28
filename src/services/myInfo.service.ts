@@ -98,9 +98,9 @@ export const contactService = {
 }
 
 export const avatarService = {
-  getAvatar: async (): Promise<Blob> => {
+  getAvatar: async (): Promise<BaseVo<AvatarVo>> => {
     const url = `${basePath}/avatar`
-    return api.get(url, { responseType: 'blob' })
+    return api.get(url)
   },
   uploadAvatar: async (file: File): Promise<BaseVo<void>> => {
     const url = `${basePath}/avatar`

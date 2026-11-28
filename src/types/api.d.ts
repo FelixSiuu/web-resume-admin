@@ -68,6 +68,11 @@ declare interface LoginVo {
   xsrfToken: string
 }
 
+/** Full image URL from GET /myInfo/avatar. Avatars are stored on Aliyun OSS. */
+declare interface AvatarVo {
+  url: string
+}
+
 /** Cooldown seconds (`cd`) from POST /auth/forgot-password and GET /auth/delete-token. */
 declare interface CoolDownVo {
   cd: number

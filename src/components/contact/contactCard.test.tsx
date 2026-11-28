@@ -15,7 +15,6 @@ vi.mock('@/utils/avatar', async () => {
 const updateContactMock = vi.fn()
 const uploadAvatarMock = vi.fn()
 const removeAvatarMock = vi.fn()
-const refetchAvatarMock = vi.fn()
 let mockData: Contact | undefined
 let mockAvatarPreview: string | null
 
@@ -35,8 +34,7 @@ vi.mock('@/hooks/useAvatarHooks', () => ({
     uploadAvatar: uploadAvatarMock,
     isUploadingAvatar: false,
     removeAvatar: removeAvatarMock,
-    isRemovingAvatar: false,
-    refetchAvatar: refetchAvatarMock
+    isRemovingAvatar: false
   })
 }))
 
@@ -47,7 +45,6 @@ describe('ContactCard', () => {
     updateContactMock.mockClear()
     uploadAvatarMock.mockClear()
     removeAvatarMock.mockClear()
-    refetchAvatarMock.mockClear()
   })
 
   it('submits normalized contact payload', async () => {
@@ -150,9 +147,29 @@ describe('ContactCard', () => {
     })
   })
 
-  it('uploads avatar successfully and refetches preview', async () => {
+  it('accepts jpg and jpeg, and rejects webp', async () => {
+    const { container } = render(<ContactCard />)
+    const input = container.querySelector('input[type="file"]') as HTMLInputElement
+
+    expect(input.accept).toBe('.jpg,.jpeg,.png,image/jpeg,image/png')
+    expect(screen.getByText('Allowed formats: JPG / JPEG / PNG, max 2MB.')).toBeInTheDocument()
+
+    const user = userEvent.setup()
+    await user.upload(input, new File(['avatar'], 'avatar.webp', { type: 'image/webp' }))
+
+    await waitFor(() => {
+      expect(uploadAvatarMock).not.toHaveBeenCalled()
+    })
+
+    await user.upload(input, new File(['avatar'], 'avatar.jpeg', { type: 'image/jpeg' }))
+
+    await waitFor(() => {
+      expect(uploadAvatarMock).toHaveBeenCalledTimes(1)
+    })
+  })
+
+  it('uploads avatar successfully without a manual preview refetch', async () => {
     uploadAvatarMock.mockResolvedValueOnce(undefined)
-    refetchAvatarMock.mockResolvedValueOnce(undefined)
 
     const user = userEvent.setup()
     const { container } = render(<ContactCard />)
@@ -163,7 +180,6 @@ describe('ContactCard', () => {
 
     await waitFor(() => {
       expect(uploadAvatarMock).toHaveBeenCalledTimes(1)
-      expect(refetchAvatarMock).toHaveBeenCalledTimes(1)
     })
   })
 
@@ -180,7 +196,5 @@ describe('ContactCard', () => {
     await waitFor(() => {
       expect(uploadAvatarMock).toHaveBeenCalledTimes(1)
     })
-
-    expect(refetchAvatarMock).not.toHaveBeenCalled()
   })
 })
