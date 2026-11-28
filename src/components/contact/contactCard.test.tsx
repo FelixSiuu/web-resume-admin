@@ -147,6 +147,27 @@ describe('ContactCard', () => {
     })
   })
 
+  it('accepts jpg and jpeg, and rejects webp', async () => {
+    const { container } = render(<ContactCard />)
+    const input = container.querySelector('input[type="file"]') as HTMLInputElement
+
+    expect(input.accept).toBe('.jpg,.jpeg,.png,image/jpeg,image/png')
+    expect(screen.getByText('Allowed formats: JPG / JPEG / PNG, max 2MB.')).toBeInTheDocument()
+
+    const user = userEvent.setup()
+    await user.upload(input, new File(['avatar'], 'avatar.webp', { type: 'image/webp' }))
+
+    await waitFor(() => {
+      expect(uploadAvatarMock).not.toHaveBeenCalled()
+    })
+
+    await user.upload(input, new File(['avatar'], 'avatar.jpeg', { type: 'image/jpeg' }))
+
+    await waitFor(() => {
+      expect(uploadAvatarMock).toHaveBeenCalledTimes(1)
+    })
+  })
+
   it('uploads avatar successfully without a manual preview refetch', async () => {
     uploadAvatarMock.mockResolvedValueOnce(undefined)
 

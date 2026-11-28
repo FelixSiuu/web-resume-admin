@@ -193,7 +193,7 @@ export default function ContactCard() {
             {avatarPreview ? <img src={avatarPreview} alt="Avatar preview" className="h-24 w-24 rounded-full object-cover border border-gray-200" /> : <Avatar size={96}>N/A</Avatar>}
 
             <div className="flex flex-wrap items-center gap-3">
-              <Upload accept="image/jpeg,image/png,image/webp" showUploadList={false} beforeUpload={handleBeforeUpload} customRequest={handleAvatarUpload} disabled={avatarActionLoading}>
+              <Upload accept=".jpg,.jpeg,.png,image/jpeg,image/png" showUploadList={false} beforeUpload={handleBeforeUpload} customRequest={handleAvatarUpload} disabled={avatarActionLoading}>
                 <Button type="primary" loading={isUploadingAvatar}>
                   Upload Avatar
                 </Button>
@@ -209,7 +209,7 @@ export default function ContactCard() {
             </div>
           </div>
 
-          <p className="mt-3 text-xs text-gray-500">Allowed formats: JPG / PNG / WEBP, max 2MB.</p>
+          <p className="mt-3 text-xs text-gray-500">Allowed formats: JPG / JPEG / PNG, max 2MB.</p>
         </div>
 
         <Divider />
