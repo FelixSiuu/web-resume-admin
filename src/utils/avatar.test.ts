@@ -90,7 +90,7 @@ describe('cropAvatarToSquare', () => {
     return { toBlob, drawImage }
   }
 
-  it('re-encodes a cropped JPEG at quality 0.85 and keeps the jpeg type', async () => {
+  it('re-encodes a cropped JPEG at quality 0.9 and keeps the jpeg type', async () => {
     stubImage(400, 300)
     const { toBlob, drawImage } = stubCanvas()
     const file = createFile('image/jpeg', 128, 'photo.jpeg')
@@ -99,7 +99,7 @@ describe('cropAvatarToSquare', () => {
 
     expect(drawImage).toHaveBeenCalledWith(expect.any(Object), 50, 0, 300, 300, 0, 0, 300, 300)
     expect(toBlob).toHaveBeenCalledWith(expect.any(Function), 'image/jpeg', JPEG_AVATAR_QUALITY)
-    expect(JPEG_AVATAR_QUALITY).toBe(0.85)
+    expect(JPEG_AVATAR_QUALITY).toBe(0.9)
     expect(cropped.type).toBe('image/jpeg')
     expect(cropped.name).toBe('photo.jpeg')
   })

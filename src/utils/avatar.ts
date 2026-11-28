@@ -4,8 +4,8 @@ export const MAX_AVATAR_SIZE = 2 * MB
 export const ALLOWED_AVATAR_TYPES = ['image/jpeg', 'image/png'] as const
 export const ALLOWED_AVATAR_EXTENSIONS = ['jpg', 'jpeg', 'png'] as const
 /**
- * Canvas JPEG quality passed to toBlob. 1 re-encodes near-losslessly and inflates a
- * compressed photo; 0.85 stays visually clean without that jump. PNG export ignores this.
+ * Canvas JPEG quality passed to toBlob. Quality 1 re-encodes near-losslessly and inflates a
+ * compressed photo. PNG export ignores this argument and stays lossless.
  */
 export const JPEG_AVATAR_QUALITY = 0.90
 
