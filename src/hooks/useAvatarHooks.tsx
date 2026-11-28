@@ -1,42 +1,33 @@
-import { useEffect, useMemo } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { avatarService } from '@/services/myInfo.service'
+
+const avatarPreviewFromBody = (body: BaseVo<AvatarVo>): string | null => {
+  if (!body.isSuccess || body.data == null) return null
+  const url = body.data.url.trim()
+  return url.length > 0 ? url : null
+}
 
 export default function useAvatarHooks() {
   const queryClient = useQueryClient()
 
   /**
-   * 獲取頭像預覽
+   * 獲取頭像預覽（BaseVo<AvatarVo> 的 data.url）
    */
   const {
-    data: avatarBlob = null,
+    data: avatarPreview = null,
     isLoading: isAvatarLoading,
     refetch: refetchAvatar
-  } = useQuery<Blob | null>({
+  } = useQuery<string | null>({
     queryKey: ['getAvatar'],
     queryFn: async () => {
       try {
-        const blob = await avatarService.getAvatar()
-        if (!blob || blob.size === 0) return null
-        return blob
+        const body = await avatarService.getAvatar()
+        return avatarPreviewFromBody(body)
       } catch {
         return null
       }
     }
   })
-
-  const avatarPreview = useMemo(() => {
-    if (!avatarBlob) return null
-    return URL.createObjectURL(avatarBlob)
-  }, [avatarBlob])
-
-  useEffect(() => {
-    return () => {
-      if (avatarPreview) {
-        URL.revokeObjectURL(avatarPreview)
-      }
-    }
-  }, [avatarPreview])
 
   /**
    * 上傳頭像
