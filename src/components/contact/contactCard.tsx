@@ -97,7 +97,7 @@ export default function ContactCard() {
   const [messageApi, contextHolder] = message.useMessage()
   const [form] = Form.useForm<ContactFormValues>()
   const { data, isLoading, updateContact, isUpdateLoading } = useContactHooks()
-  const { avatarPreview, uploadAvatar, isUploadingAvatar, removeAvatar, isRemovingAvatar, refetchAvatar, isAvatarLoading } = useAvatarHooks()
+  const { avatarPreview, uploadAvatar, isUploadingAvatar, removeAvatar, isRemovingAvatar, isAvatarLoading } = useAvatarHooks()
 
   useEffect(() => {
     form.setFieldsValue(toFormValues(data))
@@ -159,7 +159,6 @@ export default function ContactCard() {
     try {
       const croppedFile = await cropAvatarToSquare(avatarFile)
       await uploadAvatar(croppedFile)
-      await refetchAvatar()
       messageApi.success('Avatar uploaded successfully!')
       options.onSuccess?.({}, new XMLHttpRequest())
     } catch (error) {
@@ -172,7 +171,6 @@ export default function ContactCard() {
   const handleRemoveAvatar = async () => {
     try {
       await removeAvatar()
-      await refetchAvatar()
       messageApi.success('Avatar removed successfully!')
     } catch (error) {
       if (error instanceof Error) {

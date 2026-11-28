@@ -59,17 +59,23 @@ describe('useAvatarHooks', () => {
   it('keeps the empty avatar when url is missing or blank', async () => {
     getAvatarMock.mockResolvedValue(success('   '))
 
-    const { result } = renderHook(() => useAvatarHooks(), { wrapper: createWrapper() })
+    const blank = renderHook(() => useAvatarHooks(), { wrapper: createWrapper() })
 
     await waitFor(() => {
       expect(getAvatarMock).toHaveBeenCalled()
     })
-    expect(result.current.avatarPreview).toBeNull()
+    expect(blank.result.current.avatarPreview).toBeNull()
+    blank.unmount()
 
+    getAvatarMock.mockClear()
     getAvatarMock.mockResolvedValue({ isSuccess: true, code: 'OK', message: 'ok', data: { url: '' } })
-    await result.current.refetchAvatar()
 
-    expect(result.current.avatarPreview).toBeNull()
+    const empty = renderHook(() => useAvatarHooks(), { wrapper: createWrapper() })
+
+    await waitFor(() => {
+      expect(getAvatarMock).toHaveBeenCalled()
+    })
+    expect(empty.result.current.avatarPreview).toBeNull()
   })
 
   it('keeps the empty avatar when GET returns a failure BaseVo', async () => {
@@ -111,8 +117,12 @@ describe('useAvatarHooks', () => {
       expect(result.current.avatarPreview).toBe('https://oss.example.com/avatars/felix.png')
     })
 
+    const getsBeforeUpload = getAvatarMock.mock.calls.length
     await expect(result.current.uploadAvatar(file)).resolves.toBeUndefined()
     expect(uploadAvatarMock).toHaveBeenCalledWith(file)
+    await waitFor(() => {
+      expect(getAvatarMock.mock.calls.length).toBeGreaterThan(getsBeforeUpload)
+    })
 
     await expect(result.current.removeAvatar()).rejects.toThrow('delete failed')
     expect(deleteAvatarMock).toHaveBeenCalledWith()

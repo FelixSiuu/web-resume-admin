@@ -15,8 +15,7 @@ export default function useAvatarHooks() {
    */
   const {
     data: avatarPreview = null,
-    isLoading: isAvatarLoading,
-    refetch: refetchAvatar
+    isLoading: isAvatarLoading
   } = useQuery<string | null>({
     queryKey: ['getAvatar'],
     queryFn: async () => {
@@ -58,7 +57,6 @@ export default function useAvatarHooks() {
   return {
     avatarPreview,
     isAvatarLoading,
-    refetchAvatar,
     uploadAvatar,
     isUploadingAvatar,
     removeAvatar,
