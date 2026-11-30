@@ -73,9 +73,14 @@ declare interface AvatarVo {
   url: string
 }
 
-/** Cooldown seconds (`cd`) from POST /auth/forgot-password and GET /auth/delete-token. */
+/**
+ * Cooldown seconds (`cd`) from POST /auth/forgot-password and GET /auth/delete-token.
+ * `email` is optional. GET /auth/delete-token sets it to a backend-masked address after a
+ * successful send, and to null when the send fails. It is omitted for forgot-password.
+ */
 declare interface CoolDownVo {
   cd: number
+  email?: string | null
 }
 
 declare type SocialLinkPlatform = 'github' | 'linkedin'

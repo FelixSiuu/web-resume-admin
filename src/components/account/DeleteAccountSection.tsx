@@ -29,6 +29,13 @@ const cooldownSecondsFrom = (data: CoolDownVo | null | undefined): number | unde
 
 const toNotice = (message: string, tone: Notice['tone']): Notice | null => (message ? { message, tone } : null)
 
+/** Use the backend mask as-is. Null, missing, or blank means there is nothing to append. */
+const concreteMaskedEmail = (data: CoolDownVo | null | undefined): string | null => {
+  if (!data || typeof data.email !== 'string') return null
+  const value = data.email.trim()
+  return value.length > 0 ? value : null
+}
+
 const isValidateError = (error: unknown): error is { errorFields: unknown } =>
   typeof error === 'object' && error !== null && 'errorFields' in error
 
@@ -46,6 +53,7 @@ const DeleteAccountSection = () => {
   const [notice, setNotice] = useState<Notice | null>(null)
   const [showUnverifiedPrompt, setShowUnverifiedPrompt] = useState(false)
   const [cooldownSeconds, setCooldownSeconds] = useState(0)
+  const [maskedEmail, setMaskedEmail] = useState<string | null>(null)
 
   const busy = isPendingRequestDeleteToken || isPendingDeleteAccount
   const hasCode = typeof codeValue === 'string' && codeValue.trim().length > 0
@@ -75,6 +83,7 @@ const DeleteAccountSection = () => {
     setNotice(null)
     setShowUnverifiedPrompt(false)
     setCooldownSeconds(0)
+    setMaskedEmail(null)
     form.resetFields()
   }
 
@@ -115,11 +124,13 @@ const DeleteAccountSection = () => {
       if (result.isSuccess) {
         applyCooldown(result.data)
         setNotice(toNotice(result.message, 'default'))
+        setMaskedEmail(concreteMaskedEmail(result.data))
         setShowUnverifiedPrompt(false)
         setStep('verify')
         return
       }
 
+      setMaskedEmail(null)
       const seconds = cooldownSecondsFrom(result.data)
       if (seconds !== undefined) {
         setCooldownSeconds(seconds)
@@ -139,6 +150,7 @@ const DeleteAccountSection = () => {
     } catch (error) {
       if (generation !== requestGeneration.current) return
       const errorText = error instanceof Error ? error.message : 'Failed to send verification code'
+      setMaskedEmail(null)
       setNotice({ message: errorText, tone: 'danger' })
       if (startedOnConfirm) setShowUnverifiedPrompt(false)
     } finally {
@@ -219,8 +231,19 @@ const DeleteAccountSection = () => {
             {notice && (
               <Paragraph type={notice.tone === 'danger' ? 'danger' : undefined}>
                 {notice.message}
+                {maskedEmail ? (
+                  <>
+                    {' '}
+                    <strong>{maskedEmail}</strong>
+                  </>
+                ) : null}
               </Paragraph>
             )}
+            {!notice && maskedEmail ? (
+              <Paragraph>
+                <strong>{maskedEmail}</strong>
+              </Paragraph>
+            ) : null}
             <Paragraph>This action cannot be undone.</Paragraph>
             <Form form={form} layout="vertical" requiredMark={false} autoComplete="off" disabled={busy} onFinish={() => void handleDelete()}>
               <Form.Item

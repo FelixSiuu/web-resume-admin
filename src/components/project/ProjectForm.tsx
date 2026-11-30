@@ -6,6 +6,7 @@ import { MinusCircleOutlined, PlusOutlined } from '@ant-design/icons'
 import { useRouter } from 'next/navigation'
 import { useProjectDetailQuery, useProjectMutations } from '@/hooks/useProjectsHooks'
 import { ProjectDto } from '@/services/myInfo.service'
+import ProjectCover from '@/components/project/ProjectCover'
 
 type ProjectFormProps = {
   mode: 'add' | 'edit'
@@ -115,6 +116,8 @@ export default function ProjectForm({ mode, slug }: ProjectFormProps) {
           }}
           onFinish={handleSubmit}
         >
+          {/* Detail JSON does not name a cover URL or caption yet, so edit starts from the placeholder. */}
+          <ProjectCover disabled={confirmLoading} />
           <Form.Item
             label="Slug"
             name="slug"
