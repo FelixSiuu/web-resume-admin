@@ -4,7 +4,7 @@ import { heroFollowUp, projectImageFrom } from './projectImage'
 const file = new File(['cover'], 'cover.png', { type: 'image/png' })
 
 describe('projectImageFrom', () => {
-  it('reads url and caption from projectImageVo', () => {
+  it('reads url and caption from heroImage', () => {
     expect(projectImageFrom({ url: ' https://cdn.example.com/hero.webp ', caption: ' Launch ' }, 'Portfolio')).toEqual({
       url: 'https://cdn.example.com/hero.webp',
       alt: 'Launch'

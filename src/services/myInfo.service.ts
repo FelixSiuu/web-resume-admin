@@ -118,7 +118,7 @@ export const avatarService = {
   }
 }
 
-export type ProjectDto = Omit<ProjectDetail, 'sortOrder' | 'stacks' | 'createTime' | 'updateTime' | 'projectImageVo'> & {
+export type ProjectDto = Omit<ProjectDetail, 'sortOrder' | 'stacks' | 'createTime' | 'updateTime' | 'heroImage'> & {
   stacks: Array<{
     stackName: string
   }>

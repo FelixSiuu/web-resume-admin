@@ -36,7 +36,7 @@ const { push, addProject, editProject, uploadHeroImage, deleteHeroImage, detailS
     featured: false,
     createTime: '2026-01-01T00:00:00Z',
     updateTime: '2026-01-02T00:00:00Z',
-    projectImageVo: null
+    heroImage: null
   } satisfies ProjectDetail
 
   return {
@@ -119,7 +119,7 @@ describe('ProjectForm cover', () => {
     expect(uploadHeroImage).not.toHaveBeenCalled()
   })
 
-  it('keeps the placeholder on edit when projectImageVo is null', () => {
+  it('keeps the placeholder on edit when heroImage is null', () => {
     render(<ProjectForm mode="edit" slug="portfolio" />)
 
     expect(screen.getByText('No cover image')).toBeInTheDocument()
@@ -129,7 +129,7 @@ describe('ProjectForm cover', () => {
   it('shows the detail cover url and caption', () => {
     detailState.detail = {
       ...baseDetail,
-      projectImageVo: { url: 'https://cdn.example.com/hero.webp', caption: 'Launch' }
+      heroImage: { url: 'https://cdn.example.com/hero.webp', caption: 'Launch' }
     }
 
     render(<ProjectForm mode="edit" slug="portfolio" />)
@@ -246,7 +246,7 @@ describe('ProjectForm cover', () => {
       slug: 'portfolio',
       postBody: expect.objectContaining({ slug: 'portfolio-2' })
     })
-    expect(editProject.mock.calls[0][0].postBody.projectImageVo).toBeUndefined()
+    expect(editProject.mock.calls[0][0].postBody.heroImage).toBeUndefined()
     expect(uploadHeroImage).toHaveBeenCalledWith({
       slug: 'portfolio-2',
       file: expect.any(File)
@@ -259,7 +259,7 @@ describe('ProjectForm cover', () => {
   it('does not call hero-image when only the caption changes', async () => {
     detailState.detail = {
       ...baseDetail,
-      projectImageVo: { url: 'https://cdn.example.com/hero.webp', caption: 'Launch' }
+      heroImage: { url: 'https://cdn.example.com/hero.webp', caption: 'Launch' }
     }
 
     const user = userEvent.setup()
@@ -279,7 +279,7 @@ describe('ProjectForm cover', () => {
   it('deletes a removed cover only after the project update, using the new slug', async () => {
     detailState.detail = {
       ...baseDetail,
-      projectImageVo: { url: 'https://cdn.example.com/hero.webp', caption: 'Launch' }
+      heroImage: { url: 'https://cdn.example.com/hero.webp', caption: 'Launch' }
     }
 
     const user = userEvent.setup()

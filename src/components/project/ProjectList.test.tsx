@@ -23,7 +23,7 @@ const projects: Project[] = [
     featured: false,
     createTime: '2026-01-01T00:00:00Z',
     updateTime: '2026-01-02T00:00:00Z',
-    projectImageVo: { url: 'https://cdn.example.com/thumb.webp', caption: 'Thumb alt' }
+    heroImage: { url: 'https://cdn.example.com/thumb.webp', caption: 'Thumb alt' }
   },
   {
     slug: 'no-cover',
@@ -35,7 +35,7 @@ const projects: Project[] = [
     featured: false,
     createTime: '2026-01-01T00:00:00Z',
     updateTime: '2026-01-02T00:00:00Z',
-    projectImageVo: null
+    heroImage: null
   }
 ]
 
@@ -54,7 +54,7 @@ vi.mock('@/hooks/useProjectsHooks', () => ({
 }))
 
 describe('ProjectList cover thumbnail', () => {
-  it('shows projectImageVo.url when present and leaves a project without a cover unchanged', () => {
+  it('shows heroImage.url when present and leaves a project without a cover unchanged', () => {
     render(<ProjectList />)
 
     const thumbnail = screen.getByRole('img', { name: 'Thumb alt' })

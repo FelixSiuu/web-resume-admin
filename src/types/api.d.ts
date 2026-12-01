@@ -123,7 +123,7 @@ declare interface Project {
   createTime: string
   updateTime: string
   /** Missing or null means there is no cover. OpenAPI does not mark this reference required. */
-  projectImageVo?: ProjectImageVo | null
+  heroImage?: ProjectImageVo | null
 }
 
 declare interface ProjectDetail extends Project {

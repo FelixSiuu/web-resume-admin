@@ -19,8 +19,8 @@ type ProjectRowProps = Project & {
   onDelete: (slug: string) => void
 }
 
-function ProjectRow({ slug, name, sortOrder, featured, projectImageVo, sortingEnabled, isDeleteLoading, onEdit, onDelete }: ProjectRowProps) {
-  const thumbnail = projectImageFrom(projectImageVo, name)
+function ProjectRow({ slug, name, sortOrder, featured, heroImage, sortingEnabled, isDeleteLoading, onEdit, onDelete }: ProjectRowProps) {
+  const thumbnail = projectImageFrom(heroImage, name)
   const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({
     id: sortOrder,
     disabled: !sortingEnabled

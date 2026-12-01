@@ -12,9 +12,9 @@ const { Text } = Typography
 
 type ProjectCoverProps = {
   disabled?: boolean
-  /** Saved cover URL from `projectImageVo.url`. Null or blank keeps the placeholder. */
+  /** Saved cover URL from `heroImage.url`. Null or blank keeps the placeholder. */
   imageUrl?: string | null
-  /** Saved `projectImageVo.caption`, used as the image alt until the user edits it. */
+  /** Saved `heroImage.caption`, used as the image alt until the user edits it. */
   imageAlt?: string | null
   /** Label of the form submit button this hint points at. */
   saveLabel?: string

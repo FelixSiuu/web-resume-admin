@@ -45,7 +45,7 @@ export default function ProjectForm({ mode, slug }: ProjectFormProps) {
   const { detail, isLoadingDetail } = useProjectDetailQuery(slug)
   const { addProject, editProject, uploadHeroImage, deleteHeroImage, confirmLoading } = useProjectMutations()
   const coverDraft = useRef<CoverDraft>({ file: null, caption: '', removeSaved: false })
-  const savedCover = mode === 'edit' ? projectImageFrom(detail?.projectImageVo, detail?.name || 'Project cover') : null
+  const savedCover = mode === 'edit' ? projectImageFrom(detail?.heroImage, detail?.name || 'Project cover') : null
 
   useEffect(() => {
     if (mode !== 'edit' || !detail) return
@@ -147,7 +147,7 @@ export default function ProjectForm({ mode, slug }: ProjectFormProps) {
           <ProjectCover
             disabled={confirmLoading}
             imageUrl={savedCover?.url}
-            imageAlt={savedCover ? (detail?.projectImageVo?.caption ?? '') : undefined}
+            imageAlt={savedCover ? (detail?.heroImage?.caption ?? '') : undefined}
             saveLabel={mode === 'add' ? 'Create Project' : 'Save Project'}
             onDraftChange={(draft) => {
               coverDraft.current = draft
