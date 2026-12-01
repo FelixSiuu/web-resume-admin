@@ -25,7 +25,7 @@ vi.mock('@/utils/projectCover', async () => {
   }
 })
 
-const { push, addProject, editProject, uploadHeroImage, deleteHeroImage, detailState, baseDetail } = vi.hoisted(() => {
+const { push, addProject, editProject, uploadHeroImage, deleteHeroImage, updateHeroCaption, detailState, baseDetail } = vi.hoisted(() => {
   const baseDetail = {
     slug: 'portfolio',
     sortOrder: 1,
@@ -45,6 +45,7 @@ const { push, addProject, editProject, uploadHeroImage, deleteHeroImage, detailS
     editProject: vi.fn(),
     uploadHeroImage: vi.fn(),
     deleteHeroImage: vi.fn(),
+    updateHeroCaption: vi.fn(),
     baseDetail,
     detailState: { detail: { ...baseDetail } as ProjectDetail }
   }
@@ -61,6 +62,7 @@ vi.mock('@/hooks/useProjectsHooks', () => ({
     editProject,
     uploadHeroImage,
     deleteHeroImage,
+    updateHeroCaption,
     confirmLoading: false
   })
 }))
@@ -95,6 +97,8 @@ describe('ProjectForm cover', () => {
     uploadHeroImage.mockResolvedValue('Cover uploaded')
     deleteHeroImage.mockReset()
     deleteHeroImage.mockResolvedValue('Cover removed')
+    updateHeroCaption.mockReset()
+    updateHeroCaption.mockResolvedValue('Caption updated')
   })
 
   it('shows the cover placeholder on create and does not offer an is-cover checkbox', () => {
@@ -146,6 +150,7 @@ describe('ProjectForm cover', () => {
 
     await fillCreateForm(user)
     await user.type(screen.getByLabelText('Caption'), 'Desk shot')
+    expect(screen.queryByText(/not saved yet/i)).not.toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Create Project' }))
 
     await waitFor(() => expect(addProject).toHaveBeenCalledTimes(1))
@@ -166,6 +171,7 @@ describe('ProjectForm cover', () => {
     })
     expect(uploadHeroImage).not.toHaveBeenCalled()
     expect(deleteHeroImage).not.toHaveBeenCalled()
+    expect(updateHeroCaption).not.toHaveBeenCalled()
     expect(push).toHaveBeenCalledWith('/overview/projects')
   })
 
@@ -253,10 +259,11 @@ describe('ProjectForm cover', () => {
     })
     expect(uploadHeroImage.mock.invocationCallOrder[0]).toBeGreaterThan(editProject.mock.invocationCallOrder[0])
     expect(deleteHeroImage).not.toHaveBeenCalled()
+    expect(updateHeroCaption).not.toHaveBeenCalled()
     expect(push).toHaveBeenCalledWith('/overview/projects')
   })
 
-  it('does not call hero-image when only the caption changes', async () => {
+  it('updates a changed caption only after the project save, and clears it with an empty string', async () => {
     detailState.detail = {
       ...baseDetail,
       heroImage: { url: 'https://cdn.example.com/hero.webp', caption: 'Launch' }
@@ -267,13 +274,55 @@ describe('ProjectForm cover', () => {
     const caption = screen.getByLabelText('Caption')
     await user.clear(caption)
     await user.type(caption, 'Updated alt')
-    expect(screen.queryByText(/not saved yet/i)).not.toBeInTheDocument()
+    expect(screen.getByText('This cover change is not saved yet. Click Save Project below to finish.')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Save Project' }))
+
+    await waitFor(() => expect(updateHeroCaption).toHaveBeenCalledTimes(1))
+    expect(editProject).toHaveBeenCalledTimes(1)
+    expect(updateHeroCaption).toHaveBeenCalledWith({ slug: 'portfolio', caption: 'Updated alt' })
+    expect(updateHeroCaption.mock.invocationCallOrder[0]).toBeGreaterThan(editProject.mock.invocationCallOrder[0])
+    expect(uploadHeroImage).not.toHaveBeenCalled()
+    expect(deleteHeroImage).not.toHaveBeenCalled()
+    expect(await screen.findByText('Caption updated')).toBeInTheDocument()
+
+    updateHeroCaption.mockClear()
+    editProject.mockClear()
+    await user.clear(screen.getByLabelText('Caption'))
+    await user.click(screen.getByRole('button', { name: 'Save Project' }))
+
+    await waitFor(() => expect(updateHeroCaption).toHaveBeenCalledWith({ slug: 'portfolio', caption: '' }))
+    expect(uploadHeroImage).not.toHaveBeenCalled()
+    expect(deleteHeroImage).not.toHaveBeenCalled()
+  })
+
+  it('does not update the caption when it is unchanged, and keeps the project if the caption PUT fails', async () => {
+    detailState.detail = {
+      ...baseDetail,
+      heroImage: { url: 'https://cdn.example.com/hero.webp', caption: 'Launch' }
+    }
+
+    const user = userEvent.setup()
+    const { unmount } = render(<ProjectForm mode="edit" slug="portfolio" />)
+    expect(screen.getByDisplayValue('Launch')).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Save Project' }))
 
     await waitFor(() => expect(editProject).toHaveBeenCalledTimes(1))
-    expect(uploadHeroImage).not.toHaveBeenCalled()
-    expect(deleteHeroImage).not.toHaveBeenCalled()
+    expect(updateHeroCaption).not.toHaveBeenCalled()
     expect(await screen.findByText('Edit success!!')).toBeInTheDocument()
+
+    unmount()
+    push.mockClear()
+    editProject.mockClear()
+    updateHeroCaption.mockRejectedValueOnce(new Error('Caption rejected'))
+    render(<ProjectForm mode="edit" slug="portfolio" />)
+    await user.clear(screen.getByLabelText('Caption'))
+    await user.type(screen.getByLabelText('Caption'), 'Updated alt')
+    await user.click(screen.getByRole('button', { name: 'Save Project' }))
+
+    expect(await screen.findByText('Caption rejected')).toBeInTheDocument()
+    expect(editProject).toHaveBeenCalled()
+    expect(push).not.toHaveBeenCalledWith('/overview/projects')
+    expect(screen.getByRole('button', { name: 'Save Project' })).toBeInTheDocument()
   })
 
   it('deletes a removed cover only after the project update, using the new slug', async () => {
@@ -301,6 +350,7 @@ describe('ProjectForm cover', () => {
     })
     expect(deleteHeroImage.mock.invocationCallOrder[0]).toBeGreaterThan(editProject.mock.invocationCallOrder[0])
     expect(uploadHeroImage).not.toHaveBeenCalled()
+    expect(updateHeroCaption).not.toHaveBeenCalled()
     expect(await screen.findByText('Cover removed')).toBeInTheDocument()
   })
 })

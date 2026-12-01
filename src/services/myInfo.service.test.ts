@@ -1,9 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { avatarService, projectService } from './myInfo.service'
 
-const { getMock, postMock, deleteMock } = vi.hoisted(() => ({
+const { getMock, postMock, putMock, deleteMock } = vi.hoisted(() => ({
   getMock: vi.fn(),
   postMock: vi.fn(),
+  putMock: vi.fn(),
   deleteMock: vi.fn()
 }))
 
@@ -11,6 +12,7 @@ vi.mock('./api', () => ({
   default: {
     get: getMock,
     post: postMock,
+    put: putMock,
     delete: deleteMock
   }
 }))
@@ -73,6 +75,7 @@ describe('projectService hero image', () => {
   beforeEach(() => {
     getMock.mockReset()
     postMock.mockReset()
+    putMock.mockReset()
     deleteMock.mockReset()
   })
 
@@ -116,6 +119,20 @@ describe('projectService hero image', () => {
     const body = postMock.mock.calls[0][1] as FormData
     expect(body.get('file')).toBe(file)
     expect(body.get('projectImageDto')).toBeNull()
+  })
+
+  it('puts the caption JSON body, including an empty string or null to clear it', async () => {
+    const response = { isSuccess: true, code: 'OK', message: 'Caption updated', data: null }
+    putMock.mockResolvedValue(response)
+
+    await expect(projectService.updateHeroCaption('portfolio-2', 'Desk shot')).resolves.toEqual(response)
+    expect(putMock).toHaveBeenNthCalledWith(1, '/myInfo/projects/hero-image/portfolio-2/caption', { caption: 'Desk shot' })
+
+    await projectService.updateHeroCaption('portfolio', '')
+    expect(putMock).toHaveBeenNthCalledWith(2, '/myInfo/projects/hero-image/portfolio/caption', { caption: '' })
+
+    await projectService.updateHeroCaption('portfolio', null)
+    expect(putMock).toHaveBeenNthCalledWith(3, '/myInfo/projects/hero-image/portfolio/caption', { caption: null })
   })
 
   it('deletes the hero image with no body', async () => {

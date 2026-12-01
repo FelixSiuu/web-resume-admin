@@ -24,8 +24,17 @@ describe('projectImageFrom', () => {
 })
 
 describe('heroFollowUp', () => {
-  it('uploads the stored file only after the caller has a slug, and includes a caption when present', () => {
-    expect(heroFollowUp({ slug: 'portfolio-2', file, caption: ' Desk shot ', removeSaved: true })).toEqual({
+  it('uploads the stored file and does not also plan a caption PUT', () => {
+    expect(
+      heroFollowUp({
+        slug: 'portfolio-2',
+        file,
+        caption: ' Desk shot ',
+        removeSaved: true,
+        hasSavedCover: true,
+        savedCaption: 'Old'
+      })
+    ).toEqual({
       kind: 'upload',
       slug: 'portfolio-2',
       file,
@@ -34,18 +43,41 @@ describe('heroFollowUp', () => {
   })
 
   it('omits caption when the stored file has none', () => {
-    expect(heroFollowUp({ slug: 'portfolio', file, caption: '   ', removeSaved: false })).toEqual({
+    expect(heroFollowUp({ slug: 'portfolio', file, caption: '   ', removeSaved: false, hasSavedCover: false, savedCaption: null })).toEqual({
       kind: 'upload',
       slug: 'portfolio',
       file
     })
   })
 
-  it('does not upload when no file is stored, and deletes only a cover the user removed', () => {
-    expect(heroFollowUp({ slug: 'portfolio', file: null, caption: 'Changed alt', removeSaved: false })).toEqual({ kind: 'none' })
-    expect(heroFollowUp({ slug: 'portfolio-2', file: null, caption: '', removeSaved: true })).toEqual({
+  it('deletes a pending remove without a caption PUT', () => {
+    expect(
+      heroFollowUp({ slug: 'portfolio-2', file: null, caption: '', removeSaved: true, hasSavedCover: true, savedCaption: 'Launch' })
+    ).toEqual({
       kind: 'delete',
       slug: 'portfolio-2'
+    })
+  })
+
+  it('plans a caption PUT only when a saved cover caption changed', () => {
+    expect(
+      heroFollowUp({ slug: 'portfolio-2', file: null, caption: ' Desk shot ', removeSaved: false, hasSavedCover: true, savedCaption: 'Launch' })
+    ).toEqual({ kind: 'caption', slug: 'portfolio-2', caption: 'Desk shot' })
+
+    expect(
+      heroFollowUp({ slug: 'portfolio', file: null, caption: '', removeSaved: false, hasSavedCover: true, savedCaption: 'Launch' })
+    ).toEqual({ kind: 'caption', slug: 'portfolio', caption: '' })
+
+    expect(
+      heroFollowUp({ slug: 'portfolio', file: null, caption: 'Launch', removeSaved: false, hasSavedCover: true, savedCaption: 'Launch' })
+    ).toEqual({ kind: 'none' })
+
+    expect(
+      heroFollowUp({ slug: 'portfolio', file: null, caption: '   ', removeSaved: false, hasSavedCover: true, savedCaption: null })
+    ).toEqual({ kind: 'none' })
+
+    expect(heroFollowUp({ slug: 'portfolio', file: null, caption: 'Desk shot', removeSaved: false, hasSavedCover: false, savedCaption: null })).toEqual({
+      kind: 'none'
     })
   })
 })

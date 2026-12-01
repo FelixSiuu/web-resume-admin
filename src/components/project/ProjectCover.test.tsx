@@ -15,7 +15,8 @@ beforeAll(() => {
 })
 
 describe('ProjectCover', () => {
-  it('shows a placeholder, an optional caption, and no hero checkbox', () => {
+  it('shows a placeholder, an optional caption, and no hero checkbox', async () => {
+    const user = userEvent.setup()
     render(<ProjectCover />)
 
     expect(screen.getByText('No cover image')).toBeInTheDocument()
@@ -25,6 +26,9 @@ describe('ProjectCover', () => {
     expect(screen.queryByRole('checkbox')).not.toBeInTheDocument()
     expect(screen.queryByText(/is cover/i)).not.toBeInTheDocument()
     expect(screen.getByText(/locked to 16:9/i)).toBeInTheDocument()
+    expect(screen.queryByText(/not saved yet/i)).not.toBeInTheDocument()
+
+    await user.type(screen.getByLabelText('Caption'), 'Desk shot')
     expect(screen.queryByText(/not saved yet/i)).not.toBeInTheDocument()
   })
 
@@ -41,7 +45,7 @@ describe('ProjectCover', () => {
     await user.clear(screen.getByLabelText('Caption'))
     await user.type(screen.getByLabelText('Caption'), 'Desk shot')
     expect(screen.getByRole('img', { name: 'Desk shot' })).toBeInTheDocument()
-    expect(screen.queryByText(/not saved yet/i)).not.toBeInTheDocument()
+    expect(screen.getByText('This cover change is not saved yet. Click Save Project below to finish.')).toHaveClass('ant-typography-danger')
 
     await user.click(screen.getByRole('button', { name: 'Remove cover' }))
     const confirmButtons = await screen.findAllByRole('button', { name: 'Remove cover' })

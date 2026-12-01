@@ -174,5 +174,9 @@ export const projectService = {
   deleteHeroImage: async (slug: string): Promise<BaseVo<void>> => {
     const url = `${basePath}/projects/hero-image/${slug}`
     return api.delete(url)
+  },
+  updateHeroCaption: async (slug: string, caption: string | null): Promise<BaseVo<void>> => {
+    const url = `${basePath}/projects/hero-image/${slug}/caption`
+    return api.put(url, { caption })
   }
 }

@@ -67,7 +67,9 @@ export default function ProjectCover({ disabled, imageUrl, imageAlt, saveLabel =
 
   const previewUrl = shownImageUrl(localUrl, imageUrl, removeSaved)
   const alt = caption.trim() || 'Project cover'
-  const pendingCoverChange = pendingFile !== null || removeSaved
+  const savedCaption = (imageAlt ?? '').trim()
+  const captionPending = Boolean(previewUrl) && pendingFile === null && !removeSaved && caption.trim() !== savedCaption
+  const pendingCoverChange = pendingFile !== null || removeSaved || captionPending
 
   const clearPendingFile = () => {
     if (localUrlRef.current) URL.revokeObjectURL(localUrlRef.current)

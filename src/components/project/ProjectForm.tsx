@@ -43,7 +43,7 @@ export default function ProjectForm({ mode, slug }: ProjectFormProps) {
   const [form] = Form.useForm<ProjectFormValues>()
   const [messageApi, contextHolder] = message.useMessage()
   const { detail, isLoadingDetail } = useProjectDetailQuery(slug)
-  const { addProject, editProject, uploadHeroImage, deleteHeroImage, confirmLoading } = useProjectMutations()
+  const { addProject, editProject, uploadHeroImage, deleteHeroImage, updateHeroCaption, confirmLoading } = useProjectMutations()
   const coverDraft = useRef<CoverDraft>({ file: null, caption: '', removeSaved: false })
   const savedCover = mode === 'edit' ? projectImageFrom(detail?.heroImage, detail?.name || 'Project cover') : null
 
@@ -104,7 +104,13 @@ export default function ProjectForm({ mode, slug }: ProjectFormProps) {
       return
     }
 
-    const followUp = heroFollowUp({ slug: postBody.slug, ...coverDraft.current })
+    const savedImage = mode === 'edit' ? detail?.heroImage : null
+    const followUp = heroFollowUp({
+      slug: postBody.slug,
+      ...coverDraft.current,
+      hasSavedCover: projectImageFrom(savedImage, '') !== null,
+      savedCaption: savedImage?.caption ?? null
+    })
 
     try {
       if (followUp.kind === 'upload') {
@@ -117,6 +123,9 @@ export default function ProjectForm({ mode, slug }: ProjectFormProps) {
       } else if (followUp.kind === 'delete') {
         const deletedMessage = await deleteHeroImage(followUp.slug)
         messageApi.success(deletedMessage || savedLabel)
+      } else if (followUp.kind === 'caption') {
+        const captionMessage = await updateHeroCaption({ slug: followUp.slug, caption: followUp.caption })
+        messageApi.success(captionMessage || savedLabel)
       } else {
         messageApi.success(savedLabel)
       }

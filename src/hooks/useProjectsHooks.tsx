@@ -111,7 +111,19 @@ export function useProjectMutations() {
     }
   })
 
-  const confirmLoading = isAddLoading || isEditLoading || isDeleteLoading || isReorderLoading || isUploadHeroLoading || isDeleteHeroLoading
+  const { mutateAsync: updateHeroCaption, isPending: isUpdateHeroCaptionLoading } = useMutation({
+    mutationFn: async ({ slug, caption }: { slug: string; caption: string | null }) => {
+      const { isSuccess, message } = await projectService.updateHeroCaption(slug, caption)
+      if (!isSuccess) throw new Error(message)
+      return message
+    },
+    onSuccess: (_message, { slug }) => {
+      queryClient.invalidateQueries({ queryKey: projectQueryKeys.list() })
+      queryClient.invalidateQueries({ queryKey: projectQueryKeys.detail(slug) })
+    }
+  })
+
+  const confirmLoading = isAddLoading || isEditLoading || isDeleteLoading || isReorderLoading || isUploadHeroLoading || isDeleteHeroLoading || isUpdateHeroCaptionLoading
 
   return {
     isDeleteLoading,
@@ -122,6 +134,7 @@ export function useProjectMutations() {
     reorderProjects,
     uploadHeroImage,
     deleteHeroImage,
+    updateHeroCaption,
     confirmLoading
   }
 }

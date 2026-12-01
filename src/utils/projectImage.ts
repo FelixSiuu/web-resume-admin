@@ -7,6 +7,7 @@ export type CoverDraft = {
 export type HeroFollowUp =
   | { kind: 'upload'; slug: string; file: File; caption?: string }
   | { kind: 'delete'; slug: string }
+  | { kind: 'caption'; slug: string; caption: string | null }
   | { kind: 'none' }
 
 /** A missing, null, or blank url is no cover. Caption is optional and may be null. */
@@ -21,16 +22,31 @@ export const projectImageFrom = (
   return { url, alt: caption || fallbackAlt }
 }
 
+const normalizedCaption = (value: string | null | undefined) => (typeof value === 'string' ? value.trim() : '')
+
 /**
- * Hero upload runs only after the project save succeeds, and only when a cropped
- * file is still stored in the browser. Caption-only edits do not call hero-image.
- * Removing a saved cover deletes it after the project save, using the saved slug.
+ * After the project save succeeds:
+ * a stored file is uploaded (caption rides along, no caption PUT),
+ * a pending remove is deleted (no caption PUT),
+ * and a caption change on an existing cover is a caption-only PUT.
+ * Create has no saved cover, so a caption without a file does nothing.
  */
-export const heroFollowUp = ({ slug, file, caption, removeSaved }: CoverDraft & { slug: string }): HeroFollowUp => {
+export const heroFollowUp = ({
+  slug,
+  file,
+  caption,
+  removeSaved,
+  hasSavedCover,
+  savedCaption
+}: CoverDraft & { slug: string; hasSavedCover: boolean; savedCaption?: string | null }): HeroFollowUp => {
   if (file) {
     const trimmed = caption.trim()
     return trimmed ? { kind: 'upload', slug, file, caption: trimmed } : { kind: 'upload', slug, file }
   }
   if (removeSaved) return { kind: 'delete', slug }
-  return { kind: 'none' }
+  if (!hasSavedCover) return { kind: 'none' }
+
+  const next = caption.trim()
+  if (next === normalizedCaption(savedCaption)) return { kind: 'none' }
+  return { kind: 'caption', slug, caption: next }
 }
