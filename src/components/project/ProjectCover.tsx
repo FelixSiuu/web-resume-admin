@@ -2,11 +2,13 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { PictureOutlined } from '@ant-design/icons'
-import { Button, Input, Popconfirm, Upload, message } from 'antd'
+import { Button, Input, Popconfirm, Typography, Upload, message } from 'antd'
 import type { UploadProps } from 'antd'
 import ImgCrop from 'antd-img-crop'
 import { COVER_ASPECT, prepareProjectCover, validateProjectCoverFile } from '@/utils/projectCover'
 import type { CoverDraft } from '@/utils/projectImage'
+
+const { Text } = Typography
 
 type ProjectCoverProps = {
   disabled?: boolean
@@ -14,6 +16,8 @@ type ProjectCoverProps = {
   imageUrl?: string | null
   /** Saved `projectImageVo.caption`, used as the image alt until the user edits it. */
   imageAlt?: string | null
+  /** Label of the form submit button this hint points at. */
+  saveLabel?: string
   onDraftChange?: (draft: CoverDraft) => void
 }
 
@@ -24,7 +28,7 @@ const shownImageUrl = (localUrl: string | null, imageUrl: string | null | undefi
   return trimmed.length > 0 ? trimmed : null
 }
 
-export default function ProjectCover({ disabled, imageUrl, imageAlt, onDraftChange }: ProjectCoverProps) {
+export default function ProjectCover({ disabled, imageUrl, imageAlt, saveLabel = 'Save Project', onDraftChange }: ProjectCoverProps) {
   const [messageApi, contextHolder] = message.useMessage()
   const [caption, setCaption] = useState(imageAlt ?? '')
   const [captionFrom, setCaptionFrom] = useState(imageAlt)
@@ -63,6 +67,7 @@ export default function ProjectCover({ disabled, imageUrl, imageAlt, onDraftChan
 
   const previewUrl = shownImageUrl(localUrl, imageUrl, removeSaved)
   const alt = caption.trim() || 'Project cover'
+  const pendingCoverChange = pendingFile !== null || removeSaved
 
   const clearPendingFile = () => {
     if (localUrlRef.current) URL.revokeObjectURL(localUrlRef.current)
@@ -158,6 +163,12 @@ export default function ProjectCover({ disabled, imageUrl, imageAlt, onDraftChan
           </Popconfirm>
         ) : null}
       </div>
+
+      {pendingCoverChange ? (
+        <Text type="danger" className="mt-3 block max-w-xl">
+          This cover change is not saved yet. Click {saveLabel} below to finish.
+        </Text>
+      ) : null}
 
       <div className="mt-3 max-w-xl">
         <label className="mb-1 block" htmlFor="project-cover-caption">

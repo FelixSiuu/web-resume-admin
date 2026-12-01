@@ -25,6 +25,7 @@ describe('ProjectCover', () => {
     expect(screen.queryByRole('checkbox')).not.toBeInTheDocument()
     expect(screen.queryByText(/is cover/i)).not.toBeInTheDocument()
     expect(screen.getByText(/locked to 16:9/i)).toBeInTheDocument()
+    expect(screen.queryByText(/not saved yet/i)).not.toBeInTheDocument()
   })
 
   it('shows an existing cover and uses the caption as its alt text', async () => {
@@ -35,15 +36,19 @@ describe('ProjectCover', () => {
     expect(image).toHaveAttribute('src', 'https://cdn.example.com/projects/hero.webp')
     expect(screen.getByRole('button', { name: 'Replace cover' })).toBeInTheDocument()
     expect(screen.queryByText('No cover image')).not.toBeInTheDocument()
+    expect(screen.queryByText(/not saved yet/i)).not.toBeInTheDocument()
 
     await user.clear(screen.getByLabelText('Caption'))
     await user.type(screen.getByLabelText('Caption'), 'Desk shot')
     expect(screen.getByRole('img', { name: 'Desk shot' })).toBeInTheDocument()
+    expect(screen.queryByText(/not saved yet/i)).not.toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: 'Remove cover' }))
     const confirmButtons = await screen.findAllByRole('button', { name: 'Remove cover' })
     await user.click(confirmButtons[confirmButtons.length - 1])
     expect(screen.getByText('No cover image')).toBeInTheDocument()
+    const hint = screen.getByText('This cover change is not saved yet. Click Save Project below to finish.')
+    expect(hint).toHaveClass('ant-typography-danger')
   })
 
   it('rejects an original over 10MB before opening the cropper', async () => {

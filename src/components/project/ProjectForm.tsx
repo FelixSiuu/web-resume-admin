@@ -148,6 +148,7 @@ export default function ProjectForm({ mode, slug }: ProjectFormProps) {
             disabled={confirmLoading}
             imageUrl={savedCover?.url}
             imageAlt={savedCover ? (detail?.projectImageVo?.caption ?? '') : undefined}
+            saveLabel={mode === 'add' ? 'Create Project' : 'Save Project'}
             onDraftChange={(draft) => {
               coverDraft.current = draft
             }}

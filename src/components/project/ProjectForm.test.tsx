@@ -79,6 +79,7 @@ const selectCover = async (user: ReturnType<typeof userEvent.setup>) => {
   const file = new File(['cover'], 'cover.png', { type: 'image/png' })
   await user.upload(input as HTMLInputElement, file)
   expect(await screen.findByRole('button', { name: 'Clear selected cover' })).toBeInTheDocument()
+  expect(screen.getByText(/This cover change is not saved yet/)).toBeInTheDocument()
   return file
 }
 
@@ -102,6 +103,20 @@ describe('ProjectForm cover', () => {
     expect(screen.getByText('No cover image')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Upload cover' })).toBeInTheDocument()
     expect(screen.queryByRole('checkbox', { name: /cover|hero/i })).not.toBeInTheDocument()
+    expect(screen.queryByText(/not saved yet/i)).not.toBeInTheDocument()
+  })
+
+  it('shows a red unsaved hint for a staged cover and hides it when that file is cleared', async () => {
+    const user = userEvent.setup()
+    render(<ProjectForm mode="add" />)
+
+    await selectCover(user)
+    const hint = screen.getByText('This cover change is not saved yet. Click Create Project below to finish.')
+    expect(hint).toHaveClass('ant-typography-danger')
+
+    await user.click(screen.getByRole('button', { name: 'Clear selected cover' }))
+    expect(screen.queryByText(/not saved yet/i)).not.toBeInTheDocument()
+    expect(uploadHeroImage).not.toHaveBeenCalled()
   })
 
   it('keeps the placeholder on edit when projectImageVo is null', () => {
@@ -122,6 +137,7 @@ describe('ProjectForm cover', () => {
     const image = screen.getByRole('img', { name: 'Launch' })
     expect(image).toHaveAttribute('src', 'https://cdn.example.com/hero.webp')
     expect(screen.getByDisplayValue('Launch')).toBeInTheDocument()
+    expect(screen.queryByText(/not saved yet/i)).not.toBeInTheDocument()
   })
 
   it('saves project fields without a cover payload or hero upload when no file is stored', async () => {
@@ -251,6 +267,7 @@ describe('ProjectForm cover', () => {
     const caption = screen.getByLabelText('Caption')
     await user.clear(caption)
     await user.type(caption, 'Updated alt')
+    expect(screen.queryByText(/not saved yet/i)).not.toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Save Project' }))
 
     await waitFor(() => expect(editProject).toHaveBeenCalledTimes(1))
@@ -273,6 +290,7 @@ describe('ProjectForm cover', () => {
     const confirmButtons = await screen.findAllByRole('button', { name: 'Remove cover' })
     await user.click(confirmButtons[confirmButtons.length - 1])
     expect(screen.getByText('No cover image')).toBeInTheDocument()
+    expect(screen.getByText('This cover change is not saved yet. Click Save Project below to finish.')).toHaveClass('ant-typography-danger')
 
     await user.click(screen.getByRole('button', { name: 'Save Project' }))
 
