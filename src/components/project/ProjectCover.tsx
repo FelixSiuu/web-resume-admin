@@ -136,6 +136,9 @@ export default function ProjectCover({ disabled, imageUrl, imageAlt, saveLabel =
           rotationSlider={false}
           quality={0.92}
           modalTitle="Crop cover"
+          modalClassName="project-cover-crop-modal"
+          modalWidth="min(880px, calc(100vw - 48px))"
+          modalProps={{ centered: true }}
           beforeCrop={beforeCrop}
         >
           <Upload
