@@ -118,10 +118,13 @@ export const avatarService = {
   }
 }
 
-export type ProjectDto = Omit<ProjectDetail, 'sortOrder' | 'stacks' | 'createTime' | 'updateTime'> & {
+export type ProjectDto = Omit<ProjectDetail, 'sortOrder' | 'stacks' | 'createTime' | 'updateTime' | 'projectImageVo'> & {
   stacks: Array<{
     stackName: string
   }>
+}
+export type ProjectImageDto = {
+  caption?: string
 }
 export type ReorderProjectsDto = {
   slugs: string[]
@@ -150,5 +153,26 @@ export const projectService = {
   reorderProjects: async (postBody: ReorderProjectsDto): Promise<BaseVo<void>> => {
     const url = `${basePath}/projects/reorder`
     return api.put(url, postBody)
+  },
+  uploadHeroImage: async (slug: string, file: File, caption?: string): Promise<BaseVo<void>> => {
+    const url = `${basePath}/projects/hero-image/${slug}`
+    const formData = new FormData()
+    formData.append('file', file)
+    const trimmed = caption?.trim()
+    if (trimmed) {
+      const projectImageDto: ProjectImageDto = { caption: trimmed }
+      formData.append('projectImageDto', new Blob([JSON.stringify(projectImageDto)], { type: 'application/json' }))
+    }
+    // Clear the instance's application/json default without setting multipart/form-data,
+    // so the browser can add the multipart boundary.
+    return api.post(url, formData, {
+      headers: {
+        'Content-Type': false
+      }
+    })
+  },
+  deleteHeroImage: async (slug: string): Promise<BaseVo<void>> => {
+    const url = `${basePath}/projects/hero-image/${slug}`
+    return api.delete(url)
   }
 }

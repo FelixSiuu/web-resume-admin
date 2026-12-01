@@ -1,6 +1,6 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { beforeAll, describe, expect, it, vi } from 'vitest'
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import ProjectForm from './ProjectForm'
 
 beforeAll(() => {
@@ -13,13 +13,20 @@ beforeAll(() => {
   })
 })
 
-vi.mock('next/navigation', () => ({
-  useRouter: () => ({ push: vi.fn() })
+vi.mock('antd-img-crop', () => ({
+  default: ({ children }: { children: React.ReactNode }) => children
 }))
 
-const { detail, addProject } = vi.hoisted(() => ({
-  addProject: vi.fn().mockResolvedValue(undefined),
-  detail: {
+vi.mock('@/utils/projectCover', async () => {
+  const actual = await vi.importActual<typeof import('@/utils/projectCover')>('@/utils/projectCover')
+  return {
+    ...actual,
+    prepareProjectCover: async (file: File) => file
+  }
+})
+
+const { push, addProject, editProject, uploadHeroImage, deleteHeroImage, detailState, baseDetail } = vi.hoisted(() => {
+  const baseDetail = {
     slug: 'portfolio',
     sortOrder: 1,
     name: 'Portfolio',
@@ -28,20 +35,67 @@ const { detail, addProject } = vi.hoisted(() => ({
     stacks: ['TypeScript'],
     featured: false,
     createTime: '2026-01-01T00:00:00Z',
-    updateTime: '2026-01-02T00:00:00Z'
+    updateTime: '2026-01-02T00:00:00Z',
+    projectImageVo: null
   } satisfies ProjectDetail
+
+  return {
+    push: vi.fn(),
+    addProject: vi.fn(),
+    editProject: vi.fn(),
+    uploadHeroImage: vi.fn(),
+    deleteHeroImage: vi.fn(),
+    baseDetail,
+    detailState: { detail: { ...baseDetail } as ProjectDetail }
+  }
+})
+
+vi.mock('next/navigation', () => ({
+  useRouter: () => ({ push })
 }))
 
 vi.mock('@/hooks/useProjectsHooks', () => ({
-  useProjectDetailQuery: () => ({ detail, isLoadingDetail: false }),
+  useProjectDetailQuery: () => ({ detail: detailState.detail, isLoadingDetail: false }),
   useProjectMutations: () => ({
     addProject,
-    editProject: vi.fn(),
+    editProject,
+    uploadHeroImage,
+    deleteHeroImage,
     confirmLoading: false
   })
 }))
 
+const fillCreateForm = async (user: ReturnType<typeof userEvent.setup>) => {
+  await user.type(screen.getByLabelText('Slug'), 'portfolio')
+  await user.type(screen.getByLabelText('Name'), 'Portfolio')
+  await user.type(screen.getByLabelText('Value'), 'Shipped')
+  await user.type(screen.getByLabelText('Summary'), 'A public site')
+  await user.type(screen.getByLabelText('Stack Name'), 'TypeScript')
+}
+
+const selectCover = async (user: ReturnType<typeof userEvent.setup>) => {
+  const input = document.querySelector('input[type="file"]')
+  expect(input).toBeInstanceOf(HTMLInputElement)
+  const file = new File(['cover'], 'cover.png', { type: 'image/png' })
+  await user.upload(input as HTMLInputElement, file)
+  expect(await screen.findByRole('button', { name: 'Clear selected cover' })).toBeInTheDocument()
+  return file
+}
+
 describe('ProjectForm cover', () => {
+  beforeEach(() => {
+    detailState.detail = { ...baseDetail }
+    push.mockReset()
+    addProject.mockReset()
+    addProject.mockResolvedValue(undefined)
+    editProject.mockReset()
+    editProject.mockResolvedValue(undefined)
+    uploadHeroImage.mockReset()
+    uploadHeroImage.mockResolvedValue('Cover uploaded')
+    deleteHeroImage.mockReset()
+    deleteHeroImage.mockResolvedValue('Cover removed')
+  })
+
   it('shows the cover placeholder on create and does not offer an is-cover checkbox', () => {
     render(<ProjectForm mode="add" />)
 
@@ -50,26 +104,35 @@ describe('ProjectForm cover', () => {
     expect(screen.queryByRole('checkbox', { name: /cover|hero/i })).not.toBeInTheDocument()
   })
 
-  it('keeps the placeholder on edit when detail has no cover field', () => {
+  it('keeps the placeholder on edit when projectImageVo is null', () => {
     render(<ProjectForm mode="edit" slug="portfolio" />)
 
     expect(screen.getByText('No cover image')).toBeInTheDocument()
     expect(screen.getByDisplayValue('Portfolio')).toBeInTheDocument()
   })
 
-  it('saves project fields without a cover payload', async () => {
+  it('shows the detail cover url and caption', () => {
+    detailState.detail = {
+      ...baseDetail,
+      projectImageVo: { url: 'https://cdn.example.com/hero.webp', caption: 'Launch' }
+    }
+
+    render(<ProjectForm mode="edit" slug="portfolio" />)
+
+    const image = screen.getByRole('img', { name: 'Launch' })
+    expect(image).toHaveAttribute('src', 'https://cdn.example.com/hero.webp')
+    expect(screen.getByDisplayValue('Launch')).toBeInTheDocument()
+  })
+
+  it('saves project fields without a cover payload or hero upload when no file is stored', async () => {
     const user = userEvent.setup()
-    addProject.mockClear()
     render(<ProjectForm mode="add" />)
 
-    await user.type(screen.getByLabelText('Slug'), 'portfolio')
-    await user.type(screen.getByLabelText('Name'), 'Portfolio')
-    await user.type(screen.getByLabelText('Value'), 'Shipped')
-    await user.type(screen.getByLabelText('Summary'), 'A public site')
-    await user.type(screen.getByLabelText('Stack Name'), 'TypeScript')
+    await fillCreateForm(user)
     await user.type(screen.getByLabelText('Caption'), 'Desk shot')
     await user.click(screen.getByRole('button', { name: 'Create Project' }))
 
+    await waitFor(() => expect(addProject).toHaveBeenCalledTimes(1))
     expect(addProject).toHaveBeenCalledWith({
       slug: 'portfolio',
       name: 'Portfolio',
@@ -85,5 +148,141 @@ describe('ProjectForm cover', () => {
       repoUrl: null,
       stacks: [{ stackName: 'TypeScript' }]
     })
+    expect(uploadHeroImage).not.toHaveBeenCalled()
+    expect(deleteHeroImage).not.toHaveBeenCalled()
+    expect(push).toHaveBeenCalledWith('/overview/projects')
+  })
+
+  it('creates the project before uploading the cropped file', async () => {
+    let releaseCreate: () => void = () => undefined
+    addProject.mockImplementation(
+      () =>
+        new Promise<void>((resolve) => {
+          releaseCreate = () => resolve()
+        })
+    )
+
+    const user = userEvent.setup()
+    render(<ProjectForm mode="add" />)
+    await fillCreateForm(user)
+    await user.type(screen.getByLabelText('Caption'), 'Desk shot')
+    await selectCover(user)
+    await user.click(screen.getByRole('button', { name: 'Create Project' }))
+
+    await waitFor(() => expect(addProject).toHaveBeenCalledTimes(1))
+    expect(uploadHeroImage).not.toHaveBeenCalled()
+
+    releaseCreate()
+
+    await waitFor(() => expect(uploadHeroImage).toHaveBeenCalledTimes(1))
+    expect(uploadHeroImage).toHaveBeenCalledWith({
+      slug: 'portfolio',
+      file: expect.any(File),
+      caption: 'Desk shot'
+    })
+    expect(uploadHeroImage.mock.invocationCallOrder[0]).toBeGreaterThan(addProject.mock.invocationCallOrder[0])
+    expect(await screen.findByText('Cover uploaded')).toBeInTheDocument()
+    expect(push).toHaveBeenCalledWith('/overview/projects')
+  })
+
+  it('does not upload when project create fails', async () => {
+    addProject.mockRejectedValueOnce(new Error('Slug taken'))
+
+    const user = userEvent.setup()
+    render(<ProjectForm mode="add" />)
+    await fillCreateForm(user)
+    await selectCover(user)
+    await user.click(screen.getByRole('button', { name: 'Create Project' }))
+
+    expect(await screen.findByText('Slug taken')).toBeInTheDocument()
+    expect(uploadHeroImage).not.toHaveBeenCalled()
+    expect(push).not.toHaveBeenCalled()
+  })
+
+  it('keeps the created project and opens the edit page when the hero upload fails', async () => {
+    uploadHeroImage.mockRejectedValueOnce(new Error('Cover rejected'))
+
+    const user = userEvent.setup()
+    render(<ProjectForm mode="add" />)
+    await fillCreateForm(user)
+    await selectCover(user)
+    await user.click(screen.getByRole('button', { name: 'Create Project' }))
+
+    expect(await screen.findByText('Cover rejected')).toBeInTheDocument()
+    expect(addProject).toHaveBeenCalledTimes(1)
+    expect(uploadHeroImage).toHaveBeenCalledTimes(1)
+    expect(push).toHaveBeenCalledTimes(1)
+    expect(push).toHaveBeenCalledWith('/overview/projects/portfolio')
+  })
+
+  it('updates the project before uploading to the new slug', async () => {
+    const user = userEvent.setup()
+    render(<ProjectForm mode="edit" slug="portfolio" />)
+
+    const slugInput = screen.getByLabelText('Slug')
+    await user.clear(slugInput)
+    await user.type(slugInput, 'portfolio-2')
+    await selectCover(user)
+    await user.click(screen.getByRole('button', { name: 'Save Project' }))
+
+    await waitFor(() => expect(uploadHeroImage).toHaveBeenCalledTimes(1))
+    expect(editProject).toHaveBeenCalledWith({
+      slug: 'portfolio',
+      postBody: expect.objectContaining({ slug: 'portfolio-2' })
+    })
+    expect(editProject.mock.calls[0][0].postBody.projectImageVo).toBeUndefined()
+    expect(uploadHeroImage).toHaveBeenCalledWith({
+      slug: 'portfolio-2',
+      file: expect.any(File)
+    })
+    expect(uploadHeroImage.mock.invocationCallOrder[0]).toBeGreaterThan(editProject.mock.invocationCallOrder[0])
+    expect(deleteHeroImage).not.toHaveBeenCalled()
+    expect(push).toHaveBeenCalledWith('/overview/projects')
+  })
+
+  it('does not call hero-image when only the caption changes', async () => {
+    detailState.detail = {
+      ...baseDetail,
+      projectImageVo: { url: 'https://cdn.example.com/hero.webp', caption: 'Launch' }
+    }
+
+    const user = userEvent.setup()
+    render(<ProjectForm mode="edit" slug="portfolio" />)
+    const caption = screen.getByLabelText('Caption')
+    await user.clear(caption)
+    await user.type(caption, 'Updated alt')
+    await user.click(screen.getByRole('button', { name: 'Save Project' }))
+
+    await waitFor(() => expect(editProject).toHaveBeenCalledTimes(1))
+    expect(uploadHeroImage).not.toHaveBeenCalled()
+    expect(deleteHeroImage).not.toHaveBeenCalled()
+    expect(await screen.findByText('Edit success!!')).toBeInTheDocument()
+  })
+
+  it('deletes a removed cover only after the project update, using the new slug', async () => {
+    detailState.detail = {
+      ...baseDetail,
+      projectImageVo: { url: 'https://cdn.example.com/hero.webp', caption: 'Launch' }
+    }
+
+    const user = userEvent.setup()
+    render(<ProjectForm mode="edit" slug="portfolio" />)
+    await user.clear(screen.getByLabelText('Slug'))
+    await user.type(screen.getByLabelText('Slug'), 'portfolio-2')
+    await user.click(screen.getByRole('button', { name: 'Remove cover' }))
+    const confirmButtons = await screen.findAllByRole('button', { name: 'Remove cover' })
+    await user.click(confirmButtons[confirmButtons.length - 1])
+    expect(screen.getByText('No cover image')).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Save Project' }))
+
+    await waitFor(() => expect(deleteHeroImage).toHaveBeenCalledWith('portfolio-2'))
+    expect(editProject).toHaveBeenCalledWith({
+      slug: 'portfolio',
+      postBody: expect.objectContaining({ slug: 'portfolio-2' })
+    })
+    expect(deleteHeroImage.mock.invocationCallOrder[0]).toBeGreaterThan(editProject.mock.invocationCallOrder[0])
+    expect(uploadHeroImage).not.toHaveBeenCalled()
+    expect(await screen.findByText('Cover removed')).toBeInTheDocument()
   })
 })

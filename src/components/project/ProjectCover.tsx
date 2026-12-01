@@ -2,42 +2,58 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { PictureOutlined } from '@ant-design/icons'
-import { Button, Input, Upload, message } from 'antd'
+import { Button, Input, Popconfirm, Upload, message } from 'antd'
 import type { UploadProps } from 'antd'
 import ImgCrop from 'antd-img-crop'
 import { COVER_ASPECT, prepareProjectCover, validateProjectCoverFile } from '@/utils/projectCover'
+import type { CoverDraft } from '@/utils/projectImage'
 
 type ProjectCoverProps = {
   disabled?: boolean
-  /**
-   * Display URL already returned by project detail.
-   * The detail JSON does not name this field yet, so the form does not pass one.
-   */
+  /** Saved cover URL from `projectImageVo.url`. Null or blank keeps the placeholder. */
   imageUrl?: string | null
-  /** Caption already returned with that image. Used as the alt text. */
+  /** Saved `projectImageVo.caption`, used as the image alt until the user edits it. */
   imageAlt?: string | null
+  onDraftChange?: (draft: CoverDraft) => void
 }
 
-const shownImageUrl = (localUrl: string | null, imageUrl?: string | null) => {
+const shownImageUrl = (localUrl: string | null, imageUrl: string | null | undefined, removed: boolean) => {
   if (localUrl) return localUrl
-  if (typeof imageUrl !== 'string') return null
+  if (removed || typeof imageUrl !== 'string') return null
   const trimmed = imageUrl.trim()
   return trimmed.length > 0 ? trimmed : null
 }
 
-export default function ProjectCover({ disabled, imageUrl, imageAlt }: ProjectCoverProps) {
+export default function ProjectCover({ disabled, imageUrl, imageAlt, onDraftChange }: ProjectCoverProps) {
   const [messageApi, contextHolder] = message.useMessage()
   const [caption, setCaption] = useState(imageAlt ?? '')
   const [captionFrom, setCaptionFrom] = useState(imageAlt)
   const [localUrl, setLocalUrl] = useState<string | null>(null)
+  const [pendingFile, setPendingFile] = useState<File | null>(null)
+  const [removeSaved, setRemoveSaved] = useState(false)
+  const [imageFrom, setImageFrom] = useState(imageUrl)
   const [preparing, setPreparing] = useState(false)
   const localUrlRef = useRef<string | null>(null)
   const allowPrepare = useRef(true)
+  const onDraftChangeRef = useRef(onDraftChange)
 
   if (imageAlt !== captionFrom) {
     setCaptionFrom(imageAlt)
     setCaption(imageAlt ?? '')
   }
+
+  if (imageUrl !== imageFrom) {
+    setImageFrom(imageUrl)
+    setRemoveSaved(false)
+  }
+
+  useEffect(() => {
+    onDraftChangeRef.current = onDraftChange
+  }, [onDraftChange])
+
+  useEffect(() => {
+    onDraftChangeRef.current?.({ file: pendingFile, caption, removeSaved })
+  }, [pendingFile, caption, removeSaved])
 
   useEffect(() => {
     return () => {
@@ -45,8 +61,15 @@ export default function ProjectCover({ disabled, imageUrl, imageAlt }: ProjectCo
     }
   }, [])
 
-  const previewUrl = shownImageUrl(localUrl, imageUrl)
+  const previewUrl = shownImageUrl(localUrl, imageUrl, removeSaved)
   const alt = caption.trim() || 'Project cover'
+
+  const clearPendingFile = () => {
+    if (localUrlRef.current) URL.revokeObjectURL(localUrlRef.current)
+    localUrlRef.current = null
+    setLocalUrl(null)
+    setPendingFile(null)
+  }
 
   const beforeCrop: UploadProps['beforeUpload'] = (file) => {
     const result = validateProjectCoverFile(file)
@@ -68,6 +91,8 @@ export default function ProjectCover({ disabled, imageUrl, imageAlt }: ProjectCo
       if (localUrlRef.current) URL.revokeObjectURL(localUrlRef.current)
       localUrlRef.current = nextUrl
       setLocalUrl(nextUrl)
+      setPendingFile(prepared)
+      setRemoveSaved(false)
     } catch (error) {
       const text = error instanceof Error ? error.message : 'Failed to prepare the cover image.'
       void messageApi.error(text)
@@ -95,28 +120,44 @@ export default function ProjectCover({ disabled, imageUrl, imageAlt }: ProjectCo
         )}
       </div>
 
-      <ImgCrop
-        aspect={COVER_ASPECT}
-        minAspect={COVER_ASPECT}
-        maxAspect={COVER_ASPECT}
-        aspectSlider={false}
-        rotationSlider={false}
-        quality={0.92}
-        modalTitle="Crop cover"
-        beforeCrop={beforeCrop}
-      >
-        <Upload
-          accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
-          showUploadList={false}
-          beforeUpload={beforeUpload}
-          disabled={disabled || preparing}
-          maxCount={1}
+      <div className="flex flex-wrap items-center gap-3">
+        <ImgCrop
+          aspect={COVER_ASPECT}
+          minAspect={COVER_ASPECT}
+          maxAspect={COVER_ASPECT}
+          aspectSlider={false}
+          rotationSlider={false}
+          quality={0.92}
+          modalTitle="Crop cover"
+          beforeCrop={beforeCrop}
         >
-          <Button type="primary" loading={preparing} disabled={disabled}>
-            {previewUrl ? 'Replace cover' : 'Upload cover'}
+          <Upload
+            accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+            showUploadList={false}
+            beforeUpload={beforeUpload}
+            disabled={disabled || preparing}
+            maxCount={1}
+          >
+            <Button type="primary" loading={preparing} disabled={disabled}>
+              {previewUrl ? 'Replace cover' : 'Upload cover'}
+            </Button>
+          </Upload>
+        </ImgCrop>
+
+        {pendingFile ? (
+          <Button htmlType="button" disabled={disabled || preparing} onClick={clearPendingFile}>
+            Clear selected cover
           </Button>
-        </Upload>
-      </ImgCrop>
+        ) : null}
+
+        {!pendingFile && previewUrl ? (
+          <Popconfirm title="Remove this cover when you save?" onConfirm={() => setRemoveSaved(true)} okText="Remove cover" cancelText="Cancel">
+            <Button htmlType="button" danger disabled={disabled || preparing}>
+              Remove cover
+            </Button>
+          </Popconfirm>
+        ) : null}
+      </div>
 
       <div className="mt-3 max-w-xl">
         <label className="mb-1 block" htmlFor="project-cover-caption">

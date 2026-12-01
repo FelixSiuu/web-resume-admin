@@ -39,6 +39,11 @@ describe('ProjectCover', () => {
     await user.clear(screen.getByLabelText('Caption'))
     await user.type(screen.getByLabelText('Caption'), 'Desk shot')
     expect(screen.getByRole('img', { name: 'Desk shot' })).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Remove cover' }))
+    const confirmButtons = await screen.findAllByRole('button', { name: 'Remove cover' })
+    await user.click(confirmButtons[confirmButtons.length - 1])
+    expect(screen.getByText('No cover image')).toBeInTheDocument()
   })
 
   it('rejects an original over 10MB before opening the cropper', async () => {

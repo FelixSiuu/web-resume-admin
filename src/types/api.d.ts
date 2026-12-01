@@ -106,6 +106,12 @@ declare interface Contact {
   updateTime: string | null
 }
 
+/** Hero image on project list and detail. The whole object is null when the project has no cover. */
+declare interface ProjectImageVo {
+  url: string
+  caption: string | null
+}
+
 declare interface Project {
   slug: string
   sortOrder: number
@@ -116,6 +122,8 @@ declare interface Project {
   featured: boolean
   createTime: string
   updateTime: string
+  /** Missing or null means there is no cover. OpenAPI does not mark this reference required. */
+  projectImageVo?: ProjectImageVo | null
 }
 
 declare interface ProjectDetail extends Project {

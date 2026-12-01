@@ -87,7 +87,31 @@ export function useProjectMutations() {
     }
   })
 
-  const confirmLoading = isAddLoading || isEditLoading || isDeleteLoading || isReorderLoading
+  const { mutateAsync: uploadHeroImage, isPending: isUploadHeroLoading } = useMutation({
+    mutationFn: async ({ slug, file, caption }: { slug: string; file: File; caption?: string }) => {
+      const { isSuccess, message } = await projectService.uploadHeroImage(slug, file, caption)
+      if (!isSuccess) throw new Error(message)
+      return message
+    },
+    onSuccess: (_message, { slug }) => {
+      queryClient.invalidateQueries({ queryKey: projectQueryKeys.list() })
+      queryClient.invalidateQueries({ queryKey: projectQueryKeys.detail(slug) })
+    }
+  })
+
+  const { mutateAsync: deleteHeroImage, isPending: isDeleteHeroLoading } = useMutation({
+    mutationFn: async (slug: string) => {
+      const { isSuccess, message } = await projectService.deleteHeroImage(slug)
+      if (!isSuccess) throw new Error(message)
+      return message
+    },
+    onSuccess: (_message, slug) => {
+      queryClient.invalidateQueries({ queryKey: projectQueryKeys.list() })
+      queryClient.invalidateQueries({ queryKey: projectQueryKeys.detail(slug) })
+    }
+  })
+
+  const confirmLoading = isAddLoading || isEditLoading || isDeleteLoading || isReorderLoading || isUploadHeroLoading || isDeleteHeroLoading
 
   return {
     isDeleteLoading,
@@ -96,6 +120,8 @@ export function useProjectMutations() {
     editProject,
     deleteProject,
     reorderProjects,
+    uploadHeroImage,
+    deleteHeroImage,
     confirmLoading
   }
 }

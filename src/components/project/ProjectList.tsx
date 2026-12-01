@@ -10,6 +10,7 @@ import { DndContext, KeyboardSensor, PointerSensor, useSensor, useSensors } from
 import { restrictToVerticalAxis } from '@dnd-kit/modifiers'
 import { arrayMove, SortableContext, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
+import { projectImageFrom } from '@/utils/projectImage'
 
 type ProjectRowProps = Project & {
   sortingEnabled: boolean
@@ -18,7 +19,8 @@ type ProjectRowProps = Project & {
   onDelete: (slug: string) => void
 }
 
-function ProjectRow({ slug, name, sortOrder, featured, sortingEnabled, isDeleteLoading, onEdit, onDelete }: ProjectRowProps) {
+function ProjectRow({ slug, name, sortOrder, featured, projectImageVo, sortingEnabled, isDeleteLoading, onEdit, onDelete }: ProjectRowProps) {
+  const thumbnail = projectImageFrom(projectImageVo, name)
   const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({
     id: sortOrder,
     disabled: !sortingEnabled
@@ -38,9 +40,16 @@ function ProjectRow({ slug, name, sortOrder, featured, sortingEnabled, isDeleteL
         </Col>
       ) : null}
       <Col flex="auto">
-        <h3>
-          {name} {featured ? <LikeFilled aria-label="featured" style={{ color: 'red' }} /> : null}
-        </h3>
+        <div className="flex items-center gap-3">
+          {thumbnail ? (
+            // List thumbnails are OSS URLs, same as the avatar preview.
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={thumbnail.url} alt={thumbnail.alt} className="h-12 w-20 shrink-0 rounded object-cover" />
+          ) : null}
+          <h3>
+            {name} {featured ? <LikeFilled aria-label="featured" style={{ color: 'red' }} /> : null}
+          </h3>
+        </div>
       </Col>
       <Col>
         <Button type="link" icon={<EditOutlined />} onClick={() => onEdit(slug)}>
