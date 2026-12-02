@@ -2,19 +2,26 @@ const MB = 1024 * 1024
 
 /** Reject originals above this size before the crop modal opens. */
 export const MAX_COVER_SOURCE_BYTES = 10 * MB
-/** Backend still rejects covers above this size. The client compresses to it after crop. */
+/** Backend rejects the multipart request and the file above this size (`2 * 1024 * 1024`). */
 export const MAX_COVER_OUTPUT_BYTES = 2 * MB
+/**
+ * Stay under the backend limit with room for the multipart framing.
+ * A canvas PNG of a screenshot often lands just under 2MiB and the request then fails.
+ */
+export const COVER_OUTPUT_BUDGET_BYTES = Math.floor(1.5 * MB)
 export const MAX_COVER_EDGE = 1920
-/** Locked crop ratio (width / height). */
+/** Default crop ratio (width / height). The aspect slider can change it. */
 export const COVER_ASPECT = 16 / 9
+/** Same starting JPEG quality as avatar export. Quality 1 inflates an already-compressed photo. */
+export const JPEG_COVER_QUALITY = 0.9
 
 export const ALLOWED_COVER_EXTENSIONS = ['jpg', 'jpeg', 'png', 'webp'] as const
 
-const LOSSY_START_QUALITY = 0.92
 const LOSSY_MIN_QUALITY = 0.5
 const QUALITY_STEP = 0.08
 const SCALE_STEP = 0.85
-const MAX_COMPRESS_ATTEMPTS = 12
+const MAX_COMPRESS_ATTEMPTS = 16
+const ALPHA_SAMPLE_EDGE = 160
 
 export interface CoverValidationResult {
   isValid: boolean
@@ -101,20 +108,55 @@ const loadImageElement = (src: string) =>
     image.src = src
   })
 
+const canvasContext = (width: number, height: number) => {
+  const canvas = document.createElement('canvas')
+  canvas.width = width
+  canvas.height = height
+  const context = canvas.getContext('2d', { willReadFrequently: true })
+  if (!context) throw new Error('Failed to prepare the cover image.')
+  context.imageSmoothingEnabled = true
+  context.imageSmoothingQuality = 'high'
+  return { canvas, context }
+}
+
+/**
+ * True when any sampled pixel is not fully opaque.
+ * A failed read is treated as transparent so we do not flatten the image.
+ */
+const imageHasTransparency = (image: HTMLImageElement) => {
+  const longest = Math.max(image.width, image.height)
+  const scale = Math.min(1, ALPHA_SAMPLE_EDGE / longest)
+  const width = Math.max(1, Math.round(image.width * scale))
+  const height = Math.max(1, Math.round(image.height * scale))
+
+  try {
+    const { context } = canvasContext(width, height)
+    context.drawImage(image, 0, 0, width, height)
+    const pixels = context.getImageData(0, 0, width, height).data
+    for (let index = 3; index < pixels.length; index += 4) {
+      if (pixels[index] < 255) return true
+    }
+    return false
+  } catch {
+    return true
+  }
+}
+
 const renderCover = (image: HTMLImageElement, width: number, height: number, mime: CoverMime, quality?: number) =>
   new Promise<Blob>((resolve, reject) => {
-    const canvas = document.createElement('canvas')
-    canvas.width = width
-    canvas.height = height
-
-    const context = canvas.getContext('2d')
-    if (!context) {
-      reject(new Error('Failed to prepare the cover image.'))
+    let canvas: HTMLCanvasElement
+    let context: CanvasRenderingContext2D
+    try {
+      ;({ canvas, context } = canvasContext(width, height))
+    } catch (error) {
+      reject(error)
       return
     }
 
-    context.imageSmoothingEnabled = true
-    context.imageSmoothingQuality = 'high'
+    if (mime === 'image/jpeg') {
+      context.fillStyle = '#ffffff'
+      context.fillRect(0, 0, width, height)
+    }
     context.drawImage(image, 0, 0, width, height)
 
     const done = (blob: Blob | null) => {
@@ -134,11 +176,13 @@ const renderCover = (image: HTMLImageElement, width: number, height: number, mim
   })
 
 /**
- * Downscale a cropped cover so the longest side is at most 1920px and the file is at most 2MB.
- * JPG and WebP step quality down first. PNG stays lossless and is scaled down instead.
+ * antd-img-crop re-encodes the crop with canvas.toBlob. That call ignores quality for PNG,
+ * so a 942KB screenshot becomes a multi-megabyte lossless PNG and the 2MB upload is rejected.
+ * Opaque covers are JPEG at quality 0.90. Transparency stays in PNG, or moves to WebP if the
+ * PNG cannot fit the budget.
  */
 export const prepareProjectCover = async (file: File): Promise<File> => {
-  const mime = outputMime(file)
+  const sourceMime = outputMime(file)
   const dataUrl = await readImageDataUrl(file)
   const image = await loadImageElement(dataUrl)
 
@@ -146,12 +190,21 @@ export const prepareProjectCover = async (file: File): Promise<File> => {
     throw new Error('Failed to read the selected image.')
   }
 
+  const transparent = sourceMime !== 'image/jpeg' && imageHasTransparency(image)
+  let mime: CoverMime
+  if (sourceMime === 'image/jpeg' || (sourceMime === 'image/png' && !transparent)) {
+    mime = 'image/jpeg'
+  } else if (sourceMime === 'image/webp') {
+    mime = 'image/webp'
+  } else {
+    mime = 'image/png'
+  }
+  let quality = mime === 'image/png' ? undefined : JPEG_COVER_QUALITY
   let { width, height } = fitWithinEdge(image.width, image.height)
-  let quality = mime === 'image/png' ? undefined : LOSSY_START_QUALITY
 
   for (let attempt = 0; attempt < MAX_COMPRESS_ATTEMPTS; attempt += 1) {
     const blob = await renderCover(image, width, height, mime, quality)
-    if (blob.size <= MAX_COVER_OUTPUT_BYTES) {
+    if (blob.size <= COVER_OUTPUT_BUDGET_BYTES) {
       return new File([blob], fileNameFor(file.name, mime), {
         type: mime,
         lastModified: Date.now()
@@ -163,11 +216,18 @@ export const prepareProjectCover = async (file: File): Promise<File> => {
       continue
     }
 
+    if (mime === 'image/png') {
+      mime = 'image/webp'
+      quality = JPEG_COVER_QUALITY
+      continue
+    }
+
     const nextWidth = Math.max(1, Math.round(width * SCALE_STEP))
     const nextHeight = Math.max(1, Math.round(height * SCALE_STEP))
     if (nextWidth === width && nextHeight === height) break
     width = nextWidth
     height = nextHeight
+    if (mime !== 'image/png') quality = JPEG_COVER_QUALITY
   }
 
   throw new Error('Unable to compress this cover under 2MB.')

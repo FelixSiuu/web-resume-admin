@@ -5,7 +5,7 @@ import { PictureOutlined } from '@ant-design/icons'
 import { Button, Input, Popconfirm, Typography, Upload, message } from 'antd'
 import type { UploadProps } from 'antd'
 import ImgCrop from 'antd-img-crop'
-import { COVER_ASPECT, prepareProjectCover, validateProjectCoverFile } from '@/utils/projectCover'
+import { COVER_ASPECT, JPEG_COVER_QUALITY, prepareProjectCover, validateProjectCoverFile } from '@/utils/projectCover'
 import type { CoverDraft } from '@/utils/projectImage'
 
 const { Text } = Typography
@@ -132,7 +132,7 @@ export default function ProjectCover({ disabled, imageUrl, imageAlt, saveLabel =
           aspect={COVER_ASPECT}
           aspectSlider={true}
           rotationSlider={false}
-          quality={0.92}
+          quality={JPEG_COVER_QUALITY}
           modalTitle="Crop cover"
           modalClassName="project-cover-crop-modal"
           modalWidth="min(880px, calc(100vw - 48px))"
