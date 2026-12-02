@@ -33,7 +33,7 @@ function ProjectRow({ slug, name, sortOrder, featured, heroImage, sortingEnabled
   }
 
   return (
-    <Row data-shadow={isDragging} ref={setNodeRef} style={style} gutter={{ xs: 8, sm: 16, md: 24, lg: 32 }}>
+    <Row data-shadow={isDragging} ref={setNodeRef} className='items-center' style={style} gutter={{ xs: 8, sm: 16, md: 24, lg: 32 }}>
       {sortingEnabled ? (
         <Col>
           <Button type="text" size="small" icon={<HolderOutlined />} style={{ cursor: 'move' }} ref={setActivatorNodeRef} {...attributes} {...listeners} />
