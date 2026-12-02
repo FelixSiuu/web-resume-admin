@@ -1,5 +1,6 @@
+import axios from 'axios'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { avatarService, projectService } from './myInfo.service'
+import { HERO_IMAGE_UPLOAD_TIMEOUT_ERROR, HERO_IMAGE_UPLOAD_TIMEOUT_MS, avatarService, projectService } from './myInfo.service'
 
 const { getMock, postMock, putMock, deleteMock } = vi.hoisted(() => ({
   getMock: vi.fn(),
@@ -104,10 +105,19 @@ describe('projectService hero image', () => {
     })
     expect(captionJson).toBe(JSON.stringify({ caption: 'Desk shot' }))
     expect(config).toEqual({
+      timeout: HERO_IMAGE_UPLOAD_TIMEOUT_MS,
       headers: {
         'Content-Type': false
       }
     })
+    expect(HERO_IMAGE_UPLOAD_TIMEOUT_MS).toBe(60_000)
+  })
+
+  it('reports a hero upload timeout instead of the raw client abort', async () => {
+    postMock.mockRejectedValueOnce(new axios.AxiosError('timeout of 60000ms exceeded', 'ECONNABORTED'))
+    const file = new File(['cover'], 'cover.png', { type: 'image/png' })
+
+    await expect(projectService.uploadHeroImage('portfolio', file)).rejects.toThrow(HERO_IMAGE_UPLOAD_TIMEOUT_ERROR)
   })
 
   it('does not post a cover over 5MB or a type the backend rejects', async () => {
