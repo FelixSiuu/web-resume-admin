@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
 import ProjectCover from './ProjectCover'
-import { MAX_COVER_SOURCE_BYTES } from '@/utils/projectCover'
+import { COVER_SELECTED_TOO_LARGE_ERROR, MAX_COVER_UPLOAD_BYTES } from '@/utils/projectCover'
 
 beforeAll(() => {
   const original = window.getComputedStyle.bind(window)
@@ -25,7 +25,7 @@ describe('ProjectCover', () => {
     expect(screen.getByPlaceholderText('Optional. Used as the image alt text.')).not.toBeRequired()
     expect(screen.queryByRole('checkbox')).not.toBeInTheDocument()
     expect(screen.queryByText(/is cover/i)).not.toBeInTheDocument()
-    expect(screen.getByText(/locked to 16:9/i)).toBeInTheDocument()
+    expect(screen.getByText(/The file you select must be 5MB or smaller/i)).toBeInTheDocument()
     expect(screen.queryByText(/not saved yet/i)).not.toBeInTheDocument()
 
     await user.type(screen.getByLabelText('Caption'), 'Desk shot')
@@ -55,16 +55,17 @@ describe('ProjectCover', () => {
     expect(hint).toHaveClass('ant-typography-danger')
   })
 
-  it('rejects an original over 10MB before opening the cropper', async () => {
+  it('rejects a selected file over 5MB before opening the cropper', async () => {
     const user = userEvent.setup()
     render(<ProjectCover />)
 
     const input = document.querySelector('input[type="file"]')
     expect(input).toBeInstanceOf(HTMLInputElement)
-    const file = new File([new Uint8Array(MAX_COVER_SOURCE_BYTES + 1)], 'huge.png', { type: 'image/png' })
+    const file = new File([new Uint8Array(MAX_COVER_UPLOAD_BYTES + 1)], 'huge.png', { type: 'image/png' })
     await user.upload(input as HTMLInputElement, file)
 
-    expect(await screen.findByText('This image is larger than 10MB. Choose a smaller file before cropping.')).toBeInTheDocument()
+    expect(await screen.findByText(COVER_SELECTED_TOO_LARGE_ERROR)).toBeInTheDocument()
+    expect(screen.queryByText(/Cropping made this image larger/i)).not.toBeInTheDocument()
     expect(screen.queryByRole('dialog', { name: 'Crop cover' })).not.toBeInTheDocument()
     expect(screen.getByText('No cover image')).toBeInTheDocument()
   })

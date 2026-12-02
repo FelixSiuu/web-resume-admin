@@ -13,15 +13,25 @@ beforeAll(() => {
   })
 })
 
-vi.mock('antd-img-crop', () => ({
-  default: ({ children }: { children: React.ReactNode }) => children
-}))
-
-vi.mock('@/utils/projectCover', async () => {
-  const actual = await vi.importActual<typeof import('@/utils/projectCover')>('@/utils/projectCover')
+vi.mock('antd-img-crop', async () => {
+  const { cloneElement, isValidElement } = await import('react')
   return {
-    ...actual,
-    prepareProjectCover: async (file: File) => file
+    default: ({
+      children,
+      beforeCrop
+    }: {
+      children: React.ReactElement<{ beforeUpload?: (file: File) => unknown }>
+      beforeCrop?: (file: File) => boolean | Promise<boolean>
+    }) => {
+      if (!isValidElement(children)) return children
+      const beforeUpload = children.props.beforeUpload
+      return cloneElement(children, {
+        beforeUpload: async (file: File) => {
+          await beforeCrop?.(file)
+          return beforeUpload?.(file)
+        }
+      })
+    }
   }
 })
 
@@ -108,6 +118,21 @@ describe('ProjectForm cover', () => {
     expect(screen.getByRole('button', { name: 'Upload cover' })).toBeInTheDocument()
     expect(screen.queryByRole('checkbox', { name: /cover|hero/i })).not.toBeInTheDocument()
     expect(screen.queryByText(/not saved yet/i)).not.toBeInTheDocument()
+  })
+
+  it('does not stage or upload a cover larger than 5MB', async () => {
+    const user = userEvent.setup()
+    render(<ProjectForm mode="add" />)
+
+    const input = document.querySelector('input[type="file"]')
+    expect(input).toBeInstanceOf(HTMLInputElement)
+    const file = new File([new Uint8Array(5 * 1024 * 1024 + 1)], 'screenshot.png', { type: 'image/png' })
+    await user.upload(input as HTMLInputElement, file)
+
+    expect(await screen.findByText('The file you selected is larger than 5MB and was not uploaded. Choose a smaller image.')).toBeInTheDocument()
+    expect(screen.queryByText(/Cropping made this image larger/i)).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Clear selected cover' })).not.toBeInTheDocument()
+    expect(uploadHeroImage).not.toHaveBeenCalled()
   })
 
   it('shows a red unsaved hint for a staged cover and hides it when that file is cleared', async () => {

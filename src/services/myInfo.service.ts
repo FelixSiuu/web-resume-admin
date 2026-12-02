@@ -1,4 +1,12 @@
+import axios from 'axios'
+import { validateCoverUploadFile } from '@/utils/projectCover'
 import api from './api'
+
+/** Shared client timeout is 10s. Cover upload also waits for Tinify and OSS, so this POST waits longer. */
+export const HERO_IMAGE_UPLOAD_TIMEOUT_MS = 60_000
+export const HERO_IMAGE_UPLOAD_TIMEOUT_ERROR = 'The cover upload timed out before the server responded. Try again.'
+
+const isUploadTimeout = (error: unknown) => axios.isAxiosError(error) && error.code === 'ECONNABORTED'
 
 const basePath = '/myInfo'
 export interface aboutDto {
@@ -155,6 +163,9 @@ export const projectService = {
     return api.put(url, postBody)
   },
   uploadHeroImage: async (slug: string, file: File, caption?: string): Promise<BaseVo<void>> => {
+    const { isValid, errorMessage } = validateCoverUploadFile(file)
+    if (!isValid) throw new Error(errorMessage || 'This cover cannot be uploaded.')
+
     const url = `${basePath}/projects/hero-image/${slug}`
     const formData = new FormData()
     formData.append('file', file)
@@ -164,12 +175,18 @@ export const projectService = {
       formData.append('projectImageDto', new Blob([JSON.stringify(projectImageDto)], { type: 'application/json' }))
     }
     // Clear the instance's application/json default without setting multipart/form-data,
-    // so the browser can add the multipart boundary.
-    return api.post(url, formData, {
-      headers: {
-        'Content-Type': false
-      }
-    })
+    // so the browser can add the multipart boundary. Override the shared 10s timeout for this POST only.
+    try {
+      return await api.post(url, formData, {
+        timeout: HERO_IMAGE_UPLOAD_TIMEOUT_MS,
+        headers: {
+          'Content-Type': false
+        }
+      })
+    } catch (error) {
+      if (isUploadTimeout(error)) throw new Error(HERO_IMAGE_UPLOAD_TIMEOUT_ERROR)
+      throw error
+    }
   },
   deleteHeroImage: async (slug: string): Promise<BaseVo<void>> => {
     const url = `${basePath}/projects/hero-image/${slug}`
