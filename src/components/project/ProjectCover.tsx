@@ -5,7 +5,7 @@ import { PictureOutlined } from '@ant-design/icons'
 import { Button, Input, Popconfirm, Typography, Upload, message } from 'antd'
 import type { UploadProps } from 'antd'
 import ImgCrop from 'antd-img-crop'
-import { COVER_ASPECT, JPEG_COVER_QUALITY, prepareProjectCover, validateProjectCoverFile } from '@/utils/projectCover'
+import { COVER_ASPECT, COVER_CROP_TOO_LARGE_ERROR, validateCoverUploadFile, validateProjectCoverFile } from '@/utils/projectCover'
 import type { CoverDraft } from '@/utils/projectImage'
 
 const { Text } = Typography
@@ -36,7 +36,6 @@ export default function ProjectCover({ disabled, imageUrl, imageAlt, saveLabel =
   const [pendingFile, setPendingFile] = useState<File | null>(null)
   const [removeSaved, setRemoveSaved] = useState(false)
   const [imageFrom, setImageFrom] = useState(imageUrl)
-  const [preparing, setPreparing] = useState(false)
   const localUrlRef = useRef<string | null>(null)
   const allowPrepare = useRef(true)
   const onDraftChangeRef = useRef(onDraftChange)
@@ -88,25 +87,21 @@ export default function ProjectCover({ disabled, imageUrl, imageAlt, saveLabel =
     return true
   }
 
-  const beforeUpload: UploadProps['beforeUpload'] = async (file) => {
+  const beforeUpload: UploadProps['beforeUpload'] = (file) => {
     if (!allowPrepare.current) return Upload.LIST_IGNORE
 
-    setPreparing(true)
-    try {
-      const prepared = await prepareProjectCover(file)
-      const nextUrl = URL.createObjectURL(prepared)
-      if (localUrlRef.current) URL.revokeObjectURL(localUrlRef.current)
-      localUrlRef.current = nextUrl
-      setLocalUrl(nextUrl)
-      setPendingFile(prepared)
-      setRemoveSaved(false)
-    } catch (error) {
-      const text = error instanceof Error ? error.message : 'Failed to prepare the cover image.'
-      void messageApi.error(text)
-    } finally {
-      setPreparing(false)
+    const result = validateCoverUploadFile(file)
+    if (!result.isValid) {
+      void messageApi.error(result.errorMessage || COVER_CROP_TOO_LARGE_ERROR)
+      return Upload.LIST_IGNORE
     }
 
+    const nextUrl = URL.createObjectURL(file)
+    if (localUrlRef.current) URL.revokeObjectURL(localUrlRef.current)
+    localUrlRef.current = nextUrl
+    setLocalUrl(nextUrl)
+    setPendingFile(file)
+    setRemoveSaved(false)
     return Upload.LIST_IGNORE
   }
 
@@ -132,7 +127,7 @@ export default function ProjectCover({ disabled, imageUrl, imageAlt, saveLabel =
           aspect={COVER_ASPECT}
           aspectSlider={true}
           rotationSlider={false}
-          quality={JPEG_COVER_QUALITY}
+          quality={0.92}
           modalTitle="Crop cover"
           modalClassName="project-cover-crop-modal"
           modalWidth="min(880px, calc(100vw - 48px))"
@@ -143,24 +138,24 @@ export default function ProjectCover({ disabled, imageUrl, imageAlt, saveLabel =
             accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
             showUploadList={false}
             beforeUpload={beforeUpload}
-            disabled={disabled || preparing}
+            disabled={disabled}
             maxCount={1}
           >
-            <Button type="primary" loading={preparing} disabled={disabled}>
+            <Button type="primary" disabled={disabled}>
               {previewUrl ? 'Replace cover' : 'Upload cover'}
             </Button>
           </Upload>
         </ImgCrop>
 
         {pendingFile ? (
-          <Button htmlType="button" disabled={disabled || preparing} onClick={clearPendingFile}>
+          <Button htmlType="button" disabled={disabled} onClick={clearPendingFile}>
             Clear selected cover
           </Button>
         ) : null}
 
         {!pendingFile && previewUrl ? (
           <Popconfirm title="Remove this cover when you save?" onConfirm={() => setRemoveSaved(true)} okText="Remove cover" cancelText="Cancel">
-            <Button htmlType="button" danger disabled={disabled || preparing}>
+            <Button htmlType="button" danger disabled={disabled}>
               Remove cover
             </Button>
           </Popconfirm>
@@ -185,7 +180,9 @@ export default function ProjectCover({ disabled, imageUrl, imageAlt, saveLabel =
           disabled={disabled}
         />
       </div>
-      <p className="mt-3 max-w-xl text-xs text-gray-500">JPG, PNG, or WebP. Files larger than 10MB are rejected before cropping. The crop is locked to 16:9.</p>
+      <p className="mt-3 max-w-xl text-xs text-gray-500">
+        JPG, PNG, or WebP. The file you select must be 5MB or smaller. If cropping makes the image larger than 5MB, it is not uploaded.
+      </p>
     </div>
   )
 }

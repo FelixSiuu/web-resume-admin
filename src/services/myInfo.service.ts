@@ -1,3 +1,4 @@
+import { validateCoverUploadFile } from '@/utils/projectCover'
 import api from './api'
 
 const basePath = '/myInfo'
@@ -155,6 +156,9 @@ export const projectService = {
     return api.put(url, postBody)
   },
   uploadHeroImage: async (slug: string, file: File, caption?: string): Promise<BaseVo<void>> => {
+    const { isValid, errorMessage } = validateCoverUploadFile(file)
+    if (!isValid) throw new Error(errorMessage || 'This cover cannot be uploaded.')
+
     const url = `${basePath}/projects/hero-image/${slug}`
     const formData = new FormData()
     formData.append('file', file)

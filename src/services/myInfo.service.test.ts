@@ -110,6 +110,17 @@ describe('projectService hero image', () => {
     })
   })
 
+  it('does not post a cover over 5MB or a type the backend rejects', async () => {
+    const tooLarge = new File([new Uint8Array(5 * 1024 * 1024 + 1)], 'screenshot.png', { type: 'image/png' })
+    const gif = new File(['gif'], 'cover.gif', { type: 'image/gif' })
+
+    await expect(projectService.uploadHeroImage('portfolio', tooLarge)).rejects.toThrow(
+      'Cropping made this image larger than 5MB, even though the file you selected was within the limit. It was not uploaded. Try a smaller image or a different format, such as JPEG.'
+    )
+    await expect(projectService.uploadHeroImage('portfolio', gif)).rejects.toThrow(/JPG, PNG, or WebP/i)
+    expect(postMock).not.toHaveBeenCalled()
+  })
+
   it('omits projectImageDto when there is no caption', async () => {
     postMock.mockResolvedValueOnce({ isSuccess: true, code: 'OK', message: 'Cover uploaded', data: null })
     const file = new File(['cover'], 'cover.png', { type: 'image/png' })
