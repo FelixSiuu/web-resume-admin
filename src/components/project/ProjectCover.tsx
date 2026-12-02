@@ -118,7 +118,7 @@ export default function ProjectCover({ disabled, imageUrl, imageAlt, saveLabel =
         {previewUrl ? (
           // Blob previews and OSS URLs stay on a plain img, same as the avatar preview.
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={previewUrl} alt={alt} className="absolute inset-0 h-full w-full object-cover" />
+          <img src={previewUrl} alt={alt} className="absolute inset-0 h-full w-full object-contain" />
         ) : (
           <div className="absolute inset-0 flex min-h-40 flex-col items-center justify-center gap-2 text-gray-400">
             <PictureOutlined aria-hidden className="text-3xl" />
@@ -130,9 +130,7 @@ export default function ProjectCover({ disabled, imageUrl, imageAlt, saveLabel =
       <div className="flex flex-wrap items-center gap-3">
         <ImgCrop
           aspect={COVER_ASPECT}
-          minAspect={COVER_ASPECT}
-          maxAspect={COVER_ASPECT}
-          aspectSlider={false}
+          aspectSlider={true}
           rotationSlider={false}
           quality={0.92}
           modalTitle="Crop cover"
