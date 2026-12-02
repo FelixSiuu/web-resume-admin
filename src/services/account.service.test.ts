@@ -37,6 +37,20 @@ describe('accountService delete-account endpoints', () => {
     await expect(accountService.requestDeleteToken()).resolves.toEqual(response)
   })
 
+  it('gets /account/email and returns the full address', async () => {
+    const response = {
+      isSuccess: true,
+      code: 'OK',
+      message: 'ok',
+      data: { email: 'felix@gmail.com', verified: true }
+    }
+    getMock.mockResolvedValueOnce(response)
+
+    await expect(accountService.getEmail()).resolves.toEqual(response)
+    expect(getMock).toHaveBeenCalledWith('/account/email')
+    expect(response.data.email).toBe('felix@gmail.com')
+  })
+
   it('deletes /account with the verification code in the JSON body', async () => {
     const response = { isSuccess: true, code: 'OK', message: 'deleted', data: null }
     deleteMock.mockResolvedValueOnce(response)

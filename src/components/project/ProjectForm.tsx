@@ -1,11 +1,13 @@
 'use client'
 
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { Button, Card, Form, Input, Space, Switch, message } from 'antd'
 import { MinusCircleOutlined, PlusOutlined } from '@ant-design/icons'
 import { useRouter } from 'next/navigation'
 import { useProjectDetailQuery, useProjectMutations } from '@/hooks/useProjectsHooks'
 import { ProjectDto } from '@/services/myInfo.service'
+import ProjectCover from '@/components/project/ProjectCover'
+import { heroFollowUp, projectImageFrom, type CoverDraft } from '@/utils/projectImage'
 
 type ProjectFormProps = {
   mode: 'add' | 'edit'
@@ -41,7 +43,9 @@ export default function ProjectForm({ mode, slug }: ProjectFormProps) {
   const [form] = Form.useForm<ProjectFormValues>()
   const [messageApi, contextHolder] = message.useMessage()
   const { detail, isLoadingDetail } = useProjectDetailQuery(slug)
-  const { addProject, editProject, confirmLoading } = useProjectMutations()
+  const { addProject, editProject, uploadHeroImage, deleteHeroImage, updateHeroCaption, confirmLoading } = useProjectMutations()
+  const coverDraft = useRef<CoverDraft>({ file: null, caption: '', removeSaved: false })
+  const savedCover = mode === 'edit' ? projectImageFrom(detail?.heroImage, detail?.name || 'Project cover') : null
 
   useEffect(() => {
     if (mode !== 'edit' || !detail) return
@@ -86,18 +90,52 @@ export default function ProjectForm({ mode, slug }: ProjectFormProps) {
         }))
     }
 
+    const savedLabel = mode === 'add' ? 'Add success!!' : 'Edit success!!'
+
     try {
       if (mode === 'add') {
         await addProject(postBody)
-        messageApi.success('Add success!!')
       } else {
         if (!slug) throw new Error('Missing project slug')
         await editProject({ slug, postBody })
-        messageApi.success('Edit success!!')
+      }
+    } catch (error) {
+      if (error instanceof Error && error.message) messageApi.error(error.message)
+      return
+    }
+
+    const savedImage = mode === 'edit' ? detail?.heroImage : null
+    const followUp = heroFollowUp({
+      slug: postBody.slug,
+      ...coverDraft.current,
+      hasSavedCover: projectImageFrom(savedImage, '') !== null,
+      savedCaption: savedImage?.caption ?? null
+    })
+
+    try {
+      if (followUp.kind === 'upload') {
+        const uploadedMessage = await uploadHeroImage({
+          slug: followUp.slug,
+          file: followUp.file,
+          caption: followUp.caption
+        })
+        messageApi.success(uploadedMessage || savedLabel)
+      } else if (followUp.kind === 'delete') {
+        const deletedMessage = await deleteHeroImage(followUp.slug)
+        messageApi.success(deletedMessage || savedLabel)
+      } else if (followUp.kind === 'caption') {
+        const captionMessage = await updateHeroCaption({ slug: followUp.slug, caption: followUp.caption })
+        messageApi.success(captionMessage || savedLabel)
+      } else {
+        messageApi.success(savedLabel)
       }
       router.push('/overview/projects')
     } catch (error) {
-      if (error instanceof Error) messageApi.error(error.message)
+      if (error instanceof Error && error.message) messageApi.error(error.message)
+      const slugChanged = mode === 'edit' && postBody.slug !== slug
+      if (mode === 'add' || slugChanged) {
+        router.push(`/overview/projects/${postBody.slug}`)
+      }
     }
   }
 
@@ -115,6 +153,15 @@ export default function ProjectForm({ mode, slug }: ProjectFormProps) {
           }}
           onFinish={handleSubmit}
         >
+          <ProjectCover
+            disabled={confirmLoading}
+            imageUrl={savedCover?.url}
+            imageAlt={savedCover ? (detail?.heroImage?.caption ?? '') : undefined}
+            saveLabel={mode === 'add' ? 'Create Project' : 'Save Project'}
+            onDraftChange={(draft) => {
+              coverDraft.current = draft
+            }}
+          />
           <Form.Item
             label="Slug"
             name="slug"

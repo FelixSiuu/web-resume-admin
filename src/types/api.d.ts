@@ -73,9 +73,14 @@ declare interface AvatarVo {
   url: string
 }
 
-/** Cooldown seconds (`cd`) from POST /auth/forgot-password and GET /auth/delete-token. */
+/**
+ * Cooldown seconds (`cd`) from POST /auth/forgot-password and GET /auth/delete-token.
+ * `email` is optional. GET /auth/delete-token sets it to a backend-masked address after a
+ * successful send, and to null when the send fails. It is omitted for forgot-password.
+ */
 declare interface CoolDownVo {
   cd: number
+  email?: string | null
 }
 
 declare type SocialLinkPlatform = 'github' | 'linkedin'
@@ -101,6 +106,12 @@ declare interface Contact {
   updateTime: string | null
 }
 
+/** Hero image on project list and detail. The whole object is null when the project has no cover. */
+declare interface ProjectImageVo {
+  url: string
+  caption: string | null
+}
+
 declare interface Project {
   slug: string
   sortOrder: number
@@ -111,6 +122,8 @@ declare interface Project {
   featured: boolean
   createTime: string
   updateTime: string
+  /** Missing or null means there is no cover. OpenAPI does not mark this reference required. */
+  heroImage?: ProjectImageVo | null
 }
 
 declare interface ProjectDetail extends Project {

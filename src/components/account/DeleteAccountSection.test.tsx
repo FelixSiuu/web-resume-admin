@@ -13,11 +13,11 @@ beforeAll(() => {
   })
 })
 
-const successBody = (message: string, cd: number) => ({
+const successBody = (message: string, cd: number, email?: string | null) => ({
   isSuccess: true as const,
   code: 'OK' as const,
   message,
-  data: { cd }
+  data: email === undefined ? { cd } : { cd, email }
 })
 
 const { requestDeleteTokenMock, deleteAccountMock, pendingState } = vi.hoisted(() => ({
@@ -105,6 +105,69 @@ describe('DeleteAccountSection', () => {
     expect(screen.getByRole('dialog')).toBeInTheDocument()
   })
 
+  it('appends a backend masked email in bold after a successful send', async () => {
+    requestDeleteTokenMock.mockResolvedValueOnce(
+      successBody("We've sent a verification code to your email. Please check your inbox.", 0, 'f****@gmail.com')
+    )
+
+    const user = setupUser()
+    render(<DeleteAccountSection />)
+    await openDialog(user)
+    await sendCode(user)
+
+    const email = await screen.findByText('f****@gmail.com')
+    expect(email.tagName).toBe('STRONG')
+    expect(email.className).toBe('')
+    expect(email).not.toHaveAttribute('style')
+    expect(email.closest('.ant-typography')).not.toHaveClass('ant-typography-danger')
+    expect(email.parentElement).toHaveTextContent(
+      "We've sent a verification code to your email. Please check your inbox. f****@gmail.com"
+    )
+  })
+
+  it('does not append a mask when email is null, blank, or missing', async () => {
+    requestDeleteTokenMock
+      .mockResolvedValueOnce(successBody('Delete code sent.', 0, null))
+      .mockResolvedValueOnce(successBody('Delete code sent.', 0, '   '))
+      .mockResolvedValueOnce(successBody('Delete code sent.', 0))
+
+    const user = setupUser()
+    render(<DeleteAccountSection />)
+
+    for (let attempt = 0; attempt < 3; attempt += 1) {
+      await openDialog(user)
+      await sendCode(user)
+      expect(await screen.findByText('Delete code sent.')).toBeInTheDocument()
+      expect(screen.queryByText(/@/)).not.toBeInTheDocument()
+      expect(document.querySelector('strong')).not.toBeInTheDocument()
+      await user.click(screen.getByRole('button', { name: 'Cancel' }))
+      await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    }
+  })
+
+  it('clears a previous mask when a later send fails with a null email', async () => {
+    requestDeleteTokenMock
+      .mockResolvedValueOnce(successBody('Delete code sent.', 0, 'f****@gmail.com'))
+      .mockResolvedValueOnce({
+        isSuccess: false,
+        code: 'RATE_LIMIT',
+        message: 'Please wait before requesting another code.',
+        data: { cd: 8, email: null }
+      })
+
+    const user = setupUser()
+    render(<DeleteAccountSection />)
+    await openDialog(user)
+    await sendCode(user)
+
+    expect(await screen.findByText('f****@gmail.com')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Resend' }))
+
+    expect(await screen.findByText('Please wait before requesting another code.')).toBeInTheDocument()
+    expect(screen.queryByText('f****@gmail.com')).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Resend in 8s' })).toBeDisabled()
+  })
+
   it('shows the API message for a different success body instead of a hardcoded sentence', async () => {
     requestDeleteTokenMock.mockResolvedValueOnce(successBody('Delete code sent.', 0))
 
@@ -148,6 +211,7 @@ describe('DeleteAccountSection', () => {
     expect(screen.getByRole('button', { name: 'Send verification code' })).toBeInTheDocument()
     expect(screen.queryByRole('textbox', { name: 'Verification code' })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Permanently delete' })).not.toBeInTheDocument()
+    expect(screen.queryByText(/@/)).not.toBeInTheDocument()
     expect(deleteAccountMock).not.toHaveBeenCalled()
   })
 
@@ -156,7 +220,7 @@ describe('DeleteAccountSection', () => {
       isSuccess: false,
       code: 'RATE_LIMIT',
       message: 'Please wait before requesting another code.',
-      data: { cd: 12 }
+      data: { cd: 12, email: null }
     })
 
     const user = setupUser()
@@ -168,6 +232,7 @@ describe('DeleteAccountSection', () => {
     expect(screen.getByRole('button', { name: 'Resend in 12s' })).toBeDisabled()
     expect(screen.getByRole('textbox', { name: 'Verification code' })).toBeInTheDocument()
     expect(screen.queryByText('Verify your email first in the Email section on this page.')).not.toBeInTheDocument()
+    expect(screen.queryByText(/@/)).not.toBeInTheDocument()
   })
 
   it('keeps the dialog open and shows a wrong code on the input', async () => {

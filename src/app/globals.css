@@ -27,3 +27,12 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
+
+/*
+  antd-img-crop sizes the preview at 40vh inside a 520px dialog, which letterboxes a 16:9 cover.
+  modalWidth is 880px (capped to the viewport). Match the preview height to that width at 16:9,
+  and keep the title, zoom row, and footer inside the screen.
+*/
+.project-cover-crop-modal .img-crop-container {
+  height: min(calc((min(880px, 100vw - 48px) - 48px) * 9 / 16), calc(100vh - 220px)) !important;
+}

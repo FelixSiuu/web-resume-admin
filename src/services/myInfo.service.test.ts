@@ -1,9 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { avatarService } from './myInfo.service'
+import { avatarService, projectService } from './myInfo.service'
 
-const { getMock, postMock, deleteMock } = vi.hoisted(() => ({
+const { getMock, postMock, putMock, deleteMock } = vi.hoisted(() => ({
   getMock: vi.fn(),
   postMock: vi.fn(),
+  putMock: vi.fn(),
   deleteMock: vi.fn()
 }))
 
@@ -11,6 +12,7 @@ vi.mock('./api', () => ({
   default: {
     get: getMock,
     post: postMock,
+    put: putMock,
     delete: deleteMock
   }
 }))
@@ -66,5 +68,80 @@ describe('avatarService', () => {
 
     expect(deleteMock).toHaveBeenCalledTimes(1)
     expect(deleteMock).toHaveBeenCalledWith('/myInfo/avatar')
+  })
+})
+
+describe('projectService hero image', () => {
+  beforeEach(() => {
+    getMock.mockReset()
+    postMock.mockReset()
+    putMock.mockReset()
+    deleteMock.mockReset()
+  })
+
+  it('posts the cropped file and an optional JSON caption part without forcing Content-Type', async () => {
+    const response = { isSuccess: true, code: 'OK', message: 'Cover uploaded', data: null }
+    postMock.mockResolvedValueOnce(response)
+    const file = new File(['cover'], 'cover.webp', { type: 'image/webp' })
+
+    await expect(projectService.uploadHeroImage('portfolio', file, ' Desk shot ')).resolves.toEqual(response)
+
+    expect(postMock).toHaveBeenCalledTimes(1)
+    const [url, formData, config] = postMock.mock.calls[0]
+    expect(url).toBe('/myInfo/projects/hero-image/portfolio')
+    expect(formData).toBeInstanceOf(FormData)
+    const body = formData as FormData
+    expect(body.get('file')).toBe(file)
+    expect(body.get('avatar')).toBeNull()
+    const captionPart = body.get('projectImageDto')
+    expect(captionPart).toBeInstanceOf(Blob)
+    expect((captionPart as Blob).type).toBe('application/json')
+    const captionJson = await new Promise<string>((resolve, reject) => {
+      const reader = new FileReader()
+      reader.onload = () => resolve(String(reader.result))
+      reader.onerror = () => reject(reader.error)
+      reader.readAsText(captionPart as Blob)
+    })
+    expect(captionJson).toBe(JSON.stringify({ caption: 'Desk shot' }))
+    expect(config).toEqual({
+      headers: {
+        'Content-Type': false
+      }
+    })
+  })
+
+  it('omits projectImageDto when there is no caption', async () => {
+    postMock.mockResolvedValueOnce({ isSuccess: true, code: 'OK', message: 'Cover uploaded', data: null })
+    const file = new File(['cover'], 'cover.png', { type: 'image/png' })
+
+    await projectService.uploadHeroImage('portfolio', file, '   ')
+
+    const body = postMock.mock.calls[0][1] as FormData
+    expect(body.get('file')).toBe(file)
+    expect(body.get('projectImageDto')).toBeNull()
+  })
+
+  it('puts the caption JSON body, including an empty string or null to clear it', async () => {
+    const response = { isSuccess: true, code: 'OK', message: 'Caption updated', data: null }
+    putMock.mockResolvedValue(response)
+
+    await expect(projectService.updateHeroCaption('portfolio-2', 'Desk shot')).resolves.toEqual(response)
+    expect(putMock).toHaveBeenNthCalledWith(1, '/myInfo/projects/hero-image/portfolio-2/caption', { caption: 'Desk shot' })
+
+    await projectService.updateHeroCaption('portfolio', '')
+    expect(putMock).toHaveBeenNthCalledWith(2, '/myInfo/projects/hero-image/portfolio/caption', { caption: '' })
+
+    await projectService.updateHeroCaption('portfolio', null)
+    expect(putMock).toHaveBeenNthCalledWith(3, '/myInfo/projects/hero-image/portfolio/caption', { caption: null })
+  })
+
+  it('deletes the hero image with no body', async () => {
+    const response = { isSuccess: true, code: 'OK', message: 'Cover removed', data: null }
+    deleteMock.mockResolvedValueOnce(response)
+
+    await expect(projectService.deleteHeroImage('portfolio')).resolves.toEqual(response)
+
+    expect(deleteMock).toHaveBeenCalledTimes(1)
+    expect(deleteMock).toHaveBeenCalledWith('/myInfo/projects/hero-image/portfolio')
   })
 })

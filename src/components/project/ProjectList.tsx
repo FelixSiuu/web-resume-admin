@@ -10,6 +10,7 @@ import { DndContext, KeyboardSensor, PointerSensor, useSensor, useSensors } from
 import { restrictToVerticalAxis } from '@dnd-kit/modifiers'
 import { arrayMove, SortableContext, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
+import { projectImageFrom } from '@/utils/projectImage'
 
 type ProjectRowProps = Project & {
   sortingEnabled: boolean
@@ -18,7 +19,8 @@ type ProjectRowProps = Project & {
   onDelete: (slug: string) => void
 }
 
-function ProjectRow({ slug, name, sortOrder, featured, sortingEnabled, isDeleteLoading, onEdit, onDelete }: ProjectRowProps) {
+function ProjectRow({ slug, name, sortOrder, featured, heroImage, sortingEnabled, isDeleteLoading, onEdit, onDelete }: ProjectRowProps) {
+  const thumbnail = projectImageFrom(heroImage, name)
   const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({
     id: sortOrder,
     disabled: !sortingEnabled
@@ -31,16 +33,23 @@ function ProjectRow({ slug, name, sortOrder, featured, sortingEnabled, isDeleteL
   }
 
   return (
-    <Row data-shadow={isDragging} ref={setNodeRef} style={style} gutter={{ xs: 8, sm: 16, md: 24, lg: 32 }}>
+    <Row data-shadow={isDragging} ref={setNodeRef} className='items-center' style={style} gutter={{ xs: 8, sm: 16, md: 24, lg: 32 }}>
       {sortingEnabled ? (
         <Col>
           <Button type="text" size="small" icon={<HolderOutlined />} style={{ cursor: 'move' }} ref={setActivatorNodeRef} {...attributes} {...listeners} />
         </Col>
       ) : null}
       <Col flex="auto">
-        <h3>
-          {name} {featured ? <LikeFilled aria-label="featured" style={{ color: 'red' }} /> : null}
-        </h3>
+        <div className="flex items-center gap-3">
+          {thumbnail ? (
+            // List thumbnails are OSS URLs, same as the avatar preview.
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={thumbnail.url} alt={thumbnail.alt} className="h-12 w-20 shrink-0 rounded object-cover" />
+          ) : null}
+          <h3>
+            {name} {featured ? <LikeFilled aria-label="featured" style={{ color: 'red' }} /> : null}
+          </h3>
+        </div>
       </Col>
       <Col>
         <Button type="link" icon={<EditOutlined />} onClick={() => onEdit(slug)}>
