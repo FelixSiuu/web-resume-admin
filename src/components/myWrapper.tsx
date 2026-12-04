@@ -15,6 +15,7 @@ export default function MyWrapper({ children }: { children: React.ReactNode }) {
       style={{
         margin: '24px 16px',
         padding: 24,
+        minWidth: 0,
         minHeight: 280,
         background: colorBgContainer,
         borderRadius: borderRadiusLG

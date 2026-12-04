@@ -86,7 +86,7 @@ describe('Login page', () => {
     expect(clearQueryClientMock).toHaveBeenCalledTimes(1)
     expect(setUserMock).toHaveBeenCalledWith({ username: 'felix' })
     expect(setXsrfTokenMock).toHaveBeenCalledWith('csrf-from-login')
-    expect(pushMock).toHaveBeenCalledWith('/overview/aboutme')
+    expect(pushMock).toHaveBeenCalledWith('/overview')
   })
 
   it('submits rememberMe as false when Remember me is unchecked', async () => {

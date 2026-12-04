@@ -22,11 +22,7 @@ describe('userService password reset endpoints', () => {
 
     const result = await userService.forgotPassword({ email: 'user@example.com', captcha: 'abcd' })
 
-    expect(postMock).toHaveBeenCalledWith(
-      '/auth/forgot-password',
-      { email: 'user@example.com', captcha: 'abcd' },
-      { skipAuthRefresh: true }
-    )
+    expect(postMock).toHaveBeenCalledWith('/auth/forgot-password', { email: 'user@example.com', captcha: 'abcd' })
     expect(result).toEqual(response)
   })
 
@@ -43,7 +39,7 @@ describe('userService password reset endpoints', () => {
 
     const result = await userService.validateResetToken({ token: 'reset-token' })
 
-    expect(postMock).toHaveBeenCalledWith('/auth/validate-reset-token', { token: 'reset-token' }, { skipAuthRefresh: true })
+    expect(postMock).toHaveBeenCalledWith('/auth/validate-reset-token', { token: 'reset-token' })
     expect(result).toEqual(response)
   })
 
@@ -53,10 +49,15 @@ describe('userService password reset endpoints', () => {
 
     await userService.resetPassword({ token: 'reset-token', password: 'abc12345' })
 
-    expect(postMock).toHaveBeenCalledWith(
-      '/auth/reset-password',
-      { token: 'reset-token', password: 'abc12345' },
-      { skipAuthRefresh: true }
-    )
+    expect(postMock).toHaveBeenCalledWith('/auth/reset-password', { token: 'reset-token', password: 'abc12345' })
+  })
+
+  it('posts /auth/verify-email with the token', async () => {
+    const response = { isSuccess: true, code: 'OK', message: 'verified', data: null }
+    postMock.mockResolvedValueOnce(response)
+
+    await userService.verifyEmail({ token: 'email-token' })
+
+    expect(postMock).toHaveBeenCalledWith('/auth/verify-email', { token: 'email-token' })
   })
 })

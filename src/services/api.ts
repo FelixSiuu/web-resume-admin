@@ -23,7 +23,6 @@ declare module 'axios' {
 const CSRF_COOKIE_NAME = 'XSRF_TOKEN'
 const CSRF_HEADER_NAME = 'Xsrf-Token'
 const CSRF_METHODS = new Set(['POST', 'PUT', 'DELETE'])
-const AUTH_PATH_PREFIX = '/auth/'
 const REFRESH_PATH = '/auth/refresh'
 
 export const httpClient = axios.create({
@@ -56,11 +55,6 @@ export const handleUnauthorized = () => {
 const resolveXsrfToken = () => {
   // Prefer LoginVo value (works cross-origin). Cookie fallback helps same-site / localhost.
   return useAuthStore.getState().xsrfToken ?? getCookie(CSRF_COOKIE_NAME)
-}
-
-const isAuthRequest = (url?: string) => {
-  if (!url) return false
-  return url.includes(AUTH_PATH_PREFIX)
 }
 
 const isBaseVo = <T>(value: unknown): value is BaseVo<T> => {
@@ -153,8 +147,7 @@ httpClient.interceptors.response.use(
     }
 
     if (status === 401) {
-      const shouldSkipRefresh =
-        !originalConfig || originalConfig.skipAuthRefresh || originalConfig._retry || isAuthRequest(originalConfig.url)
+      const shouldSkipRefresh = !originalConfig || originalConfig.skipAuthRefresh || originalConfig._retry
 
       if (shouldSkipRefresh) {
         console.error('🔒 認證失效，請重新登入 (401)')

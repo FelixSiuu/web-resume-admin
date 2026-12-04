@@ -11,7 +11,7 @@ export default function OverViewLayout({ children }: { children: React.ReactNode
     <Layout style={{ minHeight: '100vh' }}>
       <MySider />
 
-      <Layout>
+      <Layout style={{ minWidth: 0 }}>
         <MyHeader />
 
         <MyWrapper>{children}</MyWrapper>

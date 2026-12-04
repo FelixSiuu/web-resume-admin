@@ -1,14 +1,27 @@
 'use client'
 
 import { useMemo, useState } from 'react'
-import { UserOutlined, StarOutlined, HistoryOutlined, BookOutlined, FilePdfOutlined, ContactsOutlined, ProjectOutlined, SettingOutlined } from '@ant-design/icons'
+import { HomeOutlined, UserOutlined, StarOutlined, HistoryOutlined, BookOutlined, FilePdfOutlined, ContactsOutlined, ProjectOutlined, SettingOutlined } from '@ant-design/icons'
 import { Layout, Menu } from 'antd'
 import type { MenuProps } from 'antd'
 import { usePathname, useRouter } from 'next/navigation'
 
 const { Sider } = Layout
 
+const siderStyle: React.CSSProperties = {
+  overflow: 'auto',
+  height: '100vh',
+  position: 'sticky',
+  insetInlineStart: 0,
+  top: 0,
+};
+
 const MenuItems = [
+  {
+    key: '/overview',
+    icon: <HomeOutlined />,
+    label: 'Overview'
+  },
   {
     key: '/overview/aboutme',
     icon: <UserOutlined />,
@@ -51,9 +64,10 @@ const MenuItems = [
   }
 ]
 
-const resolveSelectedKey = (pathname: string) => {
-  const match = MenuItems.find((item) => pathname === item.key || pathname.startsWith(`${item.key}/`))
-  return match?.key ?? pathname
+export const resolveSelectedKey = (pathname: string) => {
+  const matches = MenuItems.filter((item) => pathname === item.key || pathname.startsWith(`${item.key}/`))
+  matches.sort((left, right) => right.key.length - left.key.length)
+  return matches[0]?.key ?? pathname
 }
 
 export default function MySider() {
@@ -67,7 +81,7 @@ export default function MySider() {
   }
 
   return (
-    <Sider collapsible collapsed={collapsed} onCollapse={(value) => setCollapsed(value)}>
+    <Sider collapsible breakpoint="xs" collapsed={collapsed} onCollapse={(value) => setCollapsed(value)} style={siderStyle}>
       <Menu theme="dark" mode="inline" items={MenuItems} selectedKeys={[selectedKey]} onClick={onClick} />
     </Sider>
   )
