@@ -92,10 +92,10 @@ const PublicEndpointRow = ({
 }
 
 export default function OverviewHome() {
-  useSessionProbe()
+  const { sessionSettled } = useSessionProbe()
   const router = useRouter()
   const username = useAuthStore((state) => state.user?.username)
-  const { emailStatus, isLoadingEmail, emailError } = useEmailQuery()
+  const { emailStatus, isLoadingEmail, emailError } = useEmailQuery(sessionSettled)
   const [executions, setExecutions] = useState<Record<string, ExecuteState>>({})
 
   const apiBase = process.env.NEXT_PUBLIC_API_BASE_URL?.trim() ?? ''
@@ -171,7 +171,7 @@ export default function OverviewHome() {
 
       <Card>
         <Title level={5}>Email</Title>
-        {isLoadingEmail && <Spin size="small" />}
+        {(isLoadingEmail || !sessionSettled) && <Spin size="small" />}
         {emailMessage && <Text type="danger">{emailMessage}</Text>}
         {emailStatus && (
           <div>

@@ -47,13 +47,14 @@ export function useDeleteAccountMutation() {
   }
 }
 
-export function useEmailQuery() {
+export function useEmailQuery(enabled = true) {
   const {
     data,
     isLoading: isLoadingEmail,
     error: emailError
   } = useQuery<EmailVo>({
     queryKey: accountEmailQueryKey,
+    enabled,
     queryFn: async () => {
       const { isSuccess, message, data } = await accountService.getEmail()
       if (!isSuccess || !data) throw new Error(message)

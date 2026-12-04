@@ -1,12 +1,38 @@
 'use client'
 
+import { useEffect, useState } from 'react'
+import api from '@/services/api'
+
 /**
- * Mount point for the KAN-51 session probe (`GET /api/v1/me`).
- * This version does not call that endpoint.
- * Add the request here later with the shared API client. It uses the existing
- * HttpOnly ACCESS_TOKEN cookie and does not send XSRF. A logged-in body is
- * BaseVo with `data: null`. HTTP 401 and 403 keep the shared redirect to /login.
+ * Relative to the shared client's `/api/v1` base, so the request is
+ * `GET /api/v1/auth/me`. This is not `/me` or `/api/v1/me`.
+ * The HttpOnly ACCESS_TOKEN cookie is sent with the client. GET does not add XSRF.
+ * A logged-in body is BaseVo with `data: null`. 401 and 403 stay on the shared interceptor.
  */
+export const sessionProbePath = '/auth/me'
+
 export function useSessionProbe() {
-  // GET /api/v1/me is intentionally unwired in 2.3.0.
+  const [sessionSettled, setSessionSettled] = useState(false)
+
+  useEffect(() => {
+    let active = true
+
+    const run = async () => {
+      try {
+        await api.get<null>(sessionProbePath)
+      } catch {
+        // 401 and 403 already redirect through the shared interceptor.
+      } finally {
+        if (active) setSessionSettled(true)
+      }
+    }
+
+    void run()
+
+    return () => {
+      active = false
+    }
+  }, [])
+
+  return { sessionSettled }
 }
