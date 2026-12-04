@@ -21,6 +21,7 @@ Create `.env.development` for local development:
 
 ```bash
 NEXT_PUBLIC_API_BASE_URL=http://localhost:8080
+NEXT_PUBLIC_PUBLIC_SITE_URL=https://web-profolio-felix.vercel.app/
 ```
 
 The frontend API base URL is resolved as:
@@ -28,6 +29,8 @@ The frontend API base URL is resolved as:
 ```text
 ${NEXT_PUBLIC_API_BASE_URL}/api/v1
 ```
+
+`NEXT_PUBLIC_PUBLIC_SITE_URL` is the public portfolio site opened from Overview (frontend 2.3.0). The admin reads that variable and does not hard-code the address. The value above is the production example, [https://web-profolio-felix.vercel.app/](https://web-profolio-felix.vercel.app/). Leave the variable unset to hide the open button. This admin does not change the public site.
 
 ## Install
 
@@ -56,12 +59,17 @@ npm run build
 npm run test
 ```
 
+## Version
+
+Frontend package version 2.3.0. Overview is the post-login home. `GET /api/v1/me` is not called in this version.
+
 ## Main Routes
 
 - `/login`: login, captcha, register modal
 - `/forgot-password`: request a reset link with registration email + captcha; prompt is `BaseVo.message`; cooldown seconds come from `data.cd` on both HTTP 200 and HTTP 4xx (`data === null` is a captcha error: refresh captcha, no countdown)
 - `/reset-password`: email link `?token=`; validates the token on entry, then shows the new-password form
 - `/verify-email`: email link `?token=` confirms the address
+- `/overview`: post-login home. Welcome text uses the auth-store `username` (not a user id). `Open public site` opens `NEXT_PUBLIC_PUBLIC_SITE_URL` in a new tab when that variable is set. Repository links are [web-resume-admin](https://github.com/FelixSiuu/web-resume-admin) and [java-resume-backend-public](https://github.com/FelixSiuu/java-resume-backend-public) only. Shortcuts use the existing editor routes listed below. Email binding and verification come from `GET /api/v1/account/email`. The session probe `GET /api/v1/me` is left unwired (`useSessionProbe` does not call it). Logged-in calls still use the HttpOnly `ACCESS_TOKEN` cookie.
 - `/overview/account`: email, password, and delete account. Delete stays in one dialog. `Send verification code` calls `GET /auth/delete-token`, then `Permanently delete` calls `DELETE /account` with `{ code }`. Cancel or close does not delete the account. After a successful send, a non-empty `CoolDownVo.email` is appended to the backend `message` in bold. The account email section still shows the full address from `GET /account/email`.
 - `/overview/aboutme`
 - `/overview/coreskills`
@@ -81,6 +89,9 @@ npm run test
 - `POST /auth/forgot-password` and `GET /auth/delete-token` return `CoolDownVo` on HTTP 200 and on HTTP 4xx when `data` is present. `CoolDownVo` is `{ cd: number, email?: string | null }`. The countdown uses `data.cd`. When `data` is absent, the client does not invent a duration. `email` is optional. It is a concrete masked string, already formatted by the backend (for example `f****@gmail.com`), only after a successful `GET /auth/delete-token`. On failure it is `null` or omitted. Forgot-password responses omit it.
 - `GET /auth/delete-token` takes no body. It is GET even though it sends the delete-account email. When the account email is already verified, an HTTP 4xx body is still `CoolDownVo`: if `data` exists and has `cd`, the dialog starts or continues the resend countdown from `data.cd`. When the email is not verified, `data` is null. The dialog stays on the warning step, shows `message`, and asks the user to verify their email in the Email section on `/overview/account`. Treat `data` as optional. After a successful send, the dialog appends `data.email` to that `message` and bolds only the address. It does this only when `email` is a non-empty string. A null, missing, or blank `email`, or `data: null`, does not append anything and does not invent a mask. A later failed send with a null `email` removes a mask shown from the previous success. The client does not compute the mask and does not color the address. `GET /api/v1/account/email` is unchanged and still returns the full address.
 - `DELETE /account` requires JSON `{ code: string }` (6 letters or numbers, checked in the client before submit). The response is `BaseVo<void>`. The UI shows `message`. A wrong code leaves the dialog open and shows that message on the code field. Success still signs the user out and redirects to `/login`. HTTP 401 and 403 keep the existing interceptor redirect to `/login`, with no extra handling on these endpoints.
+- Overview public API rows are full URLs: `${NEXT_PUBLIC_API_BASE_URL}/api/v1/public/{username}/...`, with `{username}` from the auth store. Paths in 2.3.0: `about`, `coreSkills`, `workingExperiences`, `education`, `contact`, `avatar`, `projects`, and `projects?featured=true`. `resume` and `resume/export` are not listed (HTML and PDF, not JSON). Each row has an Execute button that GETs that URL through the shared client. The panel shows JSON only. If the client already has an object, that object is used; a string body is passed through `JSON.parse`. The text is `JSON.stringify(obj, null, 2)` inside `<pre><code>`. Image bytes and image URLs in the payload are not turned into DOM images. `JSON.stringify` does not insert spaces or line breaks inside string values. The `<code>` element wraps with CSS only (`white-space: pre-wrap` and `overflow-wrap: anywhere`), so copied text stays a complete contiguous string. HTTP 2xx and business HTTP 4xx stay `BaseVo`. HTTP 401 and 403 still redirect to `/login`.
+- `GET /api/v1/account/email` on Overview returns `BaseVo<EmailVo>`. `EmailVo` is `{ email: string, verified: boolean, nextStepMessage?: string }`. The page shows `email`, a verified or unverified tag from `verified`, and `nextStepMessage` when it is present. A failed call shows `message`. HTTP 401 and 403 still redirect to `/login`.
+- `GET /api/v1/me` is not called in 2.3.0. The Overview hook `useSessionProbe` is the place to add it later. The planned contract is a logged-in `BaseVo` with `data: null`, cookie auth, and no XSRF header.
 - `GET /api/v1/myInfo/avatar` returns `BaseVo<AvatarVo>`. `AvatarVo` is `{ url: string }`, a full image URL (avatars are stored on Aliyun OSS). The contact page uses `data.url` as the avatar image source. A missing or empty `url`, or an HTTP 4xx body when there is no avatar, keeps the existing empty-avatar placeholder. `POST /api/v1/myInfo/avatar` (multipart field `avatar`) and `DELETE /api/v1/myInfo/avatar` are unchanged. Avatar uploads stay JPG, JPEG, and PNG. HTTP 401 and 403 still redirect to `/login`.
 - Project text writes stay `POST /api/v1/myInfo/projects` and `PUT /api/v1/myInfo/projects/{slug}` with `ProjectDto`. That JSON has no image fields. `DELETE /api/v1/myInfo/projects/{slug}` deletes the project. List and detail stay `GET /api/v1/myInfo/projects` (optional `featured`) and `GET /api/v1/myInfo/projects/{slug}`. Both responses include `heroImage: { url: string; caption: string | null } | null`. A missing or null `heroImage`, or a blank `url`, means there is no cover. `caption` is null when the cover has no caption. The list uses `url` as the thumbnail. Detail uses `url` as the cover and `caption` as its alt.
 - Create and edit crop a cover with `antd-img-crop`. The crop aspect slider is allowed and defaults to 16:9. Caption is optional and is the image alt. There is no "is cover" checkbox; the backend sets `is_hero`. The file the user selects must be JPG, PNG, or WebP and at most 5MB. A different type, or a selected file over 5MB, is rejected before the crop modal and is not uploaded; that size message refers to the selected file. The frontend does not compress or transcode the crop. `antd-img-crop` still exports a new file with `canvas.toBlob`, and that exported file is what would be posted. If the selected file was valid but the export is over 5MB (a tightly compressed PNG can grow when the cropper re-encodes it as a lossless PNG), the UI says the image grew during cropping, even though the selected file was within the limit, and asks for a smaller image or a different format such as JPEG. That message is not the selected-file size message, and the export is not sent. The hero upload also refuses a file over 5MB or a type other than JPG, PNG, or WebP, so `POST /api/v1/myInfo/projects/hero-image/{slug}` does not happen. Files of 2MB or less are stored as-is by the backend. Files larger than 2MB and up to 5MB are compressed by the backend. The cropped file stays in the browser until save. The cover preview on the create and edit pages uses `object-contain`. While a new file, a cover removal, or a changed caption on a saved cover is pending, the Cover section shows a red note to click Create Project or Save Project below. A saved cover on first load, a caption typed on create before any image exists, and clearing a pending file do not show that note.
@@ -90,10 +101,10 @@ npm run test
 ## Auth & Routing Notes
 
 - Auth pages (`/login`, `/forgot-password`, `/reset-password`, `/verify-email`) use a fixed light background and do not follow the OS color scheme.
-- Root path `/` and `/overview` redirect to `/overview/aboutme` via `src/proxy.ts` (route-only; no cookie gate). `/login`, `/verify-email`, `/forgot-password`, and `/reset-password` stay public.
+- Root path `/` redirects to `/overview` via `src/proxy.ts` (307, route-only; no cookie gate). `/overview` is not redirected. `/login`, `/verify-email`, `/forgot-password`, and `/reset-password` stay public.
 - `/reset-password` calls `POST /auth/validate-reset-token` on entry. An expired or invalid token shows `message` and links back to `/forgot-password`. Submitting a new password uses `POST /auth/reset-password`.
 - Auth cookie `ACCESS_TOKEN` is HttpOnly on the API origin (`SameSite=None; Secure; Path=/`). Frontend and API are cross-origin; the Next app never reads this cookie.
 - Axios uses `withCredentials: true` so browser sends `ACCESS_TOKEN` on API calls.
 - CSRF (double-submit): API still sets `XSRF_TOKEN` cookie (browser sends it with credentials). Because cross-origin JS cannot read that cookie, `LoginVo.xsrfToken` is stored in Zustand (persisted) and sent as header `Xsrf-Token` on POST/PUT/DELETE. Cookie `document.cookie` is only a same-site / localhost fallback.
 - Auth enforcement: business API 401 → `POST /auth/refresh` once (shared in-flight promise), update Zustand `xsrfToken`/`username`, retry original request. Refresh / auth-route 401 or 403 → clear Zustand user + xsrfToken → redirect `/login`.
-- Successful login navigates to `/overview/aboutme`.
+- Successful login navigates to `/overview`. The sidebar Overview item uses that same route. Editor items stay on their existing routes, and a path such as `/overview/aboutme` still selects About Me rather than Overview. Below 480px the sidebar collapses to its icons so the page content keeps a usable width. Long public URLs and JSON stay inside that column: wrapping is CSS only (`white-space: pre-wrap`, `overflow-wrap: anywhere`).

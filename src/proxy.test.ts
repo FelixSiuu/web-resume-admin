@@ -9,16 +9,15 @@ const createRequest = (pathname: string): NextRequest =>
   }) as unknown as NextRequest
 
 describe('proxy', () => {
-  it('redirects "/" to "/overview/aboutme"', () => {
+  it('redirects "/" to "/overview"', () => {
     const response = proxy(createRequest('/'))
     expect(response.status).toBe(307)
-    expect(response.headers.get('location')).toBe('http://localhost:3000/overview/aboutme')
+    expect(response.headers.get('location')).toBe('http://localhost:3000/overview')
   })
 
-  it('redirects "/overview" to "/overview/aboutme"', () => {
+  it('allows "/overview" without redirecting', () => {
     const response = proxy(createRequest('/overview'))
-    expect(response.status).toBe(307)
-    expect(response.headers.get('location')).toBe('http://localhost:3000/overview/aboutme')
+    expect(response.status).toBe(200)
   })
 
   it('allows "/overview/aboutme" without cookie checks', () => {

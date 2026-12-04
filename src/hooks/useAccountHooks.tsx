@@ -48,7 +48,11 @@ export function useDeleteAccountMutation() {
 }
 
 export function useEmailQuery() {
-  const { data, isLoading: isLoadingEmail } = useQuery<EmailVo>({
+  const {
+    data,
+    isLoading: isLoadingEmail,
+    error: emailError
+  } = useQuery<EmailVo>({
     queryKey: accountEmailQueryKey,
     queryFn: async () => {
       const { isSuccess, message, data } = await accountService.getEmail()
@@ -59,7 +63,8 @@ export function useEmailQuery() {
 
   return {
     emailStatus: data,
-    isLoadingEmail
+    isLoadingEmail,
+    emailError
   }
 }
 

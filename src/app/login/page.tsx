@@ -45,7 +45,7 @@ const Login = () => {
       setXsrfToken(data.xsrfToken)
       messageApi.destroy()
 
-      router.push('/overview/aboutme')
+      router.push('/overview')
     } catch (error) {
       messageApi.destroy()
       if (error instanceof Error) {
