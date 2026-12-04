@@ -82,7 +82,7 @@ describe('API BaseVo contract', () => {
     const body = ok('We sent a reset link to your inbox.', { cd: 45 })
     installAdapter((config) => {
       expect(config.url).toContain('/auth/forgot-password')
-      expect(config.skipAuthRefresh).toBe(true)
+      expect(config.skipAuthRefresh).toBeUndefined()
       return { status: 200, data: body }
     })
 
@@ -104,7 +104,7 @@ describe('API BaseVo contract', () => {
   it('reads CoolDownVo from a forgot-password 4xx body and does not redirect', async () => {
     const body = fail('Please wait before requesting another link.', { cd: 30 }, 'RATE_LIMIT')
     installAdapter((config) => {
-      expect(config.skipAuthRefresh).toBe(true)
+      expect(config.skipAuthRefresh).toBeUndefined()
       return { status: 400, data: body }
     })
 
@@ -127,7 +127,7 @@ describe('API BaseVo contract', () => {
     const body = fail('Reset link is invalid or has expired.', null, 'TOKEN_EXPIRED')
     installAdapter((config) => {
       expect(config.url).toContain('/auth/validate-reset-token')
-      expect(config.skipAuthRefresh).toBe(true)
+      expect(config.skipAuthRefresh).toBeUndefined()
       return { status: 400, data: body }
     })
 
@@ -139,7 +139,7 @@ describe('API BaseVo contract', () => {
     const body = fail('Reset link is invalid or has expired.', null, 'TOKEN_EXPIRED')
     installAdapter((config) => {
       expect(config.url).toContain('/auth/reset-password')
-      expect(config.skipAuthRefresh).toBe(true)
+      expect(config.skipAuthRefresh).toBeUndefined()
       return { status: 422, data: body }
     })
 
@@ -179,19 +179,32 @@ describe('API BaseVo contract', () => {
     expect(replace).not.toHaveBeenCalled()
   })
 
-  it('redirects to /login and keeps rejecting when forgot-password returns 401', async () => {
+  it('tries refresh once when forgot-password returns 401, then redirects', async () => {
     const body = fail('Session expired', { cd: 10 }, 'UNAUTHORIZED')
-    installAdapter(() => ({ status: 401, data: body }))
+    const calls: string[] = []
+    installAdapter((config) => {
+      const url = String(config.url)
+      calls.push(url)
+      if (url.includes('/auth/refresh')) {
+        expect(config.skipAuthRefresh).toBe(true)
+        return { status: 401, data: fail('refresh expired', null, 'UNAUTHORIZED') }
+      }
+      return { status: 401, data: body }
+    })
 
     await expect(userService.forgotPassword({ email: 'user@example.com', captcha: 'abcd' })).rejects.toMatchObject({
       response: { status: 401, data: body }
     })
+    expect(calls.filter((url) => url.includes('/auth/refresh'))).toHaveLength(1)
     expect(replace).toHaveBeenCalledWith('/login')
   })
 
   it('redirects to /login and keeps rejecting when forgot-password returns 403', async () => {
     const body = fail('Forbidden', null, 'FORBIDDEN')
-    installAdapter(() => ({ status: 403, data: body }))
+    installAdapter((config) => {
+      expect(String(config.url)).not.toContain('/auth/refresh')
+      return { status: 403, data: body }
+    })
 
     await expect(userService.forgotPassword({ email: 'user@example.com', captcha: 'abcd' })).rejects.toMatchObject({
       response: { status: 403, data: body }
@@ -199,44 +212,54 @@ describe('API BaseVo contract', () => {
     expect(replace).toHaveBeenCalledWith('/login')
   })
 
-  it('does not call location.replace when a 401 happens on /login', async () => {
+  it('tries refresh once when login returns 401, and does not redirect while already on /login', async () => {
     window.history.pushState({}, '', '/login')
-    installAdapter((config) => {
-      expect(String(config.url)).not.toContain('/auth/refresh')
-      return { status: 401, data: fail('Invalid credentials', null, 'UNAUTHORIZED') }
-    })
-
-    await expect(
-      userService.login({ username: 'felix', password: 'secret', captcha: 'abcd', rememberMe: true })
-    ).rejects.toMatchObject({ response: { status: 401 } })
-    expect(replace).not.toHaveBeenCalled()
-  })
-
-  it('refreshes once on a business 401 and retries the original request', async () => {
     const calls: string[] = []
     installAdapter((config) => {
       const url = String(config.url)
       calls.push(url)
       if (url.includes('/auth/refresh')) {
         expect(config.skipAuthRefresh).toBe(true)
-        return {
-          status: 200,
-          data: ok('refreshed', { username: 'felix', xsrfToken: 'xsrf-next' })
-        }
+        return { status: 401, data: fail('refresh expired', null, 'UNAUTHORIZED') }
       }
-      if (url.includes('/myInfo/about') && !config._retry) {
-        return { status: 401, data: fail('expired', null, 'UNAUTHORIZED') }
-      }
-      return { status: 200, data: ok('loaded', [{ id: 1 }]) }
+      return { status: 401, data: fail('Invalid credentials', null, 'UNAUTHORIZED') }
     })
 
-    await expect(api.get('/myInfo/about')).resolves.toEqual(ok('loaded', [{ id: 1 }]))
+    await expect(
+      userService.login({ username: 'felix', password: 'secret', captcha: 'abcd', rememberMe: true })
+    ).rejects.toMatchObject({ response: { status: 401 } })
     expect(calls.filter((url) => url.includes('/auth/refresh'))).toHaveLength(1)
-    expect(calls.filter((url) => url.includes('/myInfo/about'))).toHaveLength(2)
-    expect(useAuthStore.getState().xsrfToken).toBe('xsrf-next')
-    expect(useAuthStore.getState().user).toEqual({ username: 'felix' })
     expect(replace).not.toHaveBeenCalled()
   })
+
+  it.each(['/myInfo/about', '/auth/me', '/auth/delete-token'])(
+    'refreshes once on a 401 from %s and retries the original request',
+    async (path) => {
+      const calls: string[] = []
+      installAdapter((config) => {
+        const url = String(config.url)
+        calls.push(url)
+        if (url.includes('/auth/refresh')) {
+          expect(config.skipAuthRefresh).toBe(true)
+          return {
+            status: 200,
+            data: ok('refreshed', { username: 'felix', xsrfToken: 'xsrf-next' })
+          }
+        }
+        if (url.includes(path) && !config._retry) {
+          return { status: 401, data: fail('expired', null, 'UNAUTHORIZED') }
+        }
+        return { status: 200, data: ok('loaded', [{ id: 1 }]) }
+      })
+
+      await expect(api.get(path)).resolves.toEqual(ok('loaded', [{ id: 1 }]))
+      expect(calls.filter((url) => url.includes('/auth/refresh'))).toHaveLength(1)
+      expect(calls.filter((url) => url.includes(path) && !url.includes('/auth/refresh'))).toHaveLength(2)
+      expect(useAuthStore.getState().xsrfToken).toBe('xsrf-next')
+      expect(useAuthStore.getState().user).toEqual({ username: 'felix' })
+      expect(replace).not.toHaveBeenCalled()
+    }
+  )
 
   it('redirects to /login when the refresh request returns 401', async () => {
     const calls: string[] = []
@@ -255,7 +278,10 @@ describe('API BaseVo contract', () => {
   })
 
   it('redirects to /login when a business request returns 403', async () => {
-    installAdapter(() => ({ status: 403, data: fail('nope', null, 'FORBIDDEN') }))
+    installAdapter((config) => {
+      expect(String(config.url)).not.toContain('/auth/refresh')
+      return { status: 403, data: fail('nope', null, 'FORBIDDEN') }
+    })
 
     await expect(api.get('/myInfo/about')).rejects.toMatchObject({ response: { status: 403 } })
     expect(replace).toHaveBeenCalledWith('/login')

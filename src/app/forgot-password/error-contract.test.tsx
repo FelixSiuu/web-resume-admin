@@ -96,18 +96,15 @@ describe('Forgot password BaseVo over HTTP', () => {
   }
 
   it('uses data.cd from an HTTP 200 CoolDownVo', async () => {
-    installAdapter((config) => {
-      expect(config.skipAuthRefresh).toBe(true)
-      return {
-        status: 200,
-        data: {
-          isSuccess: true,
-          code: 'OK',
-          message: 'We sent a reset link to your inbox.',
-          data: { cd: 30 }
-        }
+    installAdapter(() => ({
+      status: 200,
+      data: {
+        isSuccess: true,
+        code: 'OK',
+        message: 'We sent a reset link to your inbox.',
+        data: { cd: 30 }
       }
-    })
+    }))
 
     await submit()
 

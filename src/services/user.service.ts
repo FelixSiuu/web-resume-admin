@@ -56,18 +56,18 @@ export const userService = {
   },
   verifyEmail: async (postBody: VerifyEmailDto): Promise<BaseVo<void>> => {
     const url = `${basePath}/verify-email`
-    return api.post(url, postBody, { skipAuthRefresh: true })
+    return api.post(url, postBody)
   },
   forgotPassword: async (postBody: ForgotPasswordDto): Promise<BaseVo<CoolDownVo>> => {
     const url = `${basePath}/forgot-password`
-    return api.post(url, postBody, { skipAuthRefresh: true })
+    return api.post(url, postBody)
   },
   resetPassword: async (postBody: ResetPasswordDto): Promise<BaseVo<void>> => {
     const url = `${basePath}/reset-password`
-    return api.post(url, postBody, { skipAuthRefresh: true })
+    return api.post(url, postBody)
   },
   validateResetToken: async (postBody: ValidateResetTokenDto): Promise<BaseVo<void>> => {
     const url = `${basePath}/validate-reset-token`
-    return api.post(url, postBody, { skipAuthRefresh: true })
+    return api.post(url, postBody)
   }
 }
