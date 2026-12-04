@@ -3,6 +3,7 @@
 import { useMemo, useState } from 'react'
 import axios from 'axios'
 import { Button, Card, Space, Spin, Tag, Typography } from 'antd'
+import { LinkOutlined } from '@ant-design/icons'
 import { useRouter } from 'next/navigation'
 import { useEmailQuery } from '@/hooks/useAccountHooks'
 import { executePublicGet } from '@/services/publicApi.service'
@@ -66,17 +67,17 @@ const PublicEndpointRow = ({
   return (
     <div className="mb-4">
       <Text strong>{endpoint.label}</Text>
-      <div className="mt-1 flex flex-wrap items-start gap-2">
-        <code className="min-w-0 max-w-full flex-1 font-mono text-sm" style={{ display: 'block', ...contiguousTextStyle }}>
+      <div className="mt-1 flex flex-wrap items-center gap-2">
+        <code className="min-w-0 max-w-full flex-1 text-sm" style={{ display: 'block', ...contiguousTextStyle }}>
           {url}
         </code>
-        <Button aria-label={`Execute ${endpoint.label}`} loading={state?.loading} onClick={() => onExecute(endpoint, url)}>
+        <Button type="primary" aria-label={`Execute ${endpoint.label}`} loading={state?.loading} onClick={() => onExecute(endpoint, url)}>
           Execute
         </Button>
       </div>
       {state?.body && (
-        <pre className="mt-2 mb-0 max-w-full" style={contiguousTextStyle}>
-          <code className="block font-mono text-sm" style={contiguousTextStyle}>
+        <pre className="mt-2 mb-0 max-w-full bg-[#333333] p-2 rounded-md" style={contiguousTextStyle}>
+          <code className="block text-sm font-['Courier_New',monospace] text-white" style={contiguousTextStyle}>
             {state.body}
           </code>
         </pre>
@@ -132,8 +133,8 @@ export default function OverviewHome() {
 
   return (
     <Space orientation="vertical" size="large" style={{ display: 'flex' }}>
-      <Card>
-        <Title level={3} className="mb-0">
+      <div className='p-4'>
+        <Title level={3} style={{ marginBottom: 0 }}>
           {username ? `Welcome, ${username}` : 'Welcome'}
         </Title>
         {!username && (
@@ -141,14 +142,14 @@ export default function OverviewHome() {
             The auth store has no username yet.
           </Paragraph>
         )}
-      </Card>
+      </div>
 
       <Card>
         <Title level={5}>Public site</Title>
         {publicSiteUrl ? (
-          <Button type="primary" href={publicSiteUrl} target="_blank" rel="noopener noreferrer" style={{ maxWidth: '100%', height: 'auto', whiteSpace: 'normal' }}>
-            Open public site
-          </Button>
+          <a href={publicSiteUrl} target="_blank" rel="noopener noreferrer" >
+            <LinkOutlined />{" "}{publicSiteUrl}
+          </a>
         ) : (
           <Text type="secondary">Set NEXT_PUBLIC_PUBLIC_SITE_URL to open the public site.</Text>
         )}
@@ -161,7 +162,7 @@ export default function OverviewHome() {
             <div key={repo.href}>
               <Text className="mr-2">{repo.label}</Text>
               <Link href={repo.href} target="_blank" rel="noopener noreferrer">
-                {repo.href}
+                <LinkOutlined />{" "}{repo.href}
               </Link>
             </div>
           ))}
@@ -185,16 +186,16 @@ export default function OverviewHome() {
             )}
           </div>
         )}
-        <Button type="link" className="px-0" onClick={() => router.push('/overview/account')}>
+        <Button type="link" style={{ paddingInline: 0 }} onClick={() => router.push('/overview/account')}>
           Manage email
         </Button>
       </Card>
 
       <Card>
         <Title level={5}>Edit resume</Title>
-        <Space wrap>
+        <Space wrap size="medium">
           {editorLinks.map((item) => (
-            <Button key={item.href} onClick={() => router.push(item.href)}>
+            <Button key={item.href} type="link" style={{ paddingInline: 0 }} onClick={() => router.push(item.href)}>
               {item.label}
             </Button>
           ))}

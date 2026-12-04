@@ -8,6 +8,14 @@ import { usePathname, useRouter } from 'next/navigation'
 
 const { Sider } = Layout
 
+const siderStyle: React.CSSProperties = {
+  overflow: 'auto',
+  height: '100vh',
+  position: 'sticky',
+  insetInlineStart: 0,
+  top: 0,
+};
+
 const MenuItems = [
   {
     key: '/overview',
@@ -73,7 +81,7 @@ export default function MySider() {
   }
 
   return (
-    <Sider collapsible breakpoint="xs" collapsed={collapsed} onCollapse={(value) => setCollapsed(value)}>
+    <Sider collapsible breakpoint="xs" collapsed={collapsed} onCollapse={(value) => setCollapsed(value)} style={siderStyle}>
       <Menu theme="dark" mode="inline" items={MenuItems} selectedKeys={[selectedKey]} onClick={onClick} />
     </Sider>
   )
