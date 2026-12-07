@@ -1,0 +1,27 @@
+@media print {
+  :root {
+    --background: #ffffff;
+    --foreground: #111111;
+  }
+
+  @page {
+    size: A4;
+    margin: 10mm;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  .resume-sheet {
+    padding: 0 !important;
+  }
+
+  .tsqd-parent-container {
+    visibility: hidden !important;
+    display: none !important;
+  }
+}
