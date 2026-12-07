@@ -6,7 +6,7 @@ import { useSessionProbe } from '@/hooks/useSessionProbe'
 
 export default function ExportPdfPage() {
   const { sessionSettled } = useSessionProbe()
-  const previewUrl = window?.location?.origin + '/resume'
+  const previewPath = '/resume'
 
   return (
     <section>
@@ -19,7 +19,7 @@ export default function ExportPdfPage() {
           <Spin size="large" />
         </div>
       ) : (
-        <iframe title="Resume PDF Preview" src={previewUrl} className="w-full min-h-[800px]" />
+        <iframe title="Resume PDF Preview" src={previewPath} className="w-full min-h-[800px]" />
       )}
     </section>
   )
