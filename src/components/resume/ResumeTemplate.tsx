@@ -1,5 +1,7 @@
 'use client'
 
+import { Button } from 'antd'
+import { PrinterOutlined } from '@ant-design/icons'
 import Image from 'next/image'
 import useAboutHooks from '@/hooks/useAboutHooks'
 import useContactHooks from '@/hooks/useContactHooks'
@@ -7,7 +9,7 @@ import useEducationHooks from '@/hooks/useEducationHooks'
 import useExperienceHooks from '@/hooks/useExperienceHooks'
 import useSkillsHooks from '@/hooks/useSkillsHooks'
 import useAvatarHooks from '@/hooks/useAvatarHooks'
-import './template.css'
+import styles from './styles.module.css'
 
 const sectionTitleClass = 'text-[11px] font-semibold tracking-[0.2em] uppercase text-zinc-500 print:text-zinc-700'
 
@@ -33,9 +35,19 @@ const ResumeTemplate = () => {
   const showLinkedin = Boolean(publicMap?.linkedin && linkedinUrl)
   const showGithub = Boolean(publicMap?.github && githubUrl)
 
+  const handlePrint = () => {
+    if (window) {
+      window?.print()
+    }
+  }
+
   return (
-    <div className="mx-auto w-full max-w-[860px] px-4 py-8 sm:px-8 print:max-w-none print:px-0 print:py-0">
-      <main className="resume-sheet rounded-xl border border-zinc-200 bg-white p-7 shadow-sm sm:p-10 print:rounded-none print:border-0 print:shadow-none">
+    <div className="mx-auto w-full max-w-[860px] relative px-4 sm:px-8 print:max-w-none print:px-0">
+      <Button type="primary" className={styles.export_button} onClick={handlePrint}>
+        <PrinterOutlined /> Print
+      </Button>
+
+      <main className={`${styles.resume_sheet} rounded-xl border border-zinc-200 bg-white p-7 shadow-sm sm:p-10 print:rounded-none print:border-0 print:shadow-none`}>
         <header className="flex flex-col gap-6 border-b border-zinc-200 pb-6 sm:flex-row sm:items-start sm:justify-between print:pb-4">
           <div>
             <h1 className="text-3xl font-semibold tracking-tight text-zinc-900 print:text-2xl">{displayName}</h1>
