@@ -9,7 +9,7 @@ import { useEmailQuery } from '@/hooks/useAccountHooks'
 import { executePublicGet } from '@/services/publicApi.service'
 import { useAuthStore } from '@/stores/auth.store'
 import { buildPublicApiUrl, publicEndpoints, type PublicEndpoint } from '@/utils/publicEndpoints'
-import { useSessionProbe } from './useSessionProbe'
+import { useSessionProbe } from '@/hooks/useSessionProbe'
 
 const { Paragraph, Text, Title, Link } = Typography
 
@@ -53,17 +53,7 @@ const messageFromUnknown = (error: unknown): string | undefined => {
   return undefined
 }
 
-const PublicEndpointRow = ({
-  endpoint,
-  url,
-  state,
-  onExecute
-}: {
-  endpoint: PublicEndpoint
-  url: string
-  state?: ExecuteState
-  onExecute: (endpoint: PublicEndpoint, url: string) => void
-}) => {
+const PublicEndpointRow = ({ endpoint, url, state, onExecute }: { endpoint: PublicEndpoint; url: string; state?: ExecuteState; onExecute: (endpoint: PublicEndpoint, url: string) => void }) => {
   return (
     <div className="mb-4">
       <Text strong>{endpoint.label}</Text>
@@ -133,7 +123,7 @@ export default function OverviewHome() {
 
   return (
     <Space orientation="vertical" size="large" style={{ display: 'flex' }}>
-      <div className='p-4'>
+      <div className="p-4">
         <Title level={3} style={{ marginBottom: 0 }}>
           {username ? `Welcome, ${username}` : 'Welcome'}
         </Title>
@@ -147,8 +137,8 @@ export default function OverviewHome() {
       <Card>
         <Title level={5}>Public site</Title>
         {publicSiteUrl ? (
-          <a href={publicSiteUrl} target="_blank" rel="noopener noreferrer" >
-            <LinkOutlined />{" "}{publicSiteUrl}
+          <a href={publicSiteUrl} target="_blank" rel="noopener noreferrer">
+            <LinkOutlined /> {publicSiteUrl}
           </a>
         ) : (
           <Text type="secondary">Set NEXT_PUBLIC_PUBLIC_SITE_URL to open the public site.</Text>
@@ -162,7 +152,7 @@ export default function OverviewHome() {
             <div key={repo.href}>
               <Text className="mr-2">{repo.label}</Text>
               <Link href={repo.href} target="_blank" rel="noopener noreferrer">
-                <LinkOutlined />{" "}{repo.href}
+                <LinkOutlined /> {repo.href}
               </Link>
             </div>
           ))}
