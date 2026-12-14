@@ -4,6 +4,9 @@ import { useState } from 'react'
 import useEducationHooks from '@/hooks/useEducationHooks'
 import { Form, Table, Input, message, Button } from 'antd'
 import { EditableColumnType, getActionColums } from './getByActionColumns'
+import { withLanguageFields } from '@/utils/localizedFields'
+
+const EDUCATION_LANGUAGE_FIELDS = ['institutionZhHk', 'institutionZhCn', 'degreeZhHk', 'degreeZhCn', 'majorZhHk', 'majorZhCn', 'locationZhHk', 'locationZhCn'] as const
 
 interface EditableCellProps<T> extends React.HTMLAttributes<HTMLElement> {
   editing: boolean
@@ -64,13 +67,9 @@ export default function Education() {
 
   const save = async (key: number) => {
     try {
-      const row = await form.validateFields()
-
-      // 合并编辑后的数据
-      const updatedRecord = {
-        ...data.find((item: Education) => item.id === key),
-        ...row
-      }
+      const row = (await form.validateFields()) as Partial<Education>
+      const existing = data.find((item: Education) => item.id === key) ?? (pendingRecord?.id === key ? pendingRecord : undefined)
+      const updatedRecord = withLanguageFields(existing, { ...(existing ?? {}), ...row } as Education, EDUCATION_LANGUAGE_FIELDS)
 
       if (!pendingRecord) {
         // 執行編輯
@@ -118,9 +117,17 @@ export default function Education() {
       startDate: '',
       endDate: null,
       institution: '',
+      institutionZhHk: null,
+      institutionZhCn: null,
       degree: null,
+      degreeZhHk: null,
+      degreeZhCn: null,
       major: '',
-      location: ''
+      majorZhHk: null,
+      majorZhCn: null,
+      location: '',
+      locationZhHk: null,
+      locationZhCn: null
     }
 
     // 🟢 動作：把虛擬行存起來，並直接開啟編輯
@@ -162,6 +169,7 @@ export default function Education() {
           dataSource={pendingRecord ? [pendingRecord, ...data] : data}
           columns={mergedColumns}
           rowClassName="editable-row"
+          scroll={{ x: 'max-content' }}
           pagination={{
             onChange: cancel
           }}

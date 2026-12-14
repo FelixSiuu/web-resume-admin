@@ -30,14 +30,44 @@ export const getWorkingExperienceColumns = <T extends WorkingExperience>(actions
     key: 'jobTitle'
   },
   {
+    title: 'job title zh-HK',
+    dataIndex: 'jobTitleZhHk',
+    key: 'jobTitleZhHk'
+  },
+  {
+    title: 'job title zh-CN',
+    dataIndex: 'jobTitleZhCn',
+    key: 'jobTitleZhCn'
+  },
+  {
     title: 'company',
     dataIndex: 'company',
     key: 'company'
   },
   {
+    title: 'company zh-HK',
+    dataIndex: 'companyZhHk',
+    key: 'companyZhHk'
+  },
+  {
+    title: 'company zh-CN',
+    dataIndex: 'companyZhCn',
+    key: 'companyZhCn'
+  },
+  {
     title: 'location',
     dataIndex: 'location',
     key: 'location'
+  },
+  {
+    title: 'location zh-HK',
+    dataIndex: 'locationZhHk',
+    key: 'locationZhHk'
+  },
+  {
+    title: 'location zh-CN',
+    dataIndex: 'locationZhCn',
+    key: 'locationZhCn'
   },
   {
     title: 'create time',
@@ -92,8 +122,28 @@ export const getSubTableColumns = <T extends KeyResponsibility>(): ColumnsType<T
     key: 'title'
   },
   {
+    title: 'title zh-HK',
+    dataIndex: 'titleZhHk',
+    key: 'titleZhHk'
+  },
+  {
+    title: 'title zh-CN',
+    dataIndex: 'titleZhCn',
+    key: 'titleZhCn'
+  },
+  {
     title: 'responsibility',
     dataIndex: 'responsibility',
     key: 'responsibility'
+  },
+  {
+    title: 'responsibility zh-HK',
+    dataIndex: 'responsibilityZhHk',
+    key: 'responsibilityZhHk'
+  },
+  {
+    title: 'responsibility zh-CN',
+    dataIndex: 'responsibilityZhCn',
+    key: 'responsibilityZhCn'
   }
 ]

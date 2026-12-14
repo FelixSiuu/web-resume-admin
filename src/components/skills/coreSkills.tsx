@@ -4,6 +4,9 @@ import { useState } from 'react'
 import { Form, Table, Input, message, Button } from 'antd'
 import { EditableColumnType, getActionColums } from './getByActionColumns'
 import useSkillsHooks from '@/hooks/useSkillsHooks'
+import { withLanguageFields } from '@/utils/localizedFields'
+
+const SKILL_LANGUAGE_FIELDS = ['summaryZhHk', 'summaryZhCn', 'detailsZhHk', 'detailsZhCn'] as const
 
 interface EditableCellProps<T> extends React.HTMLAttributes<HTMLElement> {
   editing: boolean
@@ -74,13 +77,9 @@ export default function CoreSkills() {
 
   const save = async (key: number) => {
     try {
-      const row = await form.validateFields()
-
-      // 合并编辑后的数据
-      const updatedRecord = {
-        ...data.find((item: CoreSkill) => item.id === key),
-        ...row
-      }
+      const row = (await form.validateFields()) as Partial<CoreSkill>
+      const existing = data.find((item: CoreSkill) => item.id === key) ?? (pendingRecord?.id === key ? pendingRecord : undefined)
+      const updatedRecord = withLanguageFields(existing, { ...(existing ?? {}), ...row } as CoreSkill, SKILL_LANGUAGE_FIELDS)
 
       if (!pendingRecord) {
         // 執行編輯
@@ -119,7 +118,11 @@ export default function CoreSkills() {
     const newRecord: CoreSkill = {
       id: newId,
       summary: '',
+      summaryZhHk: null,
+      summaryZhCn: null,
       details: '',
+      detailsZhHk: null,
+      detailsZhCn: null,
       createTime: '',
       updateTime: ''
     }
@@ -164,6 +167,7 @@ export default function CoreSkills() {
           dataSource={pendingRecord ? [...data, pendingRecord] : data}
           columns={mergedColumns}
           rowClassName="editable-row"
+          scroll={{ x: 'max-content' }}
           pagination={{
             onChange: cancel
           }}

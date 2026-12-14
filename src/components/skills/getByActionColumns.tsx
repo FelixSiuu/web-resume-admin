@@ -35,11 +35,41 @@ export const getActionColums = <T extends CoreSkill>(actions: ColumnActions<T>, 
     editable: true
   },
   {
+    title: 'summary zh-HK',
+    dataIndex: 'summaryZhHk',
+    key: 'summaryZhHk',
+    editable: true,
+    required: false
+  },
+  {
+    title: 'summary zh-CN',
+    dataIndex: 'summaryZhCn',
+    key: 'summaryZhCn',
+    editable: true,
+    required: false
+  },
+  {
     title: 'details',
     dataIndex: 'details',
     key: 'details',
     editable: true,
     isLongText: true
+  },
+  {
+    title: 'details zh-HK',
+    dataIndex: 'detailsZhHk',
+    key: 'detailsZhHk',
+    editable: true,
+    isLongText: true,
+    required: false
+  },
+  {
+    title: 'details zh-CN',
+    dataIndex: 'detailsZhCn',
+    key: 'detailsZhCn',
+    editable: true,
+    isLongText: true,
+    required: false
   },
   {
     title: 'create time',

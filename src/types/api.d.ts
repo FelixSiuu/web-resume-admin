@@ -21,6 +21,8 @@ declare type BaseVo<T> = SuccessVo<T> | FailVo<T>
 declare interface About {
   id: number
   paragraph: string
+  paragraphZhHk: string | null
+  paragraphZhCn: string | null
   createTime: string
   updateTime: string
 }
@@ -28,7 +30,11 @@ declare interface About {
 declare interface CoreSkill {
   id: number
   summary: string
+  summaryZhHk: string | null
+  summaryZhCn: string | null
   details: string
+  detailsZhHk: string | null
+  detailsZhCn: string | null
   createTime: string
   updateTime: string
 }
@@ -37,7 +43,11 @@ declare interface KeyResponsibility {
   id: number
   workingId: number
   title: string | null
+  titleZhHk: string | null
+  titleZhCn: string | null
   responsibility: string
+  responsibilityZhHk: string | null
+  responsibilityZhCn: string | null
 }
 
 declare interface WorkingExperience {
@@ -45,8 +55,14 @@ declare interface WorkingExperience {
   startDate: string
   endDate: string | null
   jobTitle: string
+  jobTitleZhHk: string | null
+  jobTitleZhCn: string | null
   company: string
+  companyZhHk: string | null
+  companyZhCn: string | null
   location: string
+  locationZhHk: string | null
+  locationZhCn: string | null
   createTime: string
   updateTime: string
   keyResponsibilities: Array<KeyResponsibility>
@@ -57,9 +73,17 @@ declare interface Education {
   startDate: string
   endDate: string | null
   institution: string
+  institutionZhHk: string | null
+  institutionZhCn: string | null
   degree: string | null
+  degreeZhHk: string | null
+  degreeZhCn: string | null
   major: string
+  majorZhHk: string | null
+  majorZhCn: string | null
   location: string
+  locationZhHk: string | null
+  locationZhCn: string | null
 }
 
 declare interface LoginVo {

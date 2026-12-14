@@ -11,6 +11,8 @@ const isUploadTimeout = (error: unknown) => axios.isAxiosError(error) && error.c
 const basePath = '/myInfo'
 export interface aboutDto {
   paragraph: About['paragraph']
+  paragraphZhHk: About['paragraphZhHk']
+  paragraphZhCn: About['paragraphZhCn']
 }
 export const aboutService = {
   getAboutMe: async (): Promise<BaseVo<About[]>> => {
@@ -32,7 +34,11 @@ export const aboutService = {
 }
 export interface skillDto {
   summary: CoreSkill['summary']
+  summaryZhHk: CoreSkill['summaryZhHk']
+  summaryZhCn: CoreSkill['summaryZhCn']
   details: CoreSkill['details']
+  detailsZhHk: CoreSkill['detailsZhHk']
+  detailsZhCn: CoreSkill['detailsZhCn']
 }
 export const coreSkillsService = {
   getCoreSkills: async (): Promise<BaseVo<CoreSkill[]>> => {
