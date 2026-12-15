@@ -134,16 +134,19 @@ export const getSubTableColumns = <T extends KeyResponsibility>(): ColumnsType<T
   {
     title: 'responsibility',
     dataIndex: 'responsibility',
-    key: 'responsibility'
+    key: 'responsibility',
+    width: 500
   },
   {
     title: 'responsibility zh-HK',
     dataIndex: 'responsibilityZhHk',
-    key: 'responsibilityZhHk'
+    key: 'responsibilityZhHk',
+    width: 500
   },
   {
     title: 'responsibility zh-CN',
     dataIndex: 'responsibilityZhCn',
-    key: 'responsibilityZhCn'
+    key: 'responsibilityZhCn',
+    width: 500
   }
 ]

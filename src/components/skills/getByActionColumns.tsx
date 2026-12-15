@@ -32,7 +32,7 @@ export const getActionColums = <T extends CoreSkill>(actions: ColumnActions<T>, 
     title: 'summary',
     dataIndex: 'summary',
     key: 'summary',
-    editable: true
+    editable: true,
   },
   {
     title: 'summary zh-HK',
@@ -90,6 +90,7 @@ export const getActionColums = <T extends CoreSkill>(actions: ColumnActions<T>, 
   {
     title: 'Action',
     key: 'action',
+    fixed: 'right',
     render: (_, record) => {
       const editing = isEditing(record)
       return editing ? (

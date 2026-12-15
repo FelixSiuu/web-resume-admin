@@ -123,6 +123,7 @@ export const getActionColums = <T extends Education>(actions: ColumnActions<T>, 
   {
     title: 'Action',
     key: 'action',
+    fixed: 'right',
     render: (_, record) => {
       const editing = isEditing(record)
       return editing ? (

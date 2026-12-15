@@ -144,7 +144,7 @@ export default function WorkingExperience() {
     <section>
       {contextHolder}
 
-      <Table<WorkingExperience> expandable={{ expandedRowRender, defaultExpandedRowKeys: ['0'] }} loading={isLoading} dataSource={data} columns={columns} rowKey={'id'} scroll={{ x: 'max-content' }} />
+      <Table<WorkingExperience> expandable={{ expandedRowRender, defaultExpandedRowKeys: ['0'], fixed: 'left' }} loading={isLoading} dataSource={data} columns={columns} rowKey={'id'} scroll={{ x: 'max-content' }} />
 
       <Button type="primary" className="mt-3" onClick={() => setModalOpen(true)}>
         Add a Experience !!
