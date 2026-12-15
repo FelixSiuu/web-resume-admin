@@ -138,7 +138,18 @@ export type ProjectDto = Omit<ProjectDetail, 'sortOrder' | 'stacks' | 'createTim
   }>
 }
 export type ProjectImageDto = {
-  caption?: string
+  caption: string | null
+  captionZhHk: string | null
+  captionZhCn: string | null
+}
+
+const normalizeProjectImage = (image?: ProjectImageDto | null): ProjectImageDto | null => {
+  if (!image) return null
+  const caption = image.caption?.trim() || null
+  const captionZhHk = image.captionZhHk?.trim() || null
+  const captionZhCn = image.captionZhCn?.trim() || null
+  if (!caption && !captionZhHk && !captionZhCn) return null
+  return { caption, captionZhHk, captionZhCn }
 }
 export type ReorderProjectsDto = {
   slugs: string[]
@@ -168,16 +179,15 @@ export const projectService = {
     const url = `${basePath}/projects/reorder`
     return api.put(url, postBody)
   },
-  uploadHeroImage: async (slug: string, file: File, caption?: string): Promise<BaseVo<void>> => {
+  uploadHeroImage: async (slug: string, file: File, image?: ProjectImageDto | null): Promise<BaseVo<void>> => {
     const { isValid, errorMessage } = validateCoverUploadFile(file)
     if (!isValid) throw new Error(errorMessage || 'This cover cannot be uploaded.')
 
     const url = `${basePath}/projects/hero-image/${slug}`
     const formData = new FormData()
     formData.append('file', file)
-    const trimmed = caption?.trim()
-    if (trimmed) {
-      const projectImageDto: ProjectImageDto = { caption: trimmed }
+    const projectImageDto = normalizeProjectImage(image)
+    if (projectImageDto) {
       formData.append('projectImageDto', new Blob([JSON.stringify(projectImageDto)], { type: 'application/json' }))
     }
     // Clear the instance's application/json default without setting multipart/form-data,
@@ -198,8 +208,8 @@ export const projectService = {
     const url = `${basePath}/projects/hero-image/${slug}`
     return api.delete(url)
   },
-  updateHeroCaption: async (slug: string, caption: string | null): Promise<BaseVo<void>> => {
+  updateHeroCaption: async (slug: string, image: ProjectImageDto): Promise<BaseVo<void>> => {
     const url = `${basePath}/projects/hero-image/${slug}/caption`
-    return api.put(url, { caption })
+    return api.put(url, image)
   }
 }

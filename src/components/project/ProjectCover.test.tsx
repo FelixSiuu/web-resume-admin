@@ -22,7 +22,10 @@ describe('ProjectCover', () => {
     expect(screen.getByText('No cover image')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Upload cover' })).toBeInTheDocument()
     expect(screen.getByLabelText('Caption')).toBeInTheDocument()
+    expect(screen.getByLabelText('Caption zh-HK')).toBeInTheDocument()
+    expect(screen.getByLabelText('Caption zh-CN')).toBeInTheDocument()
     expect(screen.getByPlaceholderText('Optional. Used as the image alt text.')).not.toBeRequired()
+    expect(screen.getAllByPlaceholderText('Optional.')).toHaveLength(2)
     expect(screen.queryByRole('checkbox')).not.toBeInTheDocument()
     expect(screen.queryByText(/is cover/i)).not.toBeInTheDocument()
     expect(screen.getByText(/The file you select must be 5MB or smaller/i)).toBeInTheDocument()
@@ -46,6 +49,12 @@ describe('ProjectCover', () => {
     await user.type(screen.getByLabelText('Caption'), 'Desk shot')
     expect(screen.getByRole('img', { name: 'Desk shot' })).toBeInTheDocument()
     expect(screen.getByText('This cover change is not saved yet. Click Save Project below to finish.')).toHaveClass('ant-typography-danger')
+
+    await user.clear(screen.getByLabelText('Caption'))
+    await user.type(screen.getByLabelText('Caption'), 'Launch')
+    await user.type(screen.getByLabelText('Caption zh-HK'), '發布')
+    expect(screen.getByRole('img', { name: 'Launch' })).toBeInTheDocument()
+    expect(screen.getByText('This cover change is not saved yet. Click Save Project below to finish.')).toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: 'Remove cover' }))
     const confirmButtons = await screen.findAllByRole('button', { name: 'Remove cover' })

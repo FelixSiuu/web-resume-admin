@@ -40,8 +40,24 @@ const { push, addProject, editProject, uploadHeroImage, deleteHeroImage, updateH
     slug: 'portfolio',
     sortOrder: 1,
     name: 'Portfolio',
+    nameZhHk: null,
+    nameZhCn: null,
     value: 'Shipped',
+    valueZhHk: null,
+    valueZhCn: null,
     summary: 'A public site',
+    summaryZhHk: null,
+    summaryZhCn: null,
+    roleZhHk: null,
+    roleZhCn: null,
+    durationZhHk: null,
+    durationZhCn: null,
+    challengeZhHk: null,
+    challengeZhCn: null,
+    solutionZhHk: null,
+    solutionZhCn: null,
+    impactZhHk: null,
+    impactZhCn: null,
     stacks: ['TypeScript'],
     featured: false,
     createTime: '2026-01-01T00:00:00Z',
@@ -158,7 +174,7 @@ describe('ProjectForm cover', () => {
   it('shows the detail cover url and caption', () => {
     detailState.detail = {
       ...baseDetail,
-      heroImage: { url: 'https://cdn.example.com/hero.webp', caption: 'Launch' }
+      heroImage: { url: 'https://cdn.example.com/hero.webp', caption: 'Launch', captionZhHk: null, captionZhCn: null }
     }
 
     render(<ProjectForm mode="edit" slug="portfolio" />)
@@ -182,14 +198,30 @@ describe('ProjectForm cover', () => {
     expect(addProject).toHaveBeenCalledWith({
       slug: 'portfolio',
       name: 'Portfolio',
+      nameZhHk: null,
+      nameZhCn: null,
       value: 'Shipped',
+      valueZhHk: null,
+      valueZhCn: null,
       summary: 'A public site',
+      summaryZhHk: null,
+      summaryZhCn: null,
       featured: false,
       role: null,
+      roleZhHk: null,
+      roleZhCn: null,
       duration: null,
+      durationZhHk: null,
+      durationZhCn: null,
       challenge: null,
+      challengeZhHk: null,
+      challengeZhCn: null,
       solution: null,
+      solutionZhHk: null,
+      solutionZhCn: null,
       impact: null,
+      impactZhHk: null,
+      impactZhCn: null,
       liveUrl: null,
       repoUrl: null,
       stacks: [{ stackName: 'TypeScript' }]
@@ -225,7 +257,7 @@ describe('ProjectForm cover', () => {
     expect(uploadHeroImage).toHaveBeenCalledWith({
       slug: 'portfolio',
       file: expect.any(File),
-      caption: 'Desk shot'
+      image: { caption: 'Desk shot', captionZhHk: null, captionZhCn: null }
     })
     expect(uploadHeroImage.mock.invocationCallOrder[0]).toBeGreaterThan(addProject.mock.invocationCallOrder[0])
     expect(await screen.findByText('Cover uploaded')).toBeInTheDocument()
@@ -291,7 +323,7 @@ describe('ProjectForm cover', () => {
   it('updates a changed caption only after the project save, and clears it with an empty string', async () => {
     detailState.detail = {
       ...baseDetail,
-      heroImage: { url: 'https://cdn.example.com/hero.webp', caption: 'Launch' }
+      heroImage: { url: 'https://cdn.example.com/hero.webp', caption: 'Launch', captionZhHk: null, captionZhCn: null }
     }
 
     const user = userEvent.setup()
@@ -304,7 +336,10 @@ describe('ProjectForm cover', () => {
 
     await waitFor(() => expect(updateHeroCaption).toHaveBeenCalledTimes(1))
     expect(editProject).toHaveBeenCalledTimes(1)
-    expect(updateHeroCaption).toHaveBeenCalledWith({ slug: 'portfolio', caption: 'Updated alt' })
+    expect(updateHeroCaption).toHaveBeenCalledWith({
+      slug: 'portfolio',
+      image: { caption: 'Updated alt', captionZhHk: '', captionZhCn: '' }
+    })
     expect(updateHeroCaption.mock.invocationCallOrder[0]).toBeGreaterThan(editProject.mock.invocationCallOrder[0])
     expect(uploadHeroImage).not.toHaveBeenCalled()
     expect(deleteHeroImage).not.toHaveBeenCalled()
@@ -315,7 +350,12 @@ describe('ProjectForm cover', () => {
     await user.clear(screen.getByLabelText('Caption'))
     await user.click(screen.getByRole('button', { name: 'Save Project' }))
 
-    await waitFor(() => expect(updateHeroCaption).toHaveBeenCalledWith({ slug: 'portfolio', caption: '' }))
+    await waitFor(() =>
+      expect(updateHeroCaption).toHaveBeenCalledWith({
+        slug: 'portfolio',
+        image: { caption: '', captionZhHk: '', captionZhCn: '' }
+      })
+    )
     expect(uploadHeroImage).not.toHaveBeenCalled()
     expect(deleteHeroImage).not.toHaveBeenCalled()
   })
@@ -323,7 +363,7 @@ describe('ProjectForm cover', () => {
   it('does not update the caption when it is unchanged, and keeps the project if the caption PUT fails', async () => {
     detailState.detail = {
       ...baseDetail,
-      heroImage: { url: 'https://cdn.example.com/hero.webp', caption: 'Launch' }
+      heroImage: { url: 'https://cdn.example.com/hero.webp', caption: 'Launch', captionZhHk: null, captionZhCn: null }
     }
 
     const user = userEvent.setup()
@@ -353,7 +393,7 @@ describe('ProjectForm cover', () => {
   it('deletes a removed cover only after the project update, using the new slug', async () => {
     detailState.detail = {
       ...baseDetail,
-      heroImage: { url: 'https://cdn.example.com/hero.webp', caption: 'Launch' }
+      heroImage: { url: 'https://cdn.example.com/hero.webp', caption: 'Launch', captionZhHk: null, captionZhCn: null }
     }
 
     const user = userEvent.setup()
@@ -377,5 +417,127 @@ describe('ProjectForm cover', () => {
     expect(uploadHeroImage).not.toHaveBeenCalled()
     expect(updateHeroCaption).not.toHaveBeenCalled()
     expect(await screen.findByText('Cover removed')).toBeInTheDocument()
+  })
+
+  it('sends empty language fields as null and does not copy English into them', async () => {
+    const user = userEvent.setup()
+    render(<ProjectForm mode="add" />)
+
+    await fillCreateForm(user)
+    await user.type(screen.getByLabelText('Name zh-HK'), '作品集')
+    await user.type(screen.getByLabelText('Summary zh-CN'), '简体摘要')
+    await user.click(screen.getByRole('button', { name: 'Create Project' }))
+
+    await waitFor(() => expect(addProject).toHaveBeenCalledTimes(1))
+    expect(addProject).toHaveBeenCalledWith(
+      expect.objectContaining({
+        name: 'Portfolio',
+        nameZhHk: '作品集',
+        nameZhCn: null,
+        value: 'Shipped',
+        valueZhHk: null,
+        valueZhCn: null,
+        summary: 'A public site',
+        summaryZhHk: null,
+        summaryZhCn: '简体摘要',
+        roleZhHk: null,
+        roleZhCn: null
+      })
+    )
+    expect(addProject.mock.calls[0][0].nameZhCn).not.toBe('Portfolio')
+    expect(addProject.mock.calls[0][0].summaryZhHk).not.toBe('A public site')
+  })
+
+  it('shows saved language fields and clears one language without clearing the others', async () => {
+    detailState.detail = {
+      ...baseDetail,
+      nameZhHk: '作品集',
+      nameZhCn: '项目',
+      summaryZhHk: '繁體摘要',
+      summaryZhCn: '简体摘要',
+      role: 'Engineer',
+      roleZhHk: '工程師',
+      roleZhCn: '工程师'
+    }
+
+    const user = userEvent.setup()
+    render(<ProjectForm mode="edit" slug="portfolio" />)
+
+    expect(screen.getByLabelText('Name zh-HK')).toHaveValue('作品集')
+    expect(screen.getByLabelText('Name zh-CN')).toHaveValue('项目')
+    expect(screen.getByLabelText('Summary zh-HK')).toHaveValue('繁體摘要')
+    expect(screen.getByLabelText('Summary zh-CN')).toHaveValue('简体摘要')
+    expect(screen.getByLabelText('Role zh-HK')).toHaveValue('工程師')
+    expect(screen.getByLabelText('Role zh-CN')).toHaveValue('工程师')
+    expect(screen.queryByLabelText('Slug zh-HK')).not.toBeInTheDocument()
+    expect(screen.queryByLabelText('Live URL zh-HK')).not.toBeInTheDocument()
+    expect(screen.queryByLabelText('Repo URL zh-CN')).not.toBeInTheDocument()
+
+    await user.clear(screen.getByLabelText('Name zh-HK'))
+    await user.clear(screen.getByLabelText('Role zh-CN'))
+    await user.click(screen.getByRole('button', { name: 'Save Project' }))
+
+    await waitFor(() => expect(editProject).toHaveBeenCalledTimes(1))
+    expect(editProject).toHaveBeenCalledWith({
+      slug: 'portfolio',
+      postBody: expect.objectContaining({
+        name: 'Portfolio',
+        nameZhHk: null,
+        nameZhCn: '项目',
+        summaryZhHk: '繁體摘要',
+        summaryZhCn: '简体摘要',
+        role: 'Engineer',
+        roleZhHk: '工程師',
+        roleZhCn: null
+      })
+    })
+    expect(editProject.mock.calls[0][0].postBody.nameZhHk).not.toBe('项目')
+    expect(editProject.mock.calls[0][0].postBody.roleZhCn).not.toBe('工程師')
+  })
+
+  it('uploads every cover caption language with the file', async () => {
+    const user = userEvent.setup()
+    render(<ProjectForm mode="add" />)
+    await fillCreateForm(user)
+    await user.type(screen.getByLabelText('Caption'), 'Desk shot')
+    await user.type(screen.getByLabelText('Caption zh-HK'), '桌面')
+    await user.type(screen.getByLabelText('Caption zh-CN'), '桌面简')
+    await selectCover(user)
+    await user.click(screen.getByRole('button', { name: 'Create Project' }))
+
+    await waitFor(() => expect(uploadHeroImage).toHaveBeenCalledTimes(1))
+    expect(uploadHeroImage).toHaveBeenCalledWith({
+      slug: 'portfolio',
+      file: expect.any(File),
+      image: { caption: 'Desk shot', captionZhHk: '桌面', captionZhCn: '桌面简' }
+    })
+    expect(updateHeroCaption).not.toHaveBeenCalled()
+  })
+
+  it('clears one saved caption language and keeps the other caption languages', async () => {
+    detailState.detail = {
+      ...baseDetail,
+      heroImage: { url: 'https://cdn.example.com/hero.webp', caption: 'Launch', captionZhHk: '發布', captionZhCn: '发布' }
+    }
+
+    const user = userEvent.setup()
+    render(<ProjectForm mode="edit" slug="portfolio" />)
+
+    expect(screen.getByLabelText('Caption')).toHaveValue('Launch')
+    expect(screen.getByLabelText('Caption zh-HK')).toHaveValue('發布')
+    expect(screen.getByLabelText('Caption zh-CN')).toHaveValue('发布')
+    expect(screen.queryByText(/not saved yet/i)).not.toBeInTheDocument()
+
+    await user.clear(screen.getByLabelText('Caption zh-CN'))
+    expect(screen.getByText('This cover change is not saved yet. Click Save Project below to finish.')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Save Project' }))
+
+    await waitFor(() => expect(updateHeroCaption).toHaveBeenCalledTimes(1))
+    expect(updateHeroCaption).toHaveBeenCalledWith({
+      slug: 'portfolio',
+      image: { caption: 'Launch', captionZhHk: '發布', captionZhCn: '' }
+    })
+    expect(uploadHeroImage).not.toHaveBeenCalled()
+    expect(deleteHeroImage).not.toHaveBeenCalled()
   })
 })

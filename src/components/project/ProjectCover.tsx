@@ -16,6 +16,10 @@ type ProjectCoverProps = {
   imageUrl?: string | null
   /** Saved `heroImage.caption`, used as the image alt until the user edits it. */
   imageAlt?: string | null
+  /** Saved `heroImage.captionZhHk`. Not used as the image alt. */
+  savedCaptionZhHk?: string | null
+  /** Saved `heroImage.captionZhCn`. Not used as the image alt. */
+  savedCaptionZhCn?: string | null
   /** Label of the form submit button this hint points at. */
   saveLabel?: string
   onDraftChange?: (draft: CoverDraft) => void
@@ -28,10 +32,22 @@ const shownImageUrl = (localUrl: string | null, imageUrl: string | null | undefi
   return trimmed.length > 0 ? trimmed : null
 }
 
-export default function ProjectCover({ disabled, imageUrl, imageAlt, saveLabel = 'Save Project', onDraftChange }: ProjectCoverProps) {
+export default function ProjectCover({
+  disabled,
+  imageUrl,
+  imageAlt,
+  savedCaptionZhHk,
+  savedCaptionZhCn,
+  saveLabel = 'Save Project',
+  onDraftChange
+}: ProjectCoverProps) {
   const [messageApi, contextHolder] = message.useMessage()
   const [caption, setCaption] = useState(imageAlt ?? '')
   const [captionFrom, setCaptionFrom] = useState(imageAlt)
+  const [captionZhHk, setCaptionZhHk] = useState(savedCaptionZhHk ?? '')
+  const [captionZhHkFrom, setCaptionZhHkFrom] = useState(savedCaptionZhHk)
+  const [captionZhCn, setCaptionZhCn] = useState(savedCaptionZhCn ?? '')
+  const [captionZhCnFrom, setCaptionZhCnFrom] = useState(savedCaptionZhCn)
   const [localUrl, setLocalUrl] = useState<string | null>(null)
   const [pendingFile, setPendingFile] = useState<File | null>(null)
   const [removeSaved, setRemoveSaved] = useState(false)
@@ -45,6 +61,16 @@ export default function ProjectCover({ disabled, imageUrl, imageAlt, saveLabel =
     setCaption(imageAlt ?? '')
   }
 
+  if (savedCaptionZhHk !== captionZhHkFrom) {
+    setCaptionZhHkFrom(savedCaptionZhHk)
+    setCaptionZhHk(savedCaptionZhHk ?? '')
+  }
+
+  if (savedCaptionZhCn !== captionZhCnFrom) {
+    setCaptionZhCnFrom(savedCaptionZhCn)
+    setCaptionZhCn(savedCaptionZhCn ?? '')
+  }
+
   if (imageUrl !== imageFrom) {
     setImageFrom(imageUrl)
     setRemoveSaved(false)
@@ -55,8 +81,8 @@ export default function ProjectCover({ disabled, imageUrl, imageAlt, saveLabel =
   }, [onDraftChange])
 
   useEffect(() => {
-    onDraftChangeRef.current?.({ file: pendingFile, caption, removeSaved })
-  }, [pendingFile, caption, removeSaved])
+    onDraftChangeRef.current?.({ file: pendingFile, caption, captionZhHk, captionZhCn, removeSaved })
+  }, [pendingFile, caption, captionZhHk, captionZhCn, removeSaved])
 
   useEffect(() => {
     return () => {
@@ -67,7 +93,13 @@ export default function ProjectCover({ disabled, imageUrl, imageAlt, saveLabel =
   const previewUrl = shownImageUrl(localUrl, imageUrl, removeSaved)
   const alt = caption.trim() || 'Project cover'
   const savedCaption = (imageAlt ?? '').trim()
-  const captionPending = Boolean(previewUrl) && pendingFile === null && !removeSaved && caption.trim() !== savedCaption
+  const savedZhHk = (savedCaptionZhHk ?? '').trim()
+  const savedZhCn = (savedCaptionZhCn ?? '').trim()
+  const captionPending =
+    Boolean(previewUrl) &&
+    pendingFile === null &&
+    !removeSaved &&
+    (caption.trim() !== savedCaption || captionZhHk.trim() !== savedZhHk || captionZhCn.trim() !== savedZhCn)
   const pendingCoverChange = pendingFile !== null || removeSaved || captionPending
 
   const clearPendingFile = () => {
@@ -177,6 +209,30 @@ export default function ProjectCover({ disabled, imageUrl, imageAlt, saveLabel =
           value={caption}
           placeholder="Optional. Used as the image alt text."
           onChange={(event) => setCaption(event.target.value)}
+          disabled={disabled}
+        />
+      </div>
+      <div className="mt-3 max-w-xl">
+        <label className="mb-1 block" htmlFor="project-cover-caption-zh-hk">
+          Caption zh-HK
+        </label>
+        <Input
+          id="project-cover-caption-zh-hk"
+          value={captionZhHk}
+          placeholder="Optional."
+          onChange={(event) => setCaptionZhHk(event.target.value)}
+          disabled={disabled}
+        />
+      </div>
+      <div className="mt-3 max-w-xl">
+        <label className="mb-1 block" htmlFor="project-cover-caption-zh-cn">
+          Caption zh-CN
+        </label>
+        <Input
+          id="project-cover-caption-zh-cn"
+          value={captionZhCn}
+          placeholder="Optional."
+          onChange={(event) => setCaptionZhCn(event.target.value)}
           disabled={disabled}
         />
       </div>

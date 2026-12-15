@@ -138,14 +138,22 @@ declare interface Contact {
 declare interface ProjectImageVo {
   url: string
   caption: string | null
+  captionZhHk: string | null
+  captionZhCn: string | null
 }
 
 declare interface Project {
   slug: string
   sortOrder: number
   name: string
+  nameZhHk: string | null
+  nameZhCn: string | null
   value: string
+  valueZhHk: string | null
+  valueZhCn: string | null
   summary: string
+  summaryZhHk: string | null
+  summaryZhCn: string | null
   stacks: string[]
   featured: boolean
   createTime: string
@@ -156,10 +164,20 @@ declare interface Project {
 
 declare interface ProjectDetail extends Project {
   role?: string | null
+  roleZhHk: string | null
+  roleZhCn: string | null
   duration?: string | null
+  durationZhHk: string | null
+  durationZhCn: string | null
   challenge?: string | null
+  challengeZhHk: string | null
+  challengeZhCn: string | null
   solution?: string | null
+  solutionZhHk: string | null
+  solutionZhCn: string | null
   impact?: string | null
+  impactZhHk: string | null
+  impactZhCn: string | null
   liveUrl?: string | null
   repoUrl?: string | null
 }
