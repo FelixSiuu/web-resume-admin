@@ -121,9 +121,13 @@ declare interface PublicMap {
 declare interface Contact {
   displayName: string | null
   title: string | null
+  titleZhHk: string | null
+  titleZhCn: string | null
   email: string
   phone: string | null
   address: string | null
+  addressZhHk: string | null
+  addressZhCn: string | null
   socialLinks: SocialLinks | null
   publicMap: PublicMap | null
   createTime: string | null
