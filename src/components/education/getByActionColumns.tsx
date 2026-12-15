@@ -46,11 +46,39 @@ export const getActionColums = <T extends Education>(actions: ColumnActions<T>, 
     editable: true
   },
   {
+    title: 'institution zh-HK',
+    dataIndex: 'institutionZhHk',
+    key: 'institutionZhHk',
+    editable: true,
+    required: false
+  },
+  {
+    title: 'institution zh-CN',
+    dataIndex: 'institutionZhCn',
+    key: 'institutionZhCn',
+    editable: true,
+    required: false
+  },
+  {
     title: 'degree',
     dataIndex: 'degree',
     key: 'degree',
     editable: true,
     required: false // 這裡特別標註 degree 欄位不需要必填
+  },
+  {
+    title: 'degree zh-HK',
+    dataIndex: 'degreeZhHk',
+    key: 'degreeZhHk',
+    editable: true,
+    required: false
+  },
+  {
+    title: 'degree zh-CN',
+    dataIndex: 'degreeZhCn',
+    key: 'degreeZhCn',
+    editable: true,
+    required: false
   },
   {
     title: 'major',
@@ -59,14 +87,43 @@ export const getActionColums = <T extends Education>(actions: ColumnActions<T>, 
     editable: true
   },
   {
+    title: 'major zh-HK',
+    dataIndex: 'majorZhHk',
+    key: 'majorZhHk',
+    editable: true,
+    required: false
+  },
+  {
+    title: 'major zh-CN',
+    dataIndex: 'majorZhCn',
+    key: 'majorZhCn',
+    editable: true,
+    required: false
+  },
+  {
     title: 'location',
     dataIndex: 'location',
     key: 'location',
     editable: true
   },
   {
+    title: 'location zh-HK',
+    dataIndex: 'locationZhHk',
+    key: 'locationZhHk',
+    editable: true,
+    required: false
+  },
+  {
+    title: 'location zh-CN',
+    dataIndex: 'locationZhCn',
+    key: 'locationZhCn',
+    editable: true,
+    required: false
+  },
+  {
     title: 'Action',
     key: 'action',
+    fixed: 'right',
     render: (_, record) => {
       const editing = isEditing(record)
       return editing ? (

@@ -5,6 +5,10 @@ import { Button, message, Table } from 'antd'
 import { getWorkingExperienceColumns, getSubTableColumns } from './getByActionColumns'
 import useExperienceHooks from '@/hooks/useExperienceHooks'
 import EditModal from './editModal'
+import { withLanguageFields } from '@/utils/localizedFields'
+
+const WORKING_LANGUAGE_FIELDS = ['jobTitleZhHk', 'jobTitleZhCn', 'companyZhHk', 'companyZhCn', 'locationZhHk', 'locationZhCn'] as const
+const RESPONSIBILITY_LANGUAGE_FIELDS = ['titleZhHk', 'titleZhCn', 'responsibilityZhHk', 'responsibilityZhCn'] as const
 
 const editColumns = [
   {
@@ -18,10 +22,34 @@ const editColumns = [
     name: 'jobTitle'
   },
   {
+    name: 'jobTitleZhHk',
+    require: false
+  },
+  {
+    name: 'jobTitleZhCn',
+    require: false
+  },
+  {
     name: 'company'
   },
   {
+    name: 'companyZhHk',
+    require: false
+  },
+  {
+    name: 'companyZhCn',
+    require: false
+  },
+  {
     name: 'location'
+  },
+  {
+    name: 'locationZhHk',
+    require: false
+  },
+  {
+    name: 'locationZhCn',
+    require: false
   },
   {
     name: 'keyResponsibilities',
@@ -62,7 +90,11 @@ export default function WorkingExperience() {
 
   const handleSave = async (newValues: WorkingExperience) => {
     const isAddMode = !editItemId
-    const postBody = newValues
+    const keyResponsibilities = (newValues.keyResponsibilities ?? []).map((item) => {
+      const previous = editData?.keyResponsibilities?.find((row) => item.id != null && row.id === item.id)
+      return withLanguageFields(previous, item, RESPONSIBILITY_LANGUAGE_FIELDS)
+    })
+    const postBody = withLanguageFields(editData, { ...newValues, keyResponsibilities }, WORKING_LANGUAGE_FIELDS)
 
     try {
       switch (true) {
@@ -104,13 +136,15 @@ export default function WorkingExperience() {
     }
   })
 
-  const expandedRowRender = (record: WorkingExperience) => <Table<KeyResponsibility> columns={getSubTableColumns()} dataSource={record.keyResponsibilities ?? []} rowKey={'id'} pagination={false} />
+  const expandedRowRender = (record: WorkingExperience) => (
+    <Table<KeyResponsibility> columns={getSubTableColumns()} dataSource={record.keyResponsibilities ?? []} rowKey={'id'} pagination={false} scroll={{ x: 'max-content' }} />
+  )
 
   return (
     <section>
       {contextHolder}
 
-      <Table<WorkingExperience> expandable={{ expandedRowRender, defaultExpandedRowKeys: ['0'] }} loading={isLoading} dataSource={data} columns={columns} rowKey={'id'} />
+      <Table<WorkingExperience> expandable={{ expandedRowRender, defaultExpandedRowKeys: ['0'], fixed: 'left' }} loading={isLoading} dataSource={data} columns={columns} rowKey={'id'} scroll={{ x: 'max-content' }} />
 
       <Button type="primary" className="mt-3" onClick={() => setModalOpen(true)}>
         Add a Experience !!

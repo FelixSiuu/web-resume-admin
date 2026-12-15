@@ -1,4 +1,4 @@
-import { ProjectDto, ReorderProjectsDto, projectService } from '@/services/myInfo.service'
+import { ProjectDto, ProjectImageDto, ReorderProjectsDto, projectService } from '@/services/myInfo.service'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
 export const projectQueryKeys = {
@@ -88,8 +88,8 @@ export function useProjectMutations() {
   })
 
   const { mutateAsync: uploadHeroImage, isPending: isUploadHeroLoading } = useMutation({
-    mutationFn: async ({ slug, file, caption }: { slug: string; file: File; caption?: string }) => {
-      const { isSuccess, message } = await projectService.uploadHeroImage(slug, file, caption)
+    mutationFn: async ({ slug, file, image }: { slug: string; file: File; image?: ProjectImageDto }) => {
+      const { isSuccess, message } = await projectService.uploadHeroImage(slug, file, image)
       if (!isSuccess) throw new Error(message)
       return message
     },
@@ -112,8 +112,8 @@ export function useProjectMutations() {
   })
 
   const { mutateAsync: updateHeroCaption, isPending: isUpdateHeroCaptionLoading } = useMutation({
-    mutationFn: async ({ slug, caption }: { slug: string; caption: string | null }) => {
-      const { isSuccess, message } = await projectService.updateHeroCaption(slug, caption)
+    mutationFn: async ({ slug, image }: { slug: string; image: ProjectImageDto }) => {
+      const { isSuccess, message } = await projectService.updateHeroCaption(slug, image)
       if (!isSuccess) throw new Error(message)
       return message
     },

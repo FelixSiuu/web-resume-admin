@@ -33,7 +33,26 @@ export const getActionColums = <T extends About>(actions: ColumnActions<T>, isEd
     dataIndex: 'paragraph',
     key: 'paragraph',
     editable: true,
-    isLongText: true
+    isLongText: true,
+    width: 500
+  },
+  {
+    title: 'paragraph zh-HK',
+    dataIndex: 'paragraphZhHk',
+    key: 'paragraphZhHk',
+    editable: true,
+    isLongText: true,
+    required: false,
+    width: 500
+  },
+  {
+    title: 'paragraph zh-CN',
+    dataIndex: 'paragraphZhCn',
+    key: 'paragraphZhCn',
+    editable: true,
+    isLongText: true,
+    required: false,
+    width: 500
   },
   {
     title: 'create time',
@@ -54,6 +73,7 @@ export const getActionColums = <T extends About>(actions: ColumnActions<T>, isEd
   {
     title: 'Action',
     key: 'action',
+    fixed: 'right',
     render: (_, record) => {
       const editing = isEditing(record)
       return editing ? (

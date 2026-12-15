@@ -24,7 +24,16 @@ export default function EditModal<T>({ title, isOpen, confirmLoading, editColumn
   }
 
   return (
-    <Modal title={title} open={isOpen} confirmLoading={confirmLoading} onOk={handleOk} onCancel={onClose} destroyOnHidden>
+    <Modal
+      title={title}
+      open={isOpen}
+      // Same width as the project cover crop modal (ProjectCover modalWidth).
+      width="min(880px, calc(100vw - 48px))"
+      confirmLoading={confirmLoading}
+      onOk={handleOk}
+      onCancel={onClose}
+      destroyOnHidden
+    >
       <Form form={form} disabled={confirmLoading} initialValues={editData ?? undefined} layout="vertical" autoComplete="off" name="edit_form">
         {editColumns.map((item) => {
           if (item.expandable) {
@@ -39,7 +48,23 @@ export default function EditModal<T>({ title, isOpen, confirmLoading, editColumn
                             <Input />
                           </Form.Item>
 
+                          <Form.Item {...restField} name={[name, 'titleZhHk']} label="titleZhHk" rules={[{ required: false, message: 'Missing titleZhHk' }]}>
+                            <Input />
+                          </Form.Item>
+
+                          <Form.Item {...restField} name={[name, 'titleZhCn']} label="titleZhCn" rules={[{ required: false, message: 'Missing titleZhCn' }]}>
+                            <Input />
+                          </Form.Item>
+
                           <Form.Item {...restField} name={[name, 'responsibility']} label="responsibility" rules={[{ required: true, message: 'Missing responsibility' }]}>
+                            <Input.TextArea autoSize={{ minRows: 2 }} />
+                          </Form.Item>
+
+                          <Form.Item {...restField} name={[name, 'responsibilityZhHk']} label="responsibilityZhHk" rules={[{ required: false, message: 'Missing responsibilityZhHk' }]}>
+                            <Input.TextArea autoSize={{ minRows: 2 }} />
+                          </Form.Item>
+
+                          <Form.Item {...restField} name={[name, 'responsibilityZhCn']} label="responsibilityZhCn" rules={[{ required: false, message: 'Missing responsibilityZhCn' }]}>
                             <Input.TextArea autoSize={{ minRows: 2 }} />
                           </Form.Item>
 
@@ -47,7 +72,7 @@ export default function EditModal<T>({ title, isOpen, confirmLoading, editColumn
                             className="items-center justify-center h-full flex"
                             style={{
                               gridColumn: '2',
-                              gridRow: '1 / span 2' // 👈 相當於 rowSpan=2
+                              gridRow: '1 / span 6'
                             }}
                           >
                             <DeleteOutlined className="text-red-500 cursor-pointer text-xl hover:text-red-700 transitions-colors" onClick={() => remove(name)} />

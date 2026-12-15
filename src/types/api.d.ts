@@ -21,6 +21,8 @@ declare type BaseVo<T> = SuccessVo<T> | FailVo<T>
 declare interface About {
   id: number
   paragraph: string
+  paragraphZhHk: string | null
+  paragraphZhCn: string | null
   createTime: string
   updateTime: string
 }
@@ -28,7 +30,11 @@ declare interface About {
 declare interface CoreSkill {
   id: number
   summary: string
+  summaryZhHk: string | null
+  summaryZhCn: string | null
   details: string
+  detailsZhHk: string | null
+  detailsZhCn: string | null
   createTime: string
   updateTime: string
 }
@@ -37,7 +43,11 @@ declare interface KeyResponsibility {
   id: number
   workingId: number
   title: string | null
+  titleZhHk: string | null
+  titleZhCn: string | null
   responsibility: string
+  responsibilityZhHk: string | null
+  responsibilityZhCn: string | null
 }
 
 declare interface WorkingExperience {
@@ -45,8 +55,14 @@ declare interface WorkingExperience {
   startDate: string
   endDate: string | null
   jobTitle: string
+  jobTitleZhHk: string | null
+  jobTitleZhCn: string | null
   company: string
+  companyZhHk: string | null
+  companyZhCn: string | null
   location: string
+  locationZhHk: string | null
+  locationZhCn: string | null
   createTime: string
   updateTime: string
   keyResponsibilities: Array<KeyResponsibility>
@@ -57,9 +73,17 @@ declare interface Education {
   startDate: string
   endDate: string | null
   institution: string
+  institutionZhHk: string | null
+  institutionZhCn: string | null
   degree: string | null
+  degreeZhHk: string | null
+  degreeZhCn: string | null
   major: string
+  majorZhHk: string | null
+  majorZhCn: string | null
   location: string
+  locationZhHk: string | null
+  locationZhCn: string | null
 }
 
 declare interface LoginVo {
@@ -97,9 +121,13 @@ declare interface PublicMap {
 declare interface Contact {
   displayName: string | null
   title: string | null
+  titleZhHk: string | null
+  titleZhCn: string | null
   email: string
   phone: string | null
   address: string | null
+  addressZhHk: string | null
+  addressZhCn: string | null
   socialLinks: SocialLinks | null
   publicMap: PublicMap | null
   createTime: string | null
@@ -110,14 +138,22 @@ declare interface Contact {
 declare interface ProjectImageVo {
   url: string
   caption: string | null
+  captionZhHk: string | null
+  captionZhCn: string | null
 }
 
 declare interface Project {
   slug: string
   sortOrder: number
   name: string
+  nameZhHk: string | null
+  nameZhCn: string | null
   value: string
+  valueZhHk: string | null
+  valueZhCn: string | null
   summary: string
+  summaryZhHk: string | null
+  summaryZhCn: string | null
   stacks: string[]
   featured: boolean
   createTime: string
@@ -128,10 +164,20 @@ declare interface Project {
 
 declare interface ProjectDetail extends Project {
   role?: string | null
+  roleZhHk: string | null
+  roleZhCn: string | null
   duration?: string | null
+  durationZhHk: string | null
+  durationZhCn: string | null
   challenge?: string | null
+  challengeZhHk: string | null
+  challengeZhCn: string | null
   solution?: string | null
+  solutionZhHk: string | null
+  solutionZhCn: string | null
   impact?: string | null
+  impactZhHk: string | null
+  impactZhCn: string | null
   liveUrl?: string | null
   repoUrl?: string | null
 }

@@ -85,7 +85,9 @@ describe('projectService hero image', () => {
     postMock.mockResolvedValueOnce(response)
     const file = new File(['cover'], 'cover.webp', { type: 'image/webp' })
 
-    await expect(projectService.uploadHeroImage('portfolio', file, ' Desk shot ')).resolves.toEqual(response)
+    await expect(
+      projectService.uploadHeroImage('portfolio', file, { caption: ' Desk shot ', captionZhHk: ' 繁體 ', captionZhCn: null })
+    ).resolves.toEqual(response)
 
     expect(postMock).toHaveBeenCalledTimes(1)
     const [url, formData, config] = postMock.mock.calls[0]
@@ -103,7 +105,7 @@ describe('projectService hero image', () => {
       reader.onerror = () => reject(reader.error)
       reader.readAsText(captionPart as Blob)
     })
-    expect(captionJson).toBe(JSON.stringify({ caption: 'Desk shot' }))
+    expect(captionJson).toBe(JSON.stringify({ caption: 'Desk shot', captionZhHk: '繁體', captionZhCn: null }))
     expect(config).toEqual({
       timeout: HERO_IMAGE_UPLOAD_TIMEOUT_MS,
       headers: {
@@ -131,29 +133,43 @@ describe('projectService hero image', () => {
     expect(postMock).not.toHaveBeenCalled()
   })
 
-  it('omits projectImageDto when there is no caption', async () => {
+  it('omits projectImageDto when every caption language is blank', async () => {
     postMock.mockResolvedValueOnce({ isSuccess: true, code: 'OK', message: 'Cover uploaded', data: null })
     const file = new File(['cover'], 'cover.png', { type: 'image/png' })
 
-    await projectService.uploadHeroImage('portfolio', file, '   ')
+    await projectService.uploadHeroImage('portfolio', file, { caption: '   ', captionZhHk: '', captionZhCn: null })
 
     const body = postMock.mock.calls[0][1] as FormData
     expect(body.get('file')).toBe(file)
     expect(body.get('projectImageDto')).toBeNull()
   })
 
-  it('puts the caption JSON body, including an empty string or null to clear it', async () => {
+  it('puts every caption language, including an empty string or null to clear only that language', async () => {
     const response = { isSuccess: true, code: 'OK', message: 'Caption updated', data: null }
     putMock.mockResolvedValue(response)
 
-    await expect(projectService.updateHeroCaption('portfolio-2', 'Desk shot')).resolves.toEqual(response)
-    expect(putMock).toHaveBeenNthCalledWith(1, '/myInfo/projects/hero-image/portfolio-2/caption', { caption: 'Desk shot' })
+    await expect(
+      projectService.updateHeroCaption('portfolio-2', { caption: 'Desk shot', captionZhHk: '繁體', captionZhCn: '简体' })
+    ).resolves.toEqual(response)
+    expect(putMock).toHaveBeenNthCalledWith(1, '/myInfo/projects/hero-image/portfolio-2/caption', {
+      caption: 'Desk shot',
+      captionZhHk: '繁體',
+      captionZhCn: '简体'
+    })
 
-    await projectService.updateHeroCaption('portfolio', '')
-    expect(putMock).toHaveBeenNthCalledWith(2, '/myInfo/projects/hero-image/portfolio/caption', { caption: '' })
+    await projectService.updateHeroCaption('portfolio', { caption: '', captionZhHk: '繁體', captionZhCn: '简体' })
+    expect(putMock).toHaveBeenNthCalledWith(2, '/myInfo/projects/hero-image/portfolio/caption', {
+      caption: '',
+      captionZhHk: '繁體',
+      captionZhCn: '简体'
+    })
 
-    await projectService.updateHeroCaption('portfolio', null)
-    expect(putMock).toHaveBeenNthCalledWith(3, '/myInfo/projects/hero-image/portfolio/caption', { caption: null })
+    await projectService.updateHeroCaption('portfolio', { caption: null, captionZhHk: null, captionZhCn: null })
+    expect(putMock).toHaveBeenNthCalledWith(3, '/myInfo/projects/hero-image/portfolio/caption', {
+      caption: null,
+      captionZhHk: null,
+      captionZhCn: null
+    })
   })
 
   it('deletes the hero image with no body', async () => {

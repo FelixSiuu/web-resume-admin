@@ -17,20 +17,32 @@ const projects: Project[] = [
     slug: 'with-cover',
     sortOrder: 1,
     name: 'With cover',
+    nameZhHk: '有封面',
+    nameZhCn: '有封面',
     value: 'One',
+    valueZhHk: null,
+    valueZhCn: null,
     summary: 'Has a thumbnail',
+    summaryZhHk: null,
+    summaryZhCn: null,
     stacks: [],
     featured: false,
     createTime: '2026-01-01T00:00:00Z',
     updateTime: '2026-01-02T00:00:00Z',
-    heroImage: { url: 'https://cdn.example.com/thumb.webp', caption: 'Thumb alt' }
+    heroImage: { url: 'https://cdn.example.com/thumb.webp', caption: 'Thumb alt', captionZhHk: '縮圖', captionZhCn: null }
   },
   {
     slug: 'no-cover',
     sortOrder: 2,
     name: 'No cover',
+    nameZhHk: null,
+    nameZhCn: null,
     value: 'Two',
+    valueZhHk: null,
+    valueZhCn: null,
     summary: 'No thumbnail',
+    summaryZhHk: null,
+    summaryZhCn: null,
     stacks: [],
     featured: false,
     createTime: '2026-01-01T00:00:00Z',
@@ -60,6 +72,7 @@ describe('ProjectList cover thumbnail', () => {
     const thumbnail = screen.getByRole('img', { name: 'Thumb alt' })
     expect(thumbnail).toHaveAttribute('src', 'https://cdn.example.com/thumb.webp')
     expect(screen.getByRole('heading', { name: 'With cover' })).toBeInTheDocument()
+    expect(screen.queryByText('有封面')).not.toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'No cover' })).toBeInTheDocument()
     expect(screen.queryByRole('img', { name: 'No cover' })).not.toBeInTheDocument()
   })

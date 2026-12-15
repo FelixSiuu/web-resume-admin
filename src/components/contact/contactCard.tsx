@@ -7,6 +7,7 @@ import useContactHooks from '@/hooks/useContactHooks'
 import useAvatarHooks from '@/hooks/useAvatarHooks'
 import type { ContactDto } from '@/services/myInfo.service'
 import { cropAvatarToSquare, validateAvatarFile } from '@/utils/avatar'
+import { withLanguageFields } from '@/utils/localizedFields'
 
 const socialPlatformOptions: Array<{ label: string; value: SocialLinkPlatform }> = [
   { label: 'GitHub', value: 'github' },
@@ -19,30 +20,63 @@ type SocialLinkFormItem = {
   isPublic: boolean
 }
 
+type ContactLanguageFieldKey = 'titleZhHk' | 'titleZhCn' | 'addressZhHk' | 'addressZhCn'
+
+const CONTACT_LANGUAGE_FIELDS = ['titleZhHk', 'titleZhCn', 'addressZhHk', 'addressZhCn'] as const satisfies readonly ContactLanguageFieldKey[]
+
 type ContactFormValues = {
   displayName: string
   title: string
+  titleZhHk: string
+  titleZhCn: string
   email: string
   phone: string
   address: string
+  addressZhHk: string
+  addressZhCn: string
   publicMap: Record<string, boolean>
   socialLinks: SocialLinkFormItem[]
 }
 
-const fixedFields: Array<{ key: keyof Pick<ContactFormValues, 'displayName' | 'title' | 'email' | 'phone' | 'address'>; label: string; required?: boolean; isTextArea?: boolean }> = [
+const fixedFields: Array<{
+  key: keyof Pick<ContactFormValues, 'displayName' | 'title' | 'email' | 'phone' | 'address'>
+  label: string
+  required?: boolean
+  isTextArea?: boolean
+  languages?: Array<{ key: ContactLanguageFieldKey; label: string }>
+}> = [
   { key: 'displayName', label: 'Display Name' },
-  { key: 'title', label: 'Title' },
+  {
+    key: 'title',
+    label: 'Title',
+    languages: [
+      { key: 'titleZhHk', label: 'Title zh-HK' },
+      { key: 'titleZhCn', label: 'Title zh-CN' }
+    ]
+  },
   { key: 'email', label: 'Email', required: true },
   { key: 'phone', label: 'Phone' },
-  { key: 'address', label: 'Address', isTextArea: true }
+  {
+    key: 'address',
+    label: 'Address',
+    isTextArea: true,
+    languages: [
+      { key: 'addressZhHk', label: 'Address zh-HK' },
+      { key: 'addressZhCn', label: 'Address zh-CN' }
+    ]
+  }
 ]
 
 const getDefaultFormValues = (): ContactFormValues => ({
   displayName: '',
   title: '',
+  titleZhHk: '',
+  titleZhCn: '',
   email: '',
   phone: '',
   address: '',
+  addressZhHk: '',
+  addressZhCn: '',
   publicMap: {
     displayName: false,
     title: false,
@@ -68,9 +102,13 @@ const toFormValues = (contact?: Contact): ContactFormValues => {
   return {
     displayName: contact.displayName || '',
     title: contact.title || '',
+    titleZhHk: contact.titleZhHk || '',
+    titleZhCn: contact.titleZhCn || '',
     email: contact.email || '',
     phone: contact.phone || '',
     address: contact.address || '',
+    addressZhHk: contact.addressZhHk || '',
+    addressZhCn: contact.addressZhCn || '',
     publicMap: {
       ...defaultValues.publicMap,
       ...contact.publicMap
@@ -116,12 +154,16 @@ export default function ContactCard() {
 
     const socialPublicMap: PublicMap = Object.fromEntries(socialLinkItems.map((item) => [item.key, item.isPublic]))
 
-    const postBody: ContactDto = {
+    const edited: ContactDto = {
       displayName: toNullable(values.displayName),
       title: toNullable(values.title),
+      titleZhHk: toNullable(values.titleZhHk),
+      titleZhCn: toNullable(values.titleZhCn),
       email: values.email.trim(),
       phone: toNullable(values.phone),
       address: toNullable(values.address),
+      addressZhHk: toNullable(values.addressZhHk),
+      addressZhCn: toNullable(values.addressZhCn),
       socialLinks,
       publicMap: {
         displayName: Boolean(values.publicMap.displayName),
@@ -132,6 +174,7 @@ export default function ContactCard() {
         ...socialPublicMap
       }
     }
+    const postBody = withLanguageFields(data, edited, CONTACT_LANGUAGE_FIELDS)
 
     try {
       await updateContact(postBody)
@@ -216,14 +259,22 @@ export default function ContactCard() {
 
         <Form<ContactFormValues> form={form} layout="vertical" initialValues={getDefaultFormValues()} onFinish={handleSave} disabled={isUpdateLoading}>
           {fixedFields.map((field) => (
-            <div key={field.key} className="grid grid-cols-1 md:grid-cols-[1fr_auto] md:items-center md:gap-4">
-              <Form.Item label={field.label} name={field.key} rules={field.key === 'email' ? [{ type: 'email', message: 'Please input a valid email!' }] : undefined}>
-                {field.isTextArea ? <Input.TextArea autoSize={{ minRows: 2 }} /> : <Input />}
-              </Form.Item>
+            <div key={field.key}>
+              <div className="grid grid-cols-1 md:grid-cols-[1fr_auto] md:items-center md:gap-4">
+                <Form.Item label={field.label} name={field.key} rules={field.key === 'email' ? [{ type: 'email', message: 'Please input a valid email!' }] : undefined}>
+                  {field.isTextArea ? <Input.TextArea autoSize={{ minRows: 2 }} /> : <Input />}
+                </Form.Item>
 
-              <Form.Item name={['publicMap', field.key]} valuePropName="checked" className="mb-0!">
-                <Checkbox>Public</Checkbox>
-              </Form.Item>
+                <Form.Item name={['publicMap', field.key]} valuePropName="checked" className="mb-0!">
+                  <Checkbox>Public</Checkbox>
+                </Form.Item>
+              </div>
+
+              {field.languages?.map((languageField) => (
+                <Form.Item key={languageField.key} label={languageField.label} name={languageField.key}>
+                  {field.isTextArea ? <Input.TextArea autoSize={{ minRows: 2 }} /> : <Input />}
+                </Form.Item>
+              ))}
             </div>
           ))}
 

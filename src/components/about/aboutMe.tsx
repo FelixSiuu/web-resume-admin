@@ -4,6 +4,10 @@ import { useState } from 'react'
 import { Form, Table, Input, message, Button } from 'antd'
 import { EditableColumnType, getActionColums } from './getByActionColumns'
 import useAboutHooks from '@/hooks/useAboutHooks'
+import { withLanguageFields } from '@/utils/localizedFields'
+
+const ABOUT_LANGUAGE_FIELDS = ['paragraphZhHk', 'paragraphZhCn'] as const
+
 interface EditableCellProps<T> extends React.HTMLAttributes<HTMLElement> {
   editing: boolean
   dataIndex: string
@@ -73,13 +77,9 @@ export default function AboutMe() {
 
   const save = async (key: number) => {
     try {
-      const row = await form.validateFields()
-
-      // 合并编辑后的数据
-      const updatedRecord = {
-        ...data.find((item: About) => item.id === key),
-        ...row
-      }
+      const row = (await form.validateFields()) as Partial<About>
+      const existing = data.find((item: About) => item.id === key) ?? (pendingRecord?.id === key ? pendingRecord : undefined)
+      const updatedRecord = withLanguageFields(existing, { ...(existing ?? {}), ...row } as About, ABOUT_LANGUAGE_FIELDS)
 
       if (!pendingRecord) {
         // 執行編輯
@@ -118,6 +118,8 @@ export default function AboutMe() {
     const newRecord: About = {
       id: newId,
       paragraph: '',
+      paragraphZhHk: null,
+      paragraphZhCn: null,
       createTime: '',
       updateTime: ''
     }
@@ -162,6 +164,7 @@ export default function AboutMe() {
           dataSource={pendingRecord ? [...data, pendingRecord] : data}
           columns={mergedColumns}
           rowClassName="editable-row"
+          scroll={{ x: 'max-content' }}
           pagination={{
             onChange: cancel
           }}

@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import ContactCard from './contactCard'
@@ -38,6 +38,35 @@ vi.mock('@/hooks/useAvatarHooks', () => ({
   })
 }))
 
+const loadedContact = (overrides: Partial<Contact> = {}): Contact => ({
+  displayName: 'Felix',
+  title: 'Engineer',
+  titleZhHk: '工程師',
+  titleZhCn: '工程师',
+  email: 'felix@example.com',
+  phone: '12345678',
+  address: 'Hong Kong',
+  addressZhHk: '九龍',
+  addressZhCn: '九龙',
+  socialLinks: null,
+  publicMap: {
+    displayName: false,
+    title: true,
+    email: false,
+    phone: false,
+    address: false
+  },
+  createTime: null,
+  updateTime: null,
+  ...overrides
+})
+
+const publicCheckboxFor = (label: string) => {
+  const row = screen.getByLabelText(label).closest('.grid')
+  if (!row) throw new Error(`No public row for ${label}`)
+  return within(row as HTMLElement).getByRole('checkbox', { name: 'Public' })
+}
+
 describe('ContactCard', () => {
   beforeEach(() => {
     mockData = undefined
@@ -56,6 +85,9 @@ describe('ContactCard', () => {
     fireEvent.change(screen.getByLabelText('Title'), {
       target: { value: '  Frontend Engineer ' }
     })
+    fireEvent.change(screen.getByLabelText('Title zh-HK'), {
+      target: { value: '  前端工程師  ' }
+    })
     fireEvent.change(screen.getByLabelText('Email'), {
       target: { value: 'felix@example.com' }
     })
@@ -64,6 +96,9 @@ describe('ContactCard', () => {
     })
     fireEvent.change(screen.getByLabelText('Address'), {
       target: { value: '  Kowloon  ' }
+    })
+    fireEvent.change(screen.getByLabelText('Address zh-CN'), {
+      target: { value: '  九龙  ' }
     })
     fireEvent.click(screen.getByRole('button', { name: 'Save Contact' }))
 
@@ -74,9 +109,13 @@ describe('ContactCard', () => {
     expect(updateContactMock).toHaveBeenCalledWith({
       displayName: 'Felix Siu',
       title: 'Frontend Engineer',
+      titleZhHk: '前端工程師',
+      titleZhCn: null,
       email: 'felix@example.com',
       phone: null,
       address: 'Kowloon',
+      addressZhHk: null,
+      addressZhCn: '九龙',
       socialLinks: null,
       publicMap: {
         displayName: false,
@@ -86,30 +125,117 @@ describe('ContactCard', () => {
         address: false
       }
     })
+    expect(screen.getAllByRole('checkbox', { name: 'Public' })).toHaveLength(5)
+    expect(screen.queryByLabelText('Display Name zh-HK')).not.toBeInTheDocument()
+    expect(screen.queryByLabelText('Email zh-HK')).not.toBeInTheDocument()
+    expect(screen.queryByLabelText('Phone zh-HK')).not.toBeInTheDocument()
   })
 
   it('shows fetched contact values in form', async () => {
-    mockData = {
-      displayName: 'Felix',
-      title: 'Engineer',
-      email: 'felix@example.com',
-      phone: '12345678',
-      address: 'Hong Kong',
-      socialLinks: null,
-      publicMap: null,
-      createTime: null,
-      updateTime: null
-    }
+    mockData = loadedContact()
 
     render(<ContactCard />)
 
     await waitFor(() => {
       expect(screen.getByDisplayValue('Felix')).toBeInTheDocument()
       expect(screen.getByDisplayValue('Engineer')).toBeInTheDocument()
+      expect(screen.getByDisplayValue('工程師')).toBeInTheDocument()
+      expect(screen.getByDisplayValue('工程师')).toBeInTheDocument()
       expect(screen.getByDisplayValue('felix@example.com')).toBeInTheDocument()
       expect(screen.getByDisplayValue('12345678')).toBeInTheDocument()
       expect(screen.getByDisplayValue('Hong Kong')).toBeInTheDocument()
+      expect(screen.getByDisplayValue('九龍')).toBeInTheDocument()
+      expect(screen.getByDisplayValue('九龙')).toBeInTheDocument()
     })
+  })
+
+  it('keeps the other languages when one language is edited', async () => {
+    mockData = loadedContact()
+    updateContactMock.mockResolvedValueOnce(undefined)
+
+    render(<ContactCard />)
+
+    await waitFor(() => {
+      expect(screen.getByDisplayValue('工程師')).toBeInTheDocument()
+    })
+
+    fireEvent.change(screen.getByLabelText('Title zh-CN'), {
+      target: { value: '软件工程师' }
+    })
+    fireEvent.click(publicCheckboxFor('Address'))
+    fireEvent.click(screen.getByRole('button', { name: 'Save Contact' }))
+
+    await waitFor(() => {
+      expect(updateContactMock).toHaveBeenCalledTimes(1)
+    })
+
+    expect(updateContactMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        title: 'Engineer',
+        titleZhHk: '工程師',
+        titleZhCn: '软件工程师',
+        address: 'Hong Kong',
+        addressZhHk: '九龍',
+        addressZhCn: '九龙',
+        publicMap: expect.objectContaining({
+          title: true,
+          address: true
+        })
+      })
+    )
+    expect(updateContactMock.mock.calls[0][0].publicMap).not.toHaveProperty('titleZhHk')
+    expect(updateContactMock.mock.calls[0][0].publicMap).not.toHaveProperty('addressZhCn')
+  })
+
+  it('clears one language without clearing the others', async () => {
+    mockData = loadedContact()
+
+    render(<ContactCard />)
+
+    await waitFor(() => {
+      expect(screen.getByDisplayValue('九龍')).toBeInTheDocument()
+    })
+
+    fireEvent.change(screen.getByLabelText('Title zh-HK'), {
+      target: { value: '   ' }
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Save Contact' }))
+
+    await waitFor(() => {
+      expect(updateContactMock).toHaveBeenCalledTimes(1)
+    })
+
+    expect(updateContactMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        title: 'Engineer',
+        titleZhHk: null,
+        titleZhCn: '工程师',
+        address: 'Hong Kong',
+        addressZhHk: '九龍',
+        addressZhCn: '九龙'
+      })
+    )
+  })
+
+  it('shows reloaded language values and leaves language fields without a public toggle', async () => {
+    mockData = loadedContact({
+      titleZhHk: null,
+      addressZhCn: ''
+    })
+
+    render(<ContactCard />)
+
+    await waitFor(() => {
+      expect(screen.getByLabelText('Title zh-HK')).toHaveValue('')
+      expect(screen.getByLabelText('Title zh-CN')).toHaveValue('工程师')
+      expect(screen.getByLabelText('Address zh-HK')).toHaveValue('九龍')
+      expect(screen.getByLabelText('Address zh-CN')).toHaveValue('')
+    })
+
+    expect(publicCheckboxFor('Title')).toBeChecked()
+    expect(publicCheckboxFor('Address')).not.toBeChecked()
+    expect(screen.getByLabelText('Title zh-HK').closest('.ant-form-item')?.querySelector('[type="checkbox"]')).toBeNull()
+    expect(screen.getByLabelText('Address zh-CN').closest('.ant-form-item')?.querySelector('[type="checkbox"]')).toBeNull()
   })
 
   it('shows remove avatar button when avatar preview exists', () => {
