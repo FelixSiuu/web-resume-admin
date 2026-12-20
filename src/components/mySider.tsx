@@ -27,8 +27,7 @@ const menuItems: Array<{
   { path: '/overview', icon: <HomeOutlined />, label: (t) => t.nav.overview },
   { path: '/overview/aboutme', icon: <UserOutlined />, label: (t) => t.nav.aboutMe },
   { path: '/overview/coreskills', icon: <StarOutlined />, label: (t) => t.nav.coreSkills },
-  // The experience label stays English until a later ticket.
-  { path: '/overview/workingexperience', icon: <HistoryOutlined />, label: () => 'Working Experience' },
+  { path: '/overview/workingexperience', icon: <HistoryOutlined />, label: () => 'Working Exp' },
   { path: '/overview/education', icon: <BookOutlined />, label: (t) => t.nav.education },
   { path: '/overview/contact', icon: <ContactsOutlined />, label: (t) => t.nav.contact },
   { path: '/overview/projects', icon: <ProjectOutlined />, label: (t) => t.nav.projects },

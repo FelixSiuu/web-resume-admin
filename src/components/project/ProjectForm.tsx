@@ -5,6 +5,7 @@ import { Button, Card, Form, Input, Space, Switch, message } from 'antd'
 import { MinusCircleOutlined, PlusOutlined } from '@ant-design/icons'
 import { useRouter } from 'next/navigation'
 import { useI18n } from '@/i18n/useI18n'
+import { contentLanguageLabel } from '@/i18n/locale'
 import { useProjectDetailQuery, useProjectMutations } from '@/hooks/useProjectsHooks'
 import { ProjectDto } from '@/services/myInfo.service'
 import ProjectCover from '@/components/project/ProjectCover'
@@ -46,7 +47,7 @@ const projectTextFields: Array<{
   minRows?: number
 }> = [
   { name: 'name', label: 'Name', requiredMessage: 'Please input name!' },
-  { name: 'value', label: 'Value', requiredMessage: 'Please input value!' },
+  { name: 'value', label: 'Value', requiredMessage: 'Please input value!', minRows: 3 },
   { name: 'summary', label: 'Summary', requiredMessage: 'Please input summary!', minRows: 3 },
   { name: 'role', label: 'Role' },
   { name: 'duration', label: 'Duration' },
@@ -250,8 +251,8 @@ export default function ProjectForm({ mode, slug }: ProjectFormProps) {
           </Form.Item>
           {projectTextFields.map((field) => {
             const languages: Array<{ name: ProjectLanguageField; label: string }> = [
-              { name: `${field.name}ZhHk` as ProjectLanguageField, label: `${field.label} zh-HK` },
-              { name: `${field.name}ZhCn` as ProjectLanguageField, label: `${field.label} zh-CN` }
+              { name: `${field.name}ZhHk` as ProjectLanguageField, label: contentLanguageLabel(field.label, 'zh-HK') },
+              { name: `${field.name}ZhCn` as ProjectLanguageField, label: contentLanguageLabel(field.label, 'zh-CN') }
             ]
             const translated = {
               name: { label: t.project.name, required: t.project.nameRequired },

@@ -22,8 +22,8 @@ describe('ProjectCover', () => {
     expect(screen.getByText('No cover image')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Upload cover' })).toBeInTheDocument()
     expect(screen.getByLabelText('Caption')).toBeInTheDocument()
-    expect(screen.getByLabelText('Caption zh-HK')).toBeInTheDocument()
-    expect(screen.getByLabelText('Caption zh-CN')).toBeInTheDocument()
+    expect(screen.getByLabelText('Caption 繁體中文')).toBeInTheDocument()
+    expect(screen.getByLabelText('Caption 简体中文')).toBeInTheDocument()
     expect(screen.getByPlaceholderText('Optional. Used as the image alt text.')).not.toBeRequired()
     expect(screen.getAllByPlaceholderText('Optional.')).toHaveLength(2)
     expect(screen.queryByRole('checkbox')).not.toBeInTheDocument()
@@ -52,7 +52,7 @@ describe('ProjectCover', () => {
 
     await user.clear(screen.getByLabelText('Caption'))
     await user.type(screen.getByLabelText('Caption'), 'Launch')
-    await user.type(screen.getByLabelText('Caption zh-HK'), '發布')
+    await user.type(screen.getByLabelText('Caption 繁體中文'), '發布')
     expect(screen.getByRole('img', { name: 'Launch' })).toBeInTheDocument()
     expect(screen.getByText('This cover change is not saved yet. Click Save Project below to finish.')).toBeInTheDocument()
 

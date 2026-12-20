@@ -4,9 +4,26 @@ import { Button, Form, Input, Modal } from 'antd'
 import { DeleteOutlined } from '@ant-design/icons'
 import { fill } from '@/i18n/fill'
 import { useI18n } from '@/i18n/useI18n'
+import { contentLanguageLabel } from '@/i18n/locale'
 import type { Messages } from '@/i18n/messages'
 
-const fieldLabel = (name: string, t: Messages) => (name in t.working.fields ? t.working.fields[name as keyof Messages['working']['fields']] : name)
+const LANGUAGE_FIELD_LABELS: Record<string, string> = {
+  jobTitleZhHk: contentLanguageLabel('job title', 'zh-HK'),
+  jobTitleZhCn: contentLanguageLabel('job title', 'zh-CN'),
+  companyZhHk: contentLanguageLabel('company', 'zh-HK'),
+  companyZhCn: contentLanguageLabel('company', 'zh-CN'),
+  locationZhHk: contentLanguageLabel('location', 'zh-HK'),
+  locationZhCn: contentLanguageLabel('location', 'zh-CN'),
+  titleZhHk: contentLanguageLabel('title', 'zh-HK'),
+  titleZhCn: contentLanguageLabel('title', 'zh-CN'),
+  responsibilityZhHk: contentLanguageLabel('responsibility', 'zh-HK'),
+  responsibilityZhCn: contentLanguageLabel('responsibility', 'zh-CN')
+}
+
+const fieldLabel = (name: string, t: Messages) => {
+  if (name in LANGUAGE_FIELD_LABELS) return LANGUAGE_FIELD_LABELS[name]
+  return name in t.working.fields ? t.working.fields[name as keyof Messages['working']['fields']] : name
+}
 
 interface EditModal<T> {
   title: string
@@ -58,11 +75,11 @@ export default function EditModal<T>({ title, isOpen, confirmLoading, editColumn
                             <Input />
                           </Form.Item>
 
-                          <Form.Item {...restField} name={[name, 'titleZhHk']} label="titleZhHk" rules={[{ required: false, message: fill(t.working.missing, { name: 'titleZhHk' }) }]}>
+                          <Form.Item {...restField} name={[name, 'titleZhHk']} label={fieldLabel('titleZhHk', t)} rules={[{ required: false, message: fill(t.working.missing, { name: fieldLabel('titleZhHk', t) }) }]}>
                             <Input />
                           </Form.Item>
 
-                          <Form.Item {...restField} name={[name, 'titleZhCn']} label="titleZhCn" rules={[{ required: false, message: fill(t.working.missing, { name: 'titleZhCn' }) }]}>
+                          <Form.Item {...restField} name={[name, 'titleZhCn']} label={fieldLabel('titleZhCn', t)} rules={[{ required: false, message: fill(t.working.missing, { name: fieldLabel('titleZhCn', t) }) }]}>
                             <Input />
                           </Form.Item>
 
@@ -70,11 +87,11 @@ export default function EditModal<T>({ title, isOpen, confirmLoading, editColumn
                             <Input.TextArea autoSize={{ minRows: 2 }} />
                           </Form.Item>
 
-                          <Form.Item {...restField} name={[name, 'responsibilityZhHk']} label="responsibilityZhHk" rules={[{ required: false, message: fill(t.working.missing, { name: 'responsibilityZhHk' }) }]}>
+                          <Form.Item {...restField} name={[name, 'responsibilityZhHk']} label={fieldLabel('responsibilityZhHk', t)} rules={[{ required: false, message: fill(t.working.missing, { name: fieldLabel('responsibilityZhHk', t) }) }]}>
                             <Input.TextArea autoSize={{ minRows: 2 }} />
                           </Form.Item>
 
-                          <Form.Item {...restField} name={[name, 'responsibilityZhCn']} label="responsibilityZhCn" rules={[{ required: false, message: fill(t.working.missing, { name: 'responsibilityZhCn' }) }]}>
+                          <Form.Item {...restField} name={[name, 'responsibilityZhCn']} label={fieldLabel('responsibilityZhCn', t)} rules={[{ required: false, message: fill(t.working.missing, { name: fieldLabel('responsibilityZhCn', t) }) }]}>
                             <Input.TextArea autoSize={{ minRows: 2 }} />
                           </Form.Item>
 

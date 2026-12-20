@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   canonicalizeLocale,
+  contentLanguageLabel,
   isLoginPath,
   localeFromPathname,
   loginPathFor,
@@ -52,5 +53,14 @@ describe('path locale helpers', () => {
     expect(isLoginPath('/login')).toBe(true)
     expect(isLoginPath('/zh-HK/overview')).toBe(false)
     expect(localeFromPathname('/zh_cn/login')).toBe('zh-CN')
+  })
+})
+
+describe('contentLanguageLabel', () => {
+  it('keeps the English prefix and uses the language name in every UI locale', () => {
+    expect(contentLanguageLabel('paragraph', 'zh-HK')).toBe('paragraph 繁體中文')
+    expect(contentLanguageLabel('paragraph', 'zh-CN')).toBe('paragraph 简体中文')
+    expect(contentLanguageLabel('Caption', 'zh-HK')).toBe('Caption 繁體中文')
+    expect(contentLanguageLabel('job title', 'zh-CN')).toBe('job title 简体中文')
   })
 })

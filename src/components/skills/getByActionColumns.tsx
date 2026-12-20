@@ -1,4 +1,5 @@
 import type { Messages } from '@/i18n/messages'
+import { contentLanguageLabel } from '@/i18n/locale'
 import { utils } from '@/utils'
 import { Button, Popconfirm, Space } from 'antd'
 import type { ColumnType } from 'antd/es/table'
@@ -36,14 +37,14 @@ export const getActionColums = <T extends CoreSkill>(actions: ColumnActions<T>, 
     editable: true,
   },
   {
-    title: 'summary zh-HK',
+    title: contentLanguageLabel('summary', 'zh-HK'),
     dataIndex: 'summaryZhHk',
     key: 'summaryZhHk',
     editable: true,
     required: false
   },
   {
-    title: 'summary zh-CN',
+    title: contentLanguageLabel('summary', 'zh-CN'),
     dataIndex: 'summaryZhCn',
     key: 'summaryZhCn',
     editable: true,
@@ -57,7 +58,7 @@ export const getActionColums = <T extends CoreSkill>(actions: ColumnActions<T>, 
     isLongText: true
   },
   {
-    title: 'details zh-HK',
+    title: contentLanguageLabel('details', 'zh-HK'),
     dataIndex: 'detailsZhHk',
     key: 'detailsZhHk',
     editable: true,
@@ -65,7 +66,7 @@ export const getActionColums = <T extends CoreSkill>(actions: ColumnActions<T>, 
     required: false
   },
   {
-    title: 'details zh-CN',
+    title: contentLanguageLabel('details', 'zh-CN'),
     dataIndex: 'detailsZhCn',
     key: 'detailsZhCn',
     editable: true,

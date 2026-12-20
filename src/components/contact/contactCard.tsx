@@ -4,6 +4,7 @@ import { useEffect } from 'react'
 import { MinusCircleOutlined, PlusOutlined } from '@ant-design/icons'
 import { Avatar, Button, Card, Checkbox, Divider, Form, Input, Popconfirm, Select, Space, Upload, message } from 'antd'
 import { useI18n } from '@/i18n/useI18n'
+import { contentLanguageLabel } from '@/i18n/locale'
 import useContactHooks from '@/hooks/useContactHooks'
 import useAvatarHooks from '@/hooks/useAvatarHooks'
 import type { ContactDto } from '@/services/myInfo.service'
@@ -51,8 +52,8 @@ const fixedFields: Array<{
     key: 'title',
     label: 'Title',
     languages: [
-      { key: 'titleZhHk', label: 'Title zh-HK' },
-      { key: 'titleZhCn', label: 'Title zh-CN' }
+      { key: 'titleZhHk', label: contentLanguageLabel('Title', 'zh-HK') },
+      { key: 'titleZhCn', label: contentLanguageLabel('Title', 'zh-CN') }
     ]
   },
   { key: 'email', label: 'Email', required: true },
@@ -62,8 +63,8 @@ const fixedFields: Array<{
     label: 'Address',
     isTextArea: true,
     languages: [
-      { key: 'addressZhHk', label: 'Address zh-HK' },
-      { key: 'addressZhCn', label: 'Address zh-CN' }
+      { key: 'addressZhHk', label: contentLanguageLabel('Address', 'zh-HK') },
+      { key: 'addressZhCn', label: contentLanguageLabel('Address', 'zh-CN') }
     ]
   }
 ]

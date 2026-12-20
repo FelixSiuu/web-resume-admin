@@ -68,7 +68,7 @@ export function loginPathFor(pathname: string): string {
   return localeHref(localeFromPathname(pathname), '/login')
 }
 
-/** Content-language field titles stay in English with the `zh-HK` / `zh-CN` suffix. */
+/** Content-language field titles keep the English prefix and the language name. These stay the same in every UI locale. */
 export function contentLanguageLabel(englishLabel: string, code: 'zh-HK' | 'zh-CN'): string {
-  return `${englishLabel} ${code}`
+  return `${englishLabel} ${LOCALE_LABELS[code]}`
 }

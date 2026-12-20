@@ -1,4 +1,5 @@
 import type { Messages } from '@/i18n/messages'
+import { contentLanguageLabel } from '@/i18n/locale'
 import { Button, Popconfirm, Space } from 'antd'
 import { ColumnType } from 'antd/es/table'
 import { QuestionCircleOutlined } from '@ant-design/icons'
@@ -47,14 +48,14 @@ export const getActionColums = <T extends Education>(actions: ColumnActions<T>, 
     editable: true
   },
   {
-    title: 'institution zh-HK',
+    title: contentLanguageLabel('institution', 'zh-HK'),
     dataIndex: 'institutionZhHk',
     key: 'institutionZhHk',
     editable: true,
     required: false
   },
   {
-    title: 'institution zh-CN',
+    title: contentLanguageLabel('institution', 'zh-CN'),
     dataIndex: 'institutionZhCn',
     key: 'institutionZhCn',
     editable: true,
@@ -68,14 +69,14 @@ export const getActionColums = <T extends Education>(actions: ColumnActions<T>, 
     required: false // 這裡特別標註 degree 欄位不需要必填
   },
   {
-    title: 'degree zh-HK',
+    title: contentLanguageLabel('degree', 'zh-HK'),
     dataIndex: 'degreeZhHk',
     key: 'degreeZhHk',
     editable: true,
     required: false
   },
   {
-    title: 'degree zh-CN',
+    title: contentLanguageLabel('degree', 'zh-CN'),
     dataIndex: 'degreeZhCn',
     key: 'degreeZhCn',
     editable: true,
@@ -88,14 +89,14 @@ export const getActionColums = <T extends Education>(actions: ColumnActions<T>, 
     editable: true
   },
   {
-    title: 'major zh-HK',
+    title: contentLanguageLabel('major', 'zh-HK'),
     dataIndex: 'majorZhHk',
     key: 'majorZhHk',
     editable: true,
     required: false
   },
   {
-    title: 'major zh-CN',
+    title: contentLanguageLabel('major', 'zh-CN'),
     dataIndex: 'majorZhCn',
     key: 'majorZhCn',
     editable: true,
@@ -108,14 +109,14 @@ export const getActionColums = <T extends Education>(actions: ColumnActions<T>, 
     editable: true
   },
   {
-    title: 'location zh-HK',
+    title: contentLanguageLabel('location', 'zh-HK'),
     dataIndex: 'locationZhHk',
     key: 'locationZhHk',
     editable: true,
     required: false
   },
   {
-    title: 'location zh-CN',
+    title: contentLanguageLabel('location', 'zh-CN'),
     dataIndex: 'locationZhCn',
     key: 'locationZhCn',
     editable: true,

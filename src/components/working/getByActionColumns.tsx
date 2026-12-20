@@ -1,4 +1,5 @@
 import type { Messages } from '@/i18n/messages'
+import { contentLanguageLabel } from '@/i18n/locale'
 import { utils } from '@/utils'
 import { Button, Popconfirm, Space } from 'antd'
 import type { ColumnsType } from 'antd/es/table'
@@ -31,12 +32,12 @@ export const getWorkingExperienceColumns = <T extends WorkingExperience>(actions
     key: 'jobTitle'
   },
   {
-    title: 'job title zh-HK',
+    title: contentLanguageLabel('job title', 'zh-HK'),
     dataIndex: 'jobTitleZhHk',
     key: 'jobTitleZhHk'
   },
   {
-    title: 'job title zh-CN',
+    title: contentLanguageLabel('job title', 'zh-CN'),
     dataIndex: 'jobTitleZhCn',
     key: 'jobTitleZhCn'
   },
@@ -46,12 +47,12 @@ export const getWorkingExperienceColumns = <T extends WorkingExperience>(actions
     key: 'company'
   },
   {
-    title: 'company zh-HK',
+    title: contentLanguageLabel('company', 'zh-HK'),
     dataIndex: 'companyZhHk',
     key: 'companyZhHk'
   },
   {
-    title: 'company zh-CN',
+    title: contentLanguageLabel('company', 'zh-CN'),
     dataIndex: 'companyZhCn',
     key: 'companyZhCn'
   },
@@ -61,12 +62,12 @@ export const getWorkingExperienceColumns = <T extends WorkingExperience>(actions
     key: 'location'
   },
   {
-    title: 'location zh-HK',
+    title: contentLanguageLabel('location', 'zh-HK'),
     dataIndex: 'locationZhHk',
     key: 'locationZhHk'
   },
   {
-    title: 'location zh-CN',
+    title: contentLanguageLabel('location', 'zh-CN'),
     dataIndex: 'locationZhCn',
     key: 'locationZhCn'
   },
@@ -123,12 +124,12 @@ export const getSubTableColumns = <T extends KeyResponsibility>(t: Messages): Co
     key: 'title'
   },
   {
-    title: 'title zh-HK',
+    title: contentLanguageLabel('title', 'zh-HK'),
     dataIndex: 'titleZhHk',
     key: 'titleZhHk'
   },
   {
-    title: 'title zh-CN',
+    title: contentLanguageLabel('title', 'zh-CN'),
     dataIndex: 'titleZhCn',
     key: 'titleZhCn'
   },
@@ -139,13 +140,13 @@ export const getSubTableColumns = <T extends KeyResponsibility>(t: Messages): Co
     width: 500
   },
   {
-    title: 'responsibility zh-HK',
+    title: contentLanguageLabel('responsibility', 'zh-HK'),
     dataIndex: 'responsibilityZhHk',
     key: 'responsibilityZhHk',
     width: 500
   },
   {
-    title: 'responsibility zh-CN',
+    title: contentLanguageLabel('responsibility', 'zh-CN'),
     dataIndex: 'responsibilityZhCn',
     key: 'responsibilityZhCn',
     width: 500

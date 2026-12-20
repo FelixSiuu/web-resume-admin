@@ -1,4 +1,5 @@
 import type { Messages } from '@/i18n/messages'
+import { contentLanguageLabel } from '@/i18n/locale'
 import { utils } from '@/utils'
 import { Button, Popconfirm, Space } from 'antd'
 import { ColumnType } from 'antd/es/table'
@@ -38,7 +39,7 @@ export const getActionColums = <T extends About>(actions: ColumnActions<T>, isEd
     width: 500
   },
   {
-    title: 'paragraph zh-HK',
+    title: contentLanguageLabel('paragraph', 'zh-HK'),
     dataIndex: 'paragraphZhHk',
     key: 'paragraphZhHk',
     editable: true,
@@ -47,7 +48,7 @@ export const getActionColums = <T extends About>(actions: ColumnActions<T>, isEd
     width: 500
   },
   {
-    title: 'paragraph zh-CN',
+    title: contentLanguageLabel('paragraph', 'zh-CN'),
     dataIndex: 'paragraphZhCn',
     key: 'paragraphZhCn',
     editable: true,
