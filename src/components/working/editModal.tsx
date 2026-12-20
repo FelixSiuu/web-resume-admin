@@ -21,7 +21,7 @@ const LANGUAGE_FIELD_LABELS: Record<string, string> = {
 }
 
 const ENGLISH_CONTENT_FIELD_LABELS: Record<string, string> = {
-  jobTitle: 'jobTitle',
+  jobTitle: 'job title',
   company: 'company',
   location: 'location',
   title: 'title',

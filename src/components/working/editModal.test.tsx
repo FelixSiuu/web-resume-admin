@@ -36,7 +36,7 @@ describe('working experience edit modal titles', () => {
       />
     )
 
-    expect(screen.getByLabelText('jobTitle')).toBeInTheDocument()
+    expect(screen.getByLabelText('job title')).toBeInTheDocument()
     expect(screen.getByLabelText('job title (繁體中文)')).toBeInTheDocument()
     expect(screen.getByLabelText('job title (简体中文)')).toBeInTheDocument()
     expect(screen.getByLabelText('company')).toBeInTheDocument()
@@ -45,7 +45,7 @@ describe('working experience edit modal titles', () => {
     expect(screen.queryByLabelText('職位')).not.toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: /確\s*定/ }))
-    expect(await screen.findByText('請填寫jobTitle')).toBeInTheDocument()
+    expect(await screen.findByText('請填寫job title')).toBeInTheDocument()
     expect(screen.getByText('請填寫開始日期')).toBeInTheDocument()
   })
 })
