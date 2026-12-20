@@ -452,7 +452,7 @@ describe('ProjectForm cover', () => {
     expect(addProject.mock.calls[0][0].summaryZhHk).not.toBe('A public site')
   })
 
-  it('keeps multilingual field titles and required messages fixed when the UI language is Traditional Chinese', async () => {
+  it('keeps multilingual field titles fixed and localizes required messages when the UI language is Traditional Chinese', async () => {
     pathnameRef.current = '/zh-HK/overview/projects/new'
     const user = userEvent.setup()
     render(<ProjectForm mode="add" />)
@@ -467,9 +467,33 @@ describe('ProjectForm cover', () => {
     expect(screen.queryByLabelText('說明')).not.toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: '建立專案' }))
-    expect(await screen.findByText('Please input name!')).toBeInTheDocument()
-    expect(screen.getByText('Please input value!')).toBeInTheDocument()
-    expect(screen.getByText('Please input summary!')).toBeInTheDocument()
+    expect(await screen.findByText('請輸入Name！')).toBeInTheDocument()
+    expect(screen.getByText('請輸入Value！')).toBeInTheDocument()
+    expect(screen.getByText('請輸入Summary！')).toBeInTheDocument()
+    expect(screen.queryByText('請輸入名稱！')).not.toBeInTheDocument()
+    expect(screen.queryByText('Please input name!')).not.toBeInTheDocument()
+  })
+
+  it('localizes Name, Value, and Summary required messages for English and Simplified Chinese without renaming the fields', async () => {
+    const user = userEvent.setup()
+
+    pathnameRef.current = '/en/overview/projects/new'
+    const { unmount } = render(<ProjectForm mode="add" />)
+    await user.click(screen.getByRole('button', { name: 'Create Project' }))
+    expect(await screen.findByText('Please Input Name!')).toBeInTheDocument()
+    expect(screen.getByText('Please Input Value!')).toBeInTheDocument()
+    expect(screen.getByText('Please Input Summary!')).toBeInTheDocument()
+    unmount()
+
+    pathnameRef.current = '/zh-CN/overview/projects/new'
+    render(<ProjectForm mode="add" />)
+    expect(screen.getByLabelText('Name')).toBeInTheDocument()
+    expect(screen.queryByLabelText('名称')).not.toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: '创建项目' }))
+    expect(await screen.findByText('请输入Name！')).toBeInTheDocument()
+    expect(screen.getByText('请输入Value！')).toBeInTheDocument()
+    expect(screen.getByText('请输入Summary！')).toBeInTheDocument()
+    expect(screen.queryByText('请输入名称！')).not.toBeInTheDocument()
   })
 
   it('uses the same multiline textarea for Value and its language fields as Summary', () => {

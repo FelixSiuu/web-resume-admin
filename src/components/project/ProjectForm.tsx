@@ -5,6 +5,7 @@ import { Button, Card, Form, Input, Space, Switch, message } from 'antd'
 import { MinusCircleOutlined, PlusOutlined } from '@ant-design/icons'
 import { useRouter } from 'next/navigation'
 import { useI18n } from '@/i18n/useI18n'
+import { fill } from '@/i18n/fill'
 import { contentLanguageLabel } from '@/i18n/locale'
 import { useProjectDetailQuery, useProjectMutations } from '@/hooks/useProjectsHooks'
 import { ProjectDto } from '@/services/myInfo.service'
@@ -43,12 +44,12 @@ type ProjectTextFieldName = 'name' | 'value' | 'summary' | 'role' | 'duration' |
 const projectTextFields: Array<{
   name: ProjectTextFieldName
   label: string
-  requiredMessage?: string
+  required?: boolean
   minRows?: number
 }> = [
-  { name: 'name', label: 'Name', requiredMessage: 'Please input name!' },
-  { name: 'value', label: 'Value', requiredMessage: 'Please input value!', minRows: 3 },
-  { name: 'summary', label: 'Summary', requiredMessage: 'Please input summary!', minRows: 3 },
+  { name: 'name', label: 'Name', required: true },
+  { name: 'value', label: 'Value', required: true, minRows: 3 },
+  { name: 'summary', label: 'Summary', required: true, minRows: 3 },
   { name: 'role', label: 'Role' },
   { name: 'duration', label: 'Duration' },
   { name: 'challenge', label: 'Challenge', minRows: 2 },
@@ -256,7 +257,11 @@ export default function ProjectForm({ mode, slug }: ProjectFormProps) {
             ]
             return (
               <div key={field.name}>
-                <Form.Item label={field.label} name={field.name} rules={field.requiredMessage ? [{ required: true, message: field.requiredMessage }] : undefined}>
+                <Form.Item
+                  label={field.label}
+                  name={field.name}
+                  rules={field.required ? [{ required: true, message: fill(t.common.pleaseInput, { title: field.label }) }] : undefined}
+                >
                   {field.minRows ? <Input.TextArea autoSize={{ minRows: field.minRows }} /> : <Input />}
                 </Form.Item>
                 {languages.map((languageField) => (
