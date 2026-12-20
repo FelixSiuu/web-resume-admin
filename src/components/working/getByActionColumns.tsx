@@ -1,3 +1,4 @@
+import type { Messages } from '@/i18n/messages'
 import { utils } from '@/utils'
 import { Button, Popconfirm, Space } from 'antd'
 import type { ColumnsType } from 'antd/es/table'
@@ -8,24 +9,24 @@ interface ColumnActions<T> {
   onDelete: (record: T) => void
 }
 
-export const getWorkingExperienceColumns = <T extends WorkingExperience>(actions: ColumnActions<T>): ColumnsType<T> => [
+export const getWorkingExperienceColumns = <T extends WorkingExperience>(actions: ColumnActions<T>, t: Messages): ColumnsType<T> => [
   // {
   //   title: 'id',
   //   dataIndex: 'id',
   //   key: 'id'
   // },
   {
-    title: 'start date',
+    title: t.columns.startDate,
     dataIndex: 'startDate',
     key: 'startDate'
   },
   {
-    title: 'end date',
+    title: t.columns.endDate,
     dataIndex: 'endDate',
     key: 'endDate'
   },
   {
-    title: 'job title',
+    title: t.columns.jobTitle,
     dataIndex: 'jobTitle',
     key: 'jobTitle'
   },
@@ -40,7 +41,7 @@ export const getWorkingExperienceColumns = <T extends WorkingExperience>(actions
     key: 'jobTitleZhCn'
   },
   {
-    title: 'company',
+    title: t.columns.company,
     dataIndex: 'company',
     key: 'company'
   },
@@ -55,7 +56,7 @@ export const getWorkingExperienceColumns = <T extends WorkingExperience>(actions
     key: 'companyZhCn'
   },
   {
-    title: 'location',
+    title: t.columns.location,
     dataIndex: 'location',
     key: 'location'
   },
@@ -70,7 +71,7 @@ export const getWorkingExperienceColumns = <T extends WorkingExperience>(actions
     key: 'locationZhCn'
   },
   {
-    title: 'create time',
+    title: t.columns.createTime,
     dataIndex: 'createTime',
     key: 'createTime',
     render: (_, record) => {
@@ -78,7 +79,7 @@ export const getWorkingExperienceColumns = <T extends WorkingExperience>(actions
     }
   },
   {
-    title: 'update time',
+    title: t.columns.updateTime,
     dataIndex: 'updateTime',
     key: 'updateTime',
     render: (_, record) => {
@@ -87,17 +88,17 @@ export const getWorkingExperienceColumns = <T extends WorkingExperience>(actions
   },
   {
     fixed: 'right',
-    title: 'action',
+    title: t.common.actionLower,
     key: 'action',
     render: (_, record) => (
       <Space>
         <Button type="link" onClick={() => actions.onEdit(record)}>
-          edit
+          {t.common.editLower}
         </Button>
 
-        <Popconfirm title="Delete the data" onConfirm={() => actions.onDelete(record)} description="Are you sure to delete?" icon={<QuestionCircleOutlined style={{ color: 'red' }} />}>
+        <Popconfirm title={t.common.deleteTheData} onConfirm={() => actions.onDelete(record)} description={t.common.areYouSure} okText={t.common.ok} cancelText={t.common.cancel} icon={<QuestionCircleOutlined style={{ color: 'red' }} />}>
           <Button type="link" danger>
-            delete
+            {t.common.deleteLower}
           </Button>
         </Popconfirm>
       </Space>
@@ -105,7 +106,7 @@ export const getWorkingExperienceColumns = <T extends WorkingExperience>(actions
   }
 ]
 
-export const getSubTableColumns = <T extends KeyResponsibility>(): ColumnsType<T> => [
+export const getSubTableColumns = <T extends KeyResponsibility>(t: Messages): ColumnsType<T> => [
   // {
   //   title: 'id',
   //   dataIndex: 'id',
@@ -117,7 +118,7 @@ export const getSubTableColumns = <T extends KeyResponsibility>(): ColumnsType<T
   //   key: 'workingId'
   // },
   {
-    title: 'title',
+    title: t.columns.title,
     dataIndex: 'title',
     key: 'title'
   },
@@ -132,7 +133,7 @@ export const getSubTableColumns = <T extends KeyResponsibility>(): ColumnsType<T
     key: 'titleZhCn'
   },
   {
-    title: 'responsibility',
+    title: t.columns.responsibility,
     dataIndex: 'responsibility',
     key: 'responsibility',
     width: 500

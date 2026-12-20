@@ -1,3 +1,4 @@
+import type { Messages } from '@/i18n/messages'
 import { utils } from '@/utils'
 import { Button, Popconfirm, Space } from 'antd'
 import { ColumnType } from 'antd/es/table'
@@ -22,14 +23,14 @@ export type EditableColumnType<T> = Omit<ColumnType<T>, 'onCell'> & {
 
 export type EditableColumnsType<T> = EditableColumnType<T>[]
 
-export const getActionColums = <T extends About>(actions: ColumnActions<T>, isEditing: (record: T) => boolean): EditableColumnsType<T> => [
+export const getActionColums = <T extends About>(actions: ColumnActions<T>, isEditing: (record: T) => boolean, t: Messages): EditableColumnsType<T> => [
   // {
   //   title: 'id',
   //   dataIndex: 'id',
   //   key: 'id'
   // },
   {
-    title: 'paragraph',
+    title: t.columns.paragraph,
     dataIndex: 'paragraph',
     key: 'paragraph',
     editable: true,
@@ -55,7 +56,7 @@ export const getActionColums = <T extends About>(actions: ColumnActions<T>, isEd
     width: 500
   },
   {
-    title: 'create time',
+    title: t.columns.createTime,
     dataIndex: 'createTime',
     key: 'createTime',
     render: (_, record) => {
@@ -63,7 +64,7 @@ export const getActionColums = <T extends About>(actions: ColumnActions<T>, isEd
     }
   },
   {
-    title: 'update time',
+    title: t.columns.updateTime,
     dataIndex: 'updateTime',
     key: 'updateTime',
     render: (_, record) => {
@@ -71,7 +72,7 @@ export const getActionColums = <T extends About>(actions: ColumnActions<T>, isEd
     }
   },
   {
-    title: 'Action',
+    title: t.common.action,
     key: 'action',
     fixed: 'right',
     render: (_, record) => {
@@ -79,22 +80,22 @@ export const getActionColums = <T extends About>(actions: ColumnActions<T>, isEd
       return editing ? (
         <Space size="small">
           <Button type="primary" onClick={() => actions.onSave(record.id)}>
-            Save
+            {t.common.save}
           </Button>
 
-          <Popconfirm title="Sure to cancel?" onConfirm={() => actions.onCancel(record)}>
-            <Button>Cancel</Button>
+          <Popconfirm title={t.common.sureToCancel} onConfirm={() => actions.onCancel(record)} okText={t.common.ok} cancelText={t.common.cancel}>
+            <Button>{t.common.cancel}</Button>
           </Popconfirm>
         </Space>
       ) : (
         <Space>
           <Button type="link" onClick={() => actions.onEdit(record)}>
-            Edit
+            {t.common.edit}
           </Button>
 
-          <Popconfirm title="Delete the data" onConfirm={() => actions.onDelete(record.id)} description="Are you sure to delete?" icon={<QuestionCircleOutlined style={{ color: 'red' }} />}>
+          <Popconfirm title={t.common.deleteTheData} onConfirm={() => actions.onDelete(record.id)} description={t.common.areYouSure} okText={t.common.ok} cancelText={t.common.cancel} icon={<QuestionCircleOutlined style={{ color: 'red' }} />}>
             <Button type="link" danger>
-              delete
+              {t.common.deleteLower}
             </Button>
           </Popconfirm>
         </Space>

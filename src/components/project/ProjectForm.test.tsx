@@ -78,6 +78,7 @@ const { push, addProject, editProject, uploadHeroImage, deleteHeroImage, updateH
 })
 
 vi.mock('next/navigation', () => ({
+  usePathname: () => '/en/overview/projects/new',
   useRouter: () => ({ push })
 }))
 
@@ -229,7 +230,7 @@ describe('ProjectForm cover', () => {
     expect(uploadHeroImage).not.toHaveBeenCalled()
     expect(deleteHeroImage).not.toHaveBeenCalled()
     expect(updateHeroCaption).not.toHaveBeenCalled()
-    expect(push).toHaveBeenCalledWith('/overview/projects')
+    expect(push).toHaveBeenCalledWith('/en/overview/projects')
   })
 
   it('creates the project before uploading the cropped file', async () => {
@@ -261,7 +262,7 @@ describe('ProjectForm cover', () => {
     })
     expect(uploadHeroImage.mock.invocationCallOrder[0]).toBeGreaterThan(addProject.mock.invocationCallOrder[0])
     expect(await screen.findByText('Cover uploaded')).toBeInTheDocument()
-    expect(push).toHaveBeenCalledWith('/overview/projects')
+    expect(push).toHaveBeenCalledWith('/en/overview/projects')
   })
 
   it('does not upload when project create fails', async () => {
@@ -291,7 +292,7 @@ describe('ProjectForm cover', () => {
     expect(addProject).toHaveBeenCalledTimes(1)
     expect(uploadHeroImage).toHaveBeenCalledTimes(1)
     expect(push).toHaveBeenCalledTimes(1)
-    expect(push).toHaveBeenCalledWith('/overview/projects/portfolio')
+    expect(push).toHaveBeenCalledWith('/en/overview/projects/portfolio')
   })
 
   it('updates the project before uploading to the new slug', async () => {
@@ -317,7 +318,7 @@ describe('ProjectForm cover', () => {
     expect(uploadHeroImage.mock.invocationCallOrder[0]).toBeGreaterThan(editProject.mock.invocationCallOrder[0])
     expect(deleteHeroImage).not.toHaveBeenCalled()
     expect(updateHeroCaption).not.toHaveBeenCalled()
-    expect(push).toHaveBeenCalledWith('/overview/projects')
+    expect(push).toHaveBeenCalledWith('/en/overview/projects')
   })
 
   it('updates a changed caption only after the project save, and clears it with an empty string', async () => {
@@ -386,7 +387,7 @@ describe('ProjectForm cover', () => {
 
     expect(await screen.findByText('Caption rejected')).toBeInTheDocument()
     expect(editProject).toHaveBeenCalled()
-    expect(push).not.toHaveBeenCalledWith('/overview/projects')
+    expect(push).not.toHaveBeenCalledWith('/en/overview/projects')
     expect(screen.getByRole('button', { name: 'Save Project' })).toBeInTheDocument()
   })
 

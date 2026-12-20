@@ -1,5 +1,8 @@
+'use client'
+
 import { useRegisterMutation } from '@/hooks/useUserHooks'
 import { RegisterDto } from '@/services/user.service'
+import { useI18n } from '@/i18n/useI18n'
 import { LockOutlined, MailOutlined, UserOutlined } from '@ant-design/icons'
 import { Form, Input, Modal } from 'antd'
 import React from 'react'
@@ -18,6 +21,7 @@ interface Values {
 }
 
 const RegisterForm: React.FC<RegisterFormProps> = ({ open, onCancel, handleRegisterSuccess, handleRegisterError }) => {
+  const { t, localizeKnown } = useI18n()
   const [form] = Form.useForm()
   const { isPendingRegister, register } = useRegisterMutation()
 
@@ -34,7 +38,7 @@ const RegisterForm: React.FC<RegisterFormProps> = ({ open, onCancel, handleRegis
       handleRegisterSuccess(values)
     } catch (error) {
       if (error instanceof Error) {
-        handleRegisterError(error.message)
+        handleRegisterError(localizeKnown(error.message))
       }
     }
   }
@@ -43,11 +47,11 @@ const RegisterForm: React.FC<RegisterFormProps> = ({ open, onCancel, handleRegis
     <Modal
       open={open}
       onCancel={onCancel}
-      title="Register!!"
+      title={t.auth.registerTitle}
       destroyOnHidden
-      okText="Create"
+      okText={t.auth.create}
       okButtonProps={{ htmlType: 'submit' }}
-      cancelText="Cancel"
+      cancelText={t.common.cancel}
       confirmLoading={isPendingRegister}
       modalRender={(dom) => {
         return (
@@ -57,31 +61,31 @@ const RegisterForm: React.FC<RegisterFormProps> = ({ open, onCancel, handleRegis
         )
       }}
     >
-      <Form.Item name="username" rules={[{ required: true, message: 'Please input your Username!' }]}>
-        <Input prefix={<UserOutlined />} placeholder="Username" allowClear />
+      <Form.Item name="username" rules={[{ required: true, message: t.auth.usernameRequired }]}>
+        <Input prefix={<UserOutlined />} placeholder={t.auth.username} allowClear />
       </Form.Item>
 
       <Form.Item
         name="email"
         rules={[
-          { required: true, message: 'Please input your email!' },
-          { type: 'email', message: 'Please input a valid email!' }
+          { required: true, message: t.auth.emailRequired },
+          { type: 'email', message: t.auth.emailInvalid }
         ]}
       >
-        <Input prefix={<MailOutlined />} placeholder="Email" allowClear />
+        <Input prefix={<MailOutlined />} placeholder={t.auth.email} allowClear />
       </Form.Item>
 
       <Form.Item
         name="password"
         rules={[
-          { required: true, message: 'Please input your Password!' },
+          { required: true, message: t.auth.passwordRequired },
           {
             pattern: /^(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d]{8,20}$/,
-            message: 'Password must be 8-20 characters and include letters and numbers'
+            message: t.auth.passwordRule
           }
         ]}
       >
-        <Input.Password prefix={<LockOutlined />} type="password" placeholder="8-20 chars, letters and numbers" allowClear />
+        <Input.Password prefix={<LockOutlined />} type="password" placeholder={t.auth.passwordPlaceholder} allowClear />
       </Form.Item>
     </Modal>
   )

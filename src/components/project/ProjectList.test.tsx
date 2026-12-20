@@ -52,6 +52,7 @@ const projects: Project[] = [
 ]
 
 vi.mock('next/navigation', () => ({
+  usePathname: () => '/en/overview/projects',
   useRouter: () => ({ push: vi.fn() })
 }))
 

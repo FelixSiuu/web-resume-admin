@@ -196,7 +196,7 @@ describe('API BaseVo contract', () => {
       response: { status: 401, data: body }
     })
     expect(calls.filter((url) => url.includes('/auth/refresh'))).toHaveLength(1)
-    expect(replace).toHaveBeenCalledWith('/login')
+    expect(replace).toHaveBeenCalledWith('/en/login')
   })
 
   it('redirects to /login and keeps rejecting when forgot-password returns 403', async () => {
@@ -209,7 +209,7 @@ describe('API BaseVo contract', () => {
     await expect(userService.forgotPassword({ email: 'user@example.com', captcha: 'abcd' })).rejects.toMatchObject({
       response: { status: 403, data: body }
     })
-    expect(replace).toHaveBeenCalledWith('/login')
+    expect(replace).toHaveBeenCalledWith('/en/login')
   })
 
   it('tries refresh once when login returns 401, and does not redirect while already on /login', async () => {
@@ -274,7 +274,15 @@ describe('API BaseVo contract', () => {
 
     await expect(api.get('/myInfo/about')).rejects.toMatchObject({ response: { status: 401 } })
     expect(calls.filter((url) => url.includes('/auth/refresh'))).toHaveLength(1)
-    expect(replace).toHaveBeenCalledWith('/login')
+    expect(replace).toHaveBeenCalledWith('/en/login')
+  })
+
+  it('keeps the current locale when an auth failure redirects to login', async () => {
+    window.history.pushState({}, '', '/zh_hk/overview')
+    installAdapter(() => ({ status: 403, data: fail('nope', null, 'FORBIDDEN') }))
+
+    await expect(api.get('/myInfo/about')).rejects.toMatchObject({ response: { status: 403 } })
+    expect(replace).toHaveBeenCalledWith('/zh-HK/login')
   })
 
   it('redirects to /login when a business request returns 403', async () => {
@@ -284,6 +292,6 @@ describe('API BaseVo contract', () => {
     })
 
     await expect(api.get('/myInfo/about')).rejects.toMatchObject({ response: { status: 403 } })
-    expect(replace).toHaveBeenCalledWith('/login')
+    expect(replace).toHaveBeenCalledWith('/en/login')
   })
 })

@@ -4,6 +4,8 @@ import { useState } from 'react'
 import useEducationHooks from '@/hooks/useEducationHooks'
 import { Form, Table, Input, message, Button } from 'antd'
 import { EditableColumnType, getActionColums } from './getByActionColumns'
+import { fill } from '@/i18n/fill'
+import { useI18n } from '@/i18n/useI18n'
 import { withLanguageFields } from '@/utils/localizedFields'
 
 const EDUCATION_LANGUAGE_FIELDS = ['institutionZhHk', 'institutionZhCn', 'degreeZhHk', 'degreeZhCn', 'majorZhHk', 'majorZhCn', 'locationZhHk', 'locationZhCn'] as const
@@ -20,6 +22,7 @@ interface EditableCellProps<T> extends React.HTMLAttributes<HTMLElement> {
 }
 
 const EditableCell: React.FC<React.PropsWithChildren<EditableCellProps<Education>>> = ({ editing, dataIndex, title, children, required = true, isTextArea = false, ...restProps }) => {
+  const { t } = useI18n()
   return (
     <td {...restProps}>
       {editing ? (
@@ -29,7 +32,7 @@ const EditableCell: React.FC<React.PropsWithChildren<EditableCellProps<Education
           rules={[
             {
               required: required,
-              message: `Please Input ${title}!`
+              message: fill(t.common.pleaseInput, { title })
             }
           ]}
         >
@@ -43,6 +46,7 @@ const EditableCell: React.FC<React.PropsWithChildren<EditableCellProps<Education
 }
 
 export default function Education() {
+  const { t, localizeKnown } = useI18n()
   const [messageApi, contextHolder] = message.useMessage()
   const { data, isLoading, confirmLoading, addEducation, editEducation, deleteEducation } = useEducationHooks()
   const [form] = Form.useForm()
@@ -77,26 +81,26 @@ export default function Education() {
           id: key,
           postBody: updatedRecord
         })
-        messageApi.success('Edit success!!')
+        messageApi.success(t.common.editSuccess)
       } else {
         // 執行添加
         await addEducation(updatedRecord)
-        messageApi.success('Add success!!')
+        messageApi.success(t.common.addSuccess)
       }
 
       setEditingKey(null)
       setPendingRecord(null)
     } catch (error) {
-      if (error instanceof Error) messageApi.error(error.message)
+      if (error instanceof Error) messageApi.error(localizeKnown(error.message))
     }
   }
 
   const onDelete = async (key: number) => {
     try {
       await deleteEducation(key)
-      messageApi.success('Delete success!!')
+      messageApi.success(t.common.deleteSuccess)
     } catch (error) {
-      if (error instanceof Error) messageApi.error(error.message)
+      if (error instanceof Error) messageApi.error(localizeKnown(error.message))
     }
   }
 
@@ -107,7 +111,8 @@ export default function Education() {
       onCancel: cancel,
       onDelete: onDelete
     },
-    isEditing
+    isEditing,
+    t
   )
 
   const handleAdd = () => {
@@ -179,7 +184,7 @@ export default function Education() {
       </Form>
 
       <Button type="primary" className="mt-3" onClick={handleAdd}>
-        Add a Education !!
+        {t.education.add}
       </Button>
     </section>
   )

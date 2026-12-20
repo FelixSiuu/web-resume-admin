@@ -3,6 +3,7 @@
 import { useEffect } from 'react'
 import { MinusCircleOutlined, PlusOutlined } from '@ant-design/icons'
 import { Avatar, Button, Card, Checkbox, Divider, Form, Input, Popconfirm, Select, Space, Upload, message } from 'antd'
+import { useI18n } from '@/i18n/useI18n'
 import useContactHooks from '@/hooks/useContactHooks'
 import useAvatarHooks from '@/hooks/useAvatarHooks'
 import type { ContactDto } from '@/services/myInfo.service'
@@ -132,6 +133,7 @@ const isValidHttpUrl = (value: string) => {
 }
 
 export default function ContactCard() {
+  const { t, localizeKnown } = useI18n()
   const [messageApi, contextHolder] = message.useMessage()
   const [form] = Form.useForm<ContactFormValues>()
   const { data, isLoading, updateContact, isUpdateLoading } = useContactHooks()
@@ -178,10 +180,10 @@ export default function ContactCard() {
 
     try {
       await updateContact(postBody)
-      messageApi.success('Contact updated successfully!')
+      messageApi.success(t.contact.updated)
     } catch (error) {
       if (error instanceof Error) {
-        messageApi.error(error.message)
+        messageApi.error(localizeKnown(error.message))
       }
     }
   }
@@ -189,7 +191,7 @@ export default function ContactCard() {
   const handleBeforeUpload = async (file: File) => {
     const { isValid, errorMessage } = validateAvatarFile(file)
     if (!isValid) {
-      messageApi.error(errorMessage || 'Invalid avatar file.')
+      messageApi.error(localizeKnown(errorMessage || t.contact.invalidAvatar))
       return Upload.LIST_IGNORE
     }
     return true
@@ -202,10 +204,10 @@ export default function ContactCard() {
     try {
       const croppedFile = await cropAvatarToSquare(avatarFile)
       await uploadAvatar(croppedFile)
-      messageApi.success('Avatar uploaded successfully!')
+      messageApi.success(t.contact.avatarUploaded)
       options.onSuccess?.({}, new XMLHttpRequest())
     } catch (error) {
-      const messageText = error instanceof Error ? error.message : 'Failed to upload avatar.'
+      const messageText = error instanceof Error ? localizeKnown(error.message) : t.contact.avatarUploadFailed
       messageApi.error(messageText)
       options.onError?.(new Error(messageText))
     }
@@ -214,10 +216,10 @@ export default function ContactCard() {
   const handleRemoveAvatar = async () => {
     try {
       await removeAvatar()
-      messageApi.success('Avatar removed successfully!')
+      messageApi.success(t.contact.avatarRemoved)
     } catch (error) {
       if (error instanceof Error) {
-        messageApi.error(error.message)
+        messageApi.error(localizeKnown(error.message))
       }
     }
   }
@@ -230,29 +232,29 @@ export default function ContactCard() {
 
       <Card loading={isLoading}>
         <div className="mb-6">
-          <h3 className="text-lg font-medium mb-4">Avatar</h3>
+          <h3 className="text-lg font-medium mb-4">{t.contact.avatar}</h3>
 
           <div className="flex flex-col gap-4 md:flex-row md:items-center">
-            {avatarPreview ? <img src={avatarPreview} alt="Avatar preview" className="h-24 w-24 rounded-full object-cover border border-gray-200" /> : <Avatar size={96}>N/A</Avatar>}
+            {avatarPreview ? <img src={avatarPreview} alt={t.contact.avatarPreview} className="h-24 w-24 rounded-full object-cover border border-gray-200" /> : <Avatar size={96}>{t.contact.emptyAvatar}</Avatar>}
 
             <div className="flex flex-wrap items-center gap-3">
               <Upload accept=".jpg,.jpeg,.png,image/jpeg,image/png" showUploadList={false} beforeUpload={handleBeforeUpload} customRequest={handleAvatarUpload} disabled={avatarActionLoading}>
                 <Button type="primary" loading={isUploadingAvatar}>
-                  Upload Avatar
+                  {t.contact.uploadAvatar}
                 </Button>
               </Upload>
 
               {avatarPreview && (
-                <Popconfirm title="Remove current avatar?" onConfirm={handleRemoveAvatar} okButtonProps={{ loading: isRemovingAvatar }}>
+                <Popconfirm title={t.contact.removeAvatarConfirm} onConfirm={handleRemoveAvatar} okText={t.common.ok} cancelText={t.common.cancel} okButtonProps={{ loading: isRemovingAvatar }}>
                   <Button danger loading={isRemovingAvatar}>
-                    Remove Avatar
+                    {t.contact.removeAvatar}
                   </Button>
                 </Popconfirm>
               )}
             </div>
           </div>
 
-          <p className="mt-3 text-xs text-gray-500">Allowed formats: JPG / JPEG / PNG, max 2MB.</p>
+          <p className="mt-3 text-xs text-gray-500">{t.contact.avatarHint}</p>
         </div>
 
         <Divider />
@@ -261,12 +263,26 @@ export default function ContactCard() {
           {fixedFields.map((field) => (
             <div key={field.key}>
               <div className="grid grid-cols-1 md:grid-cols-[1fr_auto] md:items-center md:gap-4">
-                <Form.Item label={field.label} name={field.key} rules={field.key === 'email' ? [{ type: 'email', message: 'Please input a valid email!' }] : undefined}>
+                <Form.Item
+                  label={
+                    field.key === 'displayName'
+                      ? t.contact.displayName
+                      : field.key === 'title'
+                        ? t.contact.title
+                        : field.key === 'email'
+                          ? t.contact.email
+                          : field.key === 'phone'
+                            ? t.contact.phone
+                            : t.contact.address
+                  }
+                  name={field.key}
+                  rules={field.key === 'email' ? [{ type: 'email', message: t.contact.emailInvalid }] : undefined}
+                >
                   {field.isTextArea ? <Input.TextArea autoSize={{ minRows: 2 }} /> : <Input />}
                 </Form.Item>
 
                 <Form.Item name={['publicMap', field.key]} valuePropName="checked" className="mb-0!">
-                  <Checkbox>Public</Checkbox>
+                  <Checkbox>{t.contact.public}</Checkbox>
                 </Form.Item>
               </div>
 
@@ -279,7 +295,7 @@ export default function ContactCard() {
           ))}
 
           <div className="mb-4">
-            <h3 className="text-lg font-medium">Social Links</h3>
+            <h3 className="text-lg font-medium">{t.contact.socialLinks}</h3>
           </div>
 
           <Form.List name="socialLinks">
@@ -290,61 +306,61 @@ export default function ContactCard() {
                     <Form.Item
                       {...restField}
                       name={[name, 'key']}
-                      label="Platform"
+                      label={t.contact.platform}
                       rules={[
-                        { required: true, message: 'Please input platform!' },
+                        { required: true, message: t.contact.platformRequired },
                         {
                           validator: async (_, value: string) => {
                             if (!value) return
                             if (value !== 'github' && value !== 'linkedin') {
-                              throw new Error('Platform must be github or linkedin!')
+                              throw new Error(t.contact.platformInvalid)
                             }
 
                             const socialLinks = form.getFieldValue('socialLinks') || []
                             const duplicateCount = socialLinks.filter((item: SocialLinkFormItem) => item.key === value).length
 
                             if (duplicateCount > 1) {
-                              throw new Error('Platform key must be unique!')
+                              throw new Error(t.contact.platformUnique)
                             }
                           }
                         }
                       ]}
                     >
-                      <Select options={socialPlatformOptions} placeholder="Select platform" />
+                      <Select options={socialPlatformOptions} placeholder={t.contact.selectPlatform} />
                     </Form.Item>
 
                     <Form.Item
                       {...restField}
                       name={[name, 'url']}
-                      label="URL"
+                      label={t.contact.url}
                       rules={[
-                        { required: true, message: 'Please input URL!' },
+                        { required: true, message: t.contact.urlRequired },
                         {
                           validator: async (_, value: string) => {
                             if (!value) return
                             if (!isValidHttpUrl(value.trim())) {
-                              throw new Error('Please input a valid http/https URL!')
+                              throw new Error(t.contact.urlInvalid)
                             }
                           }
                         }
                       ]}
                     >
-                      <Input placeholder="https://..." />
+                      <Input placeholder={t.project.urlPlaceholder} />
                     </Form.Item>
 
-                    <Form.Item {...restField} name={[name, 'isPublic']} label="Public" valuePropName="checked">
+                    <Form.Item {...restField} name={[name, 'isPublic']} label={t.contact.public} valuePropName="checked">
                       <Checkbox />
                     </Form.Item>
 
                     <Button danger type="text" icon={<MinusCircleOutlined />} onClick={() => remove(name)} className="mt-7.5">
-                      Remove
+                      {t.common.remove}
                     </Button>
                   </Space>
                 ))}
 
                 <Form.Item>
                   <Button type="dashed" onClick={() => add({ key: 'github', url: '', isPublic: false })} icon={<PlusOutlined />}>
-                    Add social link
+                    {t.contact.addSocial}
                   </Button>
                 </Form.Item>
               </>
@@ -353,7 +369,7 @@ export default function ContactCard() {
 
           <Form.Item className="mb-0 justify-center flex">
             <Button type="primary" htmlType="submit" size="large" className="mx-auto min-w-50" loading={isUpdateLoading}>
-              Save Contact
+              {t.contact.save}
             </Button>
           </Form.Item>
         </Form>

@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import { LockOutlined } from '@ant-design/icons'
 import { Button, Form, Input, Result, Spin } from 'antd'
+import { useI18n } from '@/i18n/useI18n'
 import { useResetPasswordMutation, useValidateResetTokenMutation } from '@/hooks/useUserHooks'
 
 type ResetPasswordFormValues = {
@@ -15,6 +16,7 @@ type ResetPasswordFormValues = {
 type ResetStatus = 'missing' | 'validating' | 'form' | 'invalid' | 'success' | 'error'
 
 const ResetPasswordContent = () => {
+  const { t, href, localizeKnown } = useI18n()
   const searchParams = useSearchParams()
   const token = searchParams.get('token')?.trim() || ''
   const [form] = Form.useForm<ResetPasswordFormValues>()
@@ -36,14 +38,14 @@ const ResetPasswordContent = () => {
         await validateResetToken({ token })
         setStatus('form')
       } catch (error) {
-        const message = error instanceof Error ? error.message : 'Failed to validate reset link, please try again.'
+        const message = error instanceof Error ? localizeKnown(error.message) : t.auth.validateResetFailed
         setResultMessage(message)
         setStatus('invalid')
       }
     }
 
     void run()
-  }, [token, validateResetToken])
+  }, [token, validateResetToken, localizeKnown, t.auth.validateResetFailed])
 
   const onFinish = async (values: ResetPasswordFormValues) => {
     try {
@@ -54,26 +56,31 @@ const ResetPasswordContent = () => {
       setResultMessage(responseMessage)
       setStatus('success')
     } catch (error) {
-      const errorText = error instanceof Error ? error.message : 'Password reset failed, please try again.'
+      const errorText = error instanceof Error ? localizeKnown(error.message) : t.auth.passwordResetTryAgain
       setResultMessage(errorText)
       setStatus('error')
     }
   }
 
+  const loginLink = (
+    <Link key="login" href={href('/login')}>
+      <Button>{t.auth.backToLogin}</Button>
+    </Link>
+  )
+
+  const requestLink = (
+    <Link key="request" href={href('/forgot-password')}>
+      <Button type="primary">{t.auth.requestNewLink}</Button>
+    </Link>
+  )
+
   if (!token || status === 'missing') {
     return (
       <Result
         status="warning"
-        title="Missing reset token"
-        subTitle="Open the link from your email to reset your password."
-        extra={[
-          <Link key="request" href="/forgot-password">
-            <Button type="primary">Request a new link</Button>
-          </Link>,
-          <Link key="login" href="/login">
-            <Button>Back to login</Button>
-          </Link>
-        ]}
+        title={t.auth.missingResetToken}
+        subTitle={t.auth.missingResetHint}
+        extra={[requestLink, loginLink]}
       />
     )
   }
@@ -82,37 +89,24 @@ const ResetPasswordContent = () => {
     return (
       <div className="flex min-h-[40vh] flex-col items-center justify-center gap-3">
         <Spin size="large" />
-        <span>Checking reset link...</span>
+        <span>{t.auth.checkingResetLink}</span>
       </div>
     )
   }
 
   if (status === 'invalid') {
-    return (
-      <Result
-        status="error"
-        title={resultMessage}
-        extra={[
-          <Link key="request" href="/forgot-password">
-            <Button type="primary">Request a new link</Button>
-          </Link>,
-          <Link key="login" href="/login">
-            <Button>Back to login</Button>
-          </Link>
-        ]}
-      />
-    )
+    return <Result status="error" title={resultMessage} extra={[requestLink, loginLink]} />
   }
 
   if (status === 'success') {
     return (
       <Result
         status="success"
-        title="Password reset"
+        title={t.auth.passwordReset}
         subTitle={resultMessage || undefined}
         extra={
-          <Link href="/login">
-            <Button type="primary">Back to login</Button>
+          <Link href={href('/login')}>
+            <Button type="primary">{t.auth.backToLogin}</Button>
           </Link>
         }
       />
@@ -123,16 +117,9 @@ const ResetPasswordContent = () => {
     return (
       <Result
         status="error"
-        title="Password reset failed"
+        title={t.auth.passwordResetFailed}
         subTitle={resultMessage}
-        extra={[
-          <Link key="request" href="/forgot-password">
-            <Button type="primary">Request a new link</Button>
-          </Link>,
-          <Link key="login" href="/login">
-            <Button>Back to login</Button>
-          </Link>
-        ]}
+        extra={[requestLink, loginLink]}
       />
     )
   }
@@ -150,41 +137,41 @@ const ResetPasswordContent = () => {
       <Form.Item
         name="password"
         rules={[
-          { required: true, message: 'Please input your new password!' },
+          { required: true, message: t.auth.newPasswordRequired },
           {
             pattern: /^(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d]{8,20}$/,
-            message: 'Password must be 8-20 characters and include letters and numbers'
+            message: t.auth.passwordRule
           }
         ]}
       >
-        <Input.Password prefix={<LockOutlined />} placeholder="New password" allowClear autoComplete="new-password" />
+        <Input.Password prefix={<LockOutlined />} placeholder={t.auth.newPassword} allowClear autoComplete="new-password" />
       </Form.Item>
 
       <Form.Item
         name="confirmPassword"
         dependencies={['password']}
         rules={[
-          { required: true, message: 'Please confirm your new password!' },
+          { required: true, message: t.auth.confirmNewPasswordRequired },
           ({ getFieldValue }) => ({
             validator(_, value) {
               if (!value || getFieldValue('password') === value) {
                 return Promise.resolve()
               }
-              return Promise.reject(new Error('The two passwords do not match!'))
+              return Promise.reject(new Error(t.auth.passwordsMismatch))
             }
           })
         ]}
       >
-        <Input.Password prefix={<LockOutlined />} placeholder="Confirm new password" allowClear autoComplete="new-password" />
+        <Input.Password prefix={<LockOutlined />} placeholder={t.auth.confirmNewPassword} allowClear autoComplete="new-password" />
       </Form.Item>
 
       <Form.Item>
         <Button block type="primary" htmlType="submit" disabled={isPendingResetPassword}>
-          {isPendingResetPassword ? 'submitting...' : 'Reset password'}
+          {isPendingResetPassword ? t.common.submitting : t.auth.resetPassword}
         </Button>
-        <Link href="/login">
+        <Link href={href('/login')}>
           <Button type="link" htmlType="button">
-            Back to login
+            {t.auth.backToLogin}
           </Button>
         </Link>
       </Form.Item>

@@ -12,6 +12,7 @@ const { pushMock, getEmailMock, apiGetMock } = vi.hoisted(() => ({
 }))
 
 vi.mock('next/navigation', () => ({
+  usePathname: () => '/en/overview',
   useRouter: () => ({
     push: pushMock
   })
@@ -218,6 +219,6 @@ describe('OverviewHome', () => {
     renderOverview()
 
     await user.click(screen.getByRole('button', { name: 'About Me' }))
-    expect(pushMock).toHaveBeenCalledWith('/overview/aboutme')
+    expect(pushMock).toHaveBeenCalledWith('/en/overview/aboutme')
   })
 })

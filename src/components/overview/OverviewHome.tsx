@@ -5,6 +5,8 @@ import axios from 'axios'
 import { Button, Card, Space, Spin, Tag, Typography } from 'antd'
 import { LinkOutlined } from '@ant-design/icons'
 import { useRouter } from 'next/navigation'
+import { fill } from '@/i18n/fill'
+import { useI18n } from '@/i18n/useI18n'
 import { useEmailQuery } from '@/hooks/useAccountHooks'
 import { executePublicGet } from '@/services/publicApi.service'
 import { useAuthStore } from '@/stores/auth.store'
@@ -19,14 +21,14 @@ const repositoryLinks = [
 ] as const
 
 const editorLinks = [
-  { href: '/overview/aboutme', label: 'About Me' },
-  { href: '/overview/coreskills', label: 'Core Skills' },
-  { href: '/overview/workingexperience', label: 'Working Experience' },
-  { href: '/overview/education', label: 'Education' },
-  { href: '/overview/contact', label: 'Contact' },
-  { href: '/overview/projects', label: 'Projects' },
-  { href: '/overview/export-pdf', label: 'Export PDF' },
-  { href: '/overview/account', label: 'Account' }
+  { href: '/overview/aboutme', labelKey: 'aboutMe' },
+  { href: '/overview/coreskills', labelKey: 'coreSkills' },
+  { href: '/overview/workingexperience', labelKey: 'workingExperience' },
+  { href: '/overview/education', labelKey: 'education' },
+  { href: '/overview/contact', labelKey: 'contact' },
+  { href: '/overview/projects', labelKey: 'projects' },
+  { href: '/overview/export-pdf', labelKey: 'exportPdf' },
+  { href: '/overview/account', labelKey: 'account' }
 ] as const
 
 const contiguousTextStyle = {
@@ -59,7 +61,7 @@ const PublicEndpointRow = ({
   state,
   onExecute
 }: {
-  endpoint: PublicEndpoint
+  endpoint: PublicEndpoint & { action: string; actionLabel: string }
   url: string
   state?: ExecuteState
   onExecute: (endpoint: PublicEndpoint, url: string) => void
@@ -71,8 +73,8 @@ const PublicEndpointRow = ({
         <code className="min-w-0 max-w-full flex-1 text-sm" style={{ display: 'block', ...contiguousTextStyle }}>
           {url}
         </code>
-        <Button type="primary" aria-label={`Execute ${endpoint.label}`} loading={state?.loading} onClick={() => onExecute(endpoint, url)}>
-          Execute
+        <Button type="primary" aria-label={endpoint.actionLabel} loading={state?.loading} onClick={() => onExecute(endpoint, url)}>
+          {endpoint.action}
         </Button>
       </div>
       {state?.body && (
@@ -92,6 +94,7 @@ const PublicEndpointRow = ({
 }
 
 export default function OverviewHome() {
+  const { t, href } = useI18n()
   const { sessionSettled } = useSessionProbe()
   const router = useRouter()
   const username = useAuthStore((state) => state.user?.username)
@@ -103,11 +106,19 @@ export default function OverviewHome() {
 
   const endpointRows = useMemo(() => {
     if (!apiBase || !username) return []
-    return publicEndpoints.map((endpoint) => ({
-      endpoint,
-      url: buildPublicApiUrl(apiBase, username, endpoint)
-    }))
-  }, [apiBase, username])
+    return publicEndpoints.map((endpoint) => {
+      const label = t.publicApi[endpoint.key as keyof typeof t.publicApi]
+      return {
+        endpoint: {
+          ...endpoint,
+          label,
+          action: t.overview.execute,
+          actionLabel: fill(t.overview.executeLabel, { label })
+        },
+        url: buildPublicApiUrl(apiBase, username, endpoint)
+      }
+    })
+  }, [apiBase, username, t])
 
   const emailMessage = messageFromUnknown(emailError)
 
@@ -135,32 +146,32 @@ export default function OverviewHome() {
     <Space orientation="vertical" size="large" style={{ display: 'flex' }}>
       <div className='p-4'>
         <Title level={3} style={{ marginBottom: 0 }}>
-          {username ? `Welcome, ${username}` : 'Welcome'}
+          {username ? fill(t.overview.welcomeUser, { name: username }) : t.overview.welcome}
         </Title>
         {!username && (
           <Paragraph type="secondary" className="mb-0 mt-2">
-            The auth store has no username yet.
+            {t.overview.noUsername}
           </Paragraph>
         )}
       </div>
 
       <Card>
-        <Title level={5}>Public site</Title>
+        <Title level={5}>{t.overview.publicSite}</Title>
         {publicSiteUrl ? (
           <a href={publicSiteUrl} target="_blank" rel="noopener noreferrer" >
             <LinkOutlined />{" "}{publicSiteUrl}
           </a>
         ) : (
-          <Text type="secondary">Set NEXT_PUBLIC_PUBLIC_SITE_URL to open the public site.</Text>
+          <Text type="secondary">{t.overview.publicSiteMissing}</Text>
         )}
       </Card>
 
       <Card>
-        <Title level={5}>Repositories</Title>
+        <Title level={5}>{t.overview.repositories}</Title>
         <Space orientation="vertical">
           {repositoryLinks.map((repo) => (
             <div key={repo.href}>
-              <Text className="mr-2">{repo.label}</Text>
+              <Text className="mr-2">{repo.label === 'Admin' ? t.overview.adminRepo : t.overview.backendRepo}</Text>
               <Link href={repo.href} target="_blank" rel="noopener noreferrer">
                 <LinkOutlined />{" "}{repo.href}
               </Link>
@@ -170,14 +181,14 @@ export default function OverviewHome() {
       </Card>
 
       <Card>
-        <Title level={5}>Email</Title>
+        <Title level={5}>{t.overview.email}</Title>
         {(isLoadingEmail || !sessionSettled) && <Spin size="small" />}
         {emailMessage && <Text type="danger">{emailMessage}</Text>}
         {emailStatus && (
           <div>
             <div className="mb-2 flex flex-wrap items-center gap-2">
               {emailStatus.email && <Text>{emailStatus.email}</Text>}
-              <Tag color={emailStatus.verified ? 'success' : 'orange'}>{emailStatus.verified ? 'Verified' : 'Unverified'}</Tag>
+              <Tag color={emailStatus.verified ? 'success' : 'orange'}>{emailStatus.verified ? t.overview.verified : t.overview.unverified}</Tag>
             </div>
             {emailStatus.nextStepMessage && (
               <Text type="secondary" className="block">
@@ -186,26 +197,26 @@ export default function OverviewHome() {
             )}
           </div>
         )}
-        <Button type="link" style={{ paddingInline: 0 }} onClick={() => router.push('/overview/account')}>
-          Manage email
+        <Button type="link" style={{ paddingInline: 0 }} onClick={() => router.push(href('/overview/account'))}>
+          {t.overview.manageEmail}
         </Button>
       </Card>
 
       <Card>
-        <Title level={5}>Edit resume</Title>
+        <Title level={5}>{t.overview.editResume}</Title>
         <Space wrap size="medium">
           {editorLinks.map((item) => (
-            <Button key={item.href} type="link" style={{ paddingInline: 0 }} onClick={() => router.push(item.href)}>
-              {item.label}
+            <Button key={item.href} type="link" style={{ paddingInline: 0 }} onClick={() => router.push(href(item.href))}>
+              {item.labelKey === 'workingExperience' ? t.pages.workingExperience : t.nav[item.labelKey]}
             </Button>
           ))}
         </Space>
       </Card>
 
       <Card>
-        <Title level={5}>Public API</Title>
-        {!apiBase && <Text type="secondary">Set NEXT_PUBLIC_API_BASE_URL to build public API URLs.</Text>}
-        {apiBase && !username && <Text type="secondary">The auth store has no username, so public API URLs cannot be built.</Text>}
+        <Title level={5}>{t.overview.publicApi}</Title>
+        {!apiBase && <Text type="secondary">{t.overview.apiBaseMissing}</Text>}
+        {apiBase && !username && <Text type="secondary">{t.overview.apiUsernameMissing}</Text>}
         {endpointRows.map(({ endpoint, url }) => (
           <PublicEndpointRow
             key={endpoint.key}

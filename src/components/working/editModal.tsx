@@ -1,5 +1,12 @@
+'use client'
+
 import { Button, Form, Input, Modal } from 'antd'
 import { DeleteOutlined } from '@ant-design/icons'
+import { fill } from '@/i18n/fill'
+import { useI18n } from '@/i18n/useI18n'
+import type { Messages } from '@/i18n/messages'
+
+const fieldLabel = (name: string, t: Messages) => (name in t.working.fields ? t.working.fields[name as keyof Messages['working']['fields']] : name)
 
 interface EditModal<T> {
   title: string
@@ -12,6 +19,7 @@ interface EditModal<T> {
 }
 
 export default function EditModal<T>({ title, isOpen, confirmLoading, editColumns, editData, onClose, onSave }: EditModal<T>) {
+  const { t } = useI18n()
   const [form] = Form.useForm()
 
   const handleOk = async () => {
@@ -30,6 +38,8 @@ export default function EditModal<T>({ title, isOpen, confirmLoading, editColumn
       // Same width as the project cover crop modal (ProjectCover modalWidth).
       width="min(880px, calc(100vw - 48px))"
       confirmLoading={confirmLoading}
+      okText={t.common.ok}
+      cancelText={t.common.cancel}
       onOk={handleOk}
       onCancel={onClose}
       destroyOnHidden
@@ -38,33 +48,33 @@ export default function EditModal<T>({ title, isOpen, confirmLoading, editColumn
         {editColumns.map((item) => {
           if (item.expandable) {
             return (
-              <Form.Item label={item.name} layout="vertical" key={item.name}>
+              <Form.Item label={fieldLabel(item.name, t)} layout="vertical" key={item.name}>
                 <Form.List name={item.name}>
                   {(fields, { add, remove }) => (
                     <>
                       {fields.map(({ key, name, ...restField }) => (
                         <div key={key} className="grid grid-cols-[1fr_40px] gap-x-4 mb-4 items-center">
-                          <Form.Item {...restField} name={[name, 'title']} label="title" rules={[{ required: false, message: 'Missing title' }]}>
+                          <Form.Item {...restField} name={[name, 'title']} label={fieldLabel('title', t)} rules={[{ required: false, message: fill(t.working.missing, { name: fieldLabel('title', t) }) }]}>
                             <Input />
                           </Form.Item>
 
-                          <Form.Item {...restField} name={[name, 'titleZhHk']} label="titleZhHk" rules={[{ required: false, message: 'Missing titleZhHk' }]}>
+                          <Form.Item {...restField} name={[name, 'titleZhHk']} label="titleZhHk" rules={[{ required: false, message: fill(t.working.missing, { name: 'titleZhHk' }) }]}>
                             <Input />
                           </Form.Item>
 
-                          <Form.Item {...restField} name={[name, 'titleZhCn']} label="titleZhCn" rules={[{ required: false, message: 'Missing titleZhCn' }]}>
+                          <Form.Item {...restField} name={[name, 'titleZhCn']} label="titleZhCn" rules={[{ required: false, message: fill(t.working.missing, { name: 'titleZhCn' }) }]}>
                             <Input />
                           </Form.Item>
 
-                          <Form.Item {...restField} name={[name, 'responsibility']} label="responsibility" rules={[{ required: true, message: 'Missing responsibility' }]}>
+                          <Form.Item {...restField} name={[name, 'responsibility']} label={fieldLabel('responsibility', t)} rules={[{ required: true, message: fill(t.working.missing, { name: fieldLabel('responsibility', t) }) }]}>
                             <Input.TextArea autoSize={{ minRows: 2 }} />
                           </Form.Item>
 
-                          <Form.Item {...restField} name={[name, 'responsibilityZhHk']} label="responsibilityZhHk" rules={[{ required: false, message: 'Missing responsibilityZhHk' }]}>
+                          <Form.Item {...restField} name={[name, 'responsibilityZhHk']} label="responsibilityZhHk" rules={[{ required: false, message: fill(t.working.missing, { name: 'responsibilityZhHk' }) }]}>
                             <Input.TextArea autoSize={{ minRows: 2 }} />
                           </Form.Item>
 
-                          <Form.Item {...restField} name={[name, 'responsibilityZhCn']} label="responsibilityZhCn" rules={[{ required: false, message: 'Missing responsibilityZhCn' }]}>
+                          <Form.Item {...restField} name={[name, 'responsibilityZhCn']} label="responsibilityZhCn" rules={[{ required: false, message: fill(t.working.missing, { name: 'responsibilityZhCn' }) }]}>
                             <Input.TextArea autoSize={{ minRows: 2 }} />
                           </Form.Item>
 
@@ -81,7 +91,7 @@ export default function EditModal<T>({ title, isOpen, confirmLoading, editColumn
                       ))}
 
                       <Button type="dashed" onClick={() => add()} block style={{ marginTop: '8px' }}>
-                        + Add Responsibility Item
+                        {t.working.addResponsibility}
                       </Button>
                     </>
                   )}
@@ -91,7 +101,7 @@ export default function EditModal<T>({ title, isOpen, confirmLoading, editColumn
           }
 
           return (
-            <Form.Item key={item.name} name={item.name} layout="vertical" label={item.name} rules={[{ required: item.require ?? true, message: `Missing ${item.name}` }]}>
+            <Form.Item key={item.name} name={item.name} layout="vertical" label={fieldLabel(item.name, t)} rules={[{ required: item.require ?? true, message: fill(t.working.missing, { name: fieldLabel(item.name, t) }) }]}>
               <Input />
             </Form.Item>
           )

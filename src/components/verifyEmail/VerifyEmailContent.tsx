@@ -5,19 +5,21 @@ import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import { useQueryClient } from '@tanstack/react-query'
 import { Button, Result, Spin } from 'antd'
+import { useI18n } from '@/i18n/useI18n'
 import { useVerifyEmailMutation } from '@/hooks/useUserHooks'
 import { useAuthStore } from '@/stores/auth.store'
 
 type VerifyStatus = 'missing' | 'verifying' | 'success' | 'error'
 
 const VerifyEmailContent = () => {
+  const { t, href, localizeKnown } = useI18n()
   const searchParams = useSearchParams()
   const token = searchParams.get('token')?.trim() || ''
   const queryClient = useQueryClient()
   const { verifyEmail } = useVerifyEmailMutation()
   const requestedTokenRef = useRef<string | null>(null)
   const [status, setStatus] = useState<VerifyStatus>(token ? 'verifying' : 'missing')
-  const [errorMessage, setErrorMessage] = useState('Verification failed.')
+  const [errorMessage, setErrorMessage] = useState(t.auth.verificationFailedFallback)
 
   useEffect(() => {
     if (!token) return
@@ -35,24 +37,24 @@ const VerifyEmailContent = () => {
         }
         setStatus('success')
       } catch (error) {
-        const message = error instanceof Error ? error.message : 'Verification failed.'
+        const message = error instanceof Error ? localizeKnown(error.message) : t.auth.verificationFailedFallback
         setErrorMessage(message)
         setStatus('error')
       }
     }
 
     void run()
-  }, [token, verifyEmail, queryClient])
+  }, [token, verifyEmail, queryClient, localizeKnown, t.auth.verificationFailedFallback])
 
   if (status === 'missing') {
     return (
       <Result
         status="warning"
-        title="Missing verification token"
-        subTitle="Open the link from your email to verify your address."
+        title={t.auth.missingVerificationToken}
+        subTitle={t.auth.missingVerificationHint}
         extra={
-          <Link href="/login">
-            <Button type="primary">Back to login</Button>
+          <Link href={href('/login')}>
+            <Button type="primary">{t.auth.backToLogin}</Button>
           </Link>
         }
       />
@@ -63,7 +65,7 @@ const VerifyEmailContent = () => {
     return (
       <div className="flex min-h-[40vh] flex-col items-center justify-center gap-3">
         <Spin size="large" />
-        <span>Verifying email...</span>
+        <span>{t.auth.verifyingEmail}</span>
       </div>
     )
   }
@@ -72,11 +74,11 @@ const VerifyEmailContent = () => {
     return (
       <Result
         status="success"
-        title="Email verified"
-        subTitle="Your email has been verified successfully."
+        title={t.auth.emailVerified}
+        subTitle={t.auth.emailVerifiedHint}
         extra={
-          <Link href="/overview/account">
-            <Button type="primary">Go to account</Button>
+          <Link href={href('/overview/account')}>
+            <Button type="primary">{t.auth.goToAccount}</Button>
           </Link>
         }
       />
@@ -86,11 +88,11 @@ const VerifyEmailContent = () => {
   return (
     <Result
       status="error"
-      title="Verification failed"
+      title={t.auth.verificationFailed}
       subTitle={errorMessage}
       extra={
-        <Link href="/login">
-          <Button type="primary">Back to login</Button>
+        <Link href={href('/login')}>
+          <Button type="primary">{t.auth.backToLogin}</Button>
         </Link>
       }
     />

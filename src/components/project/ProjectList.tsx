@@ -5,6 +5,8 @@ import { EditOutlined, LikeFilled, PlusOutlined, QuestionCircleOutlined, HolderO
 import { Button, Col, Empty, Listy, message, Popconfirm, Row, Spin, Switch } from 'antd'
 import { useProjectListQuery, useProjectMutations } from '@/hooks/useProjectsHooks'
 import { useRouter } from 'next/navigation'
+import { fill } from '@/i18n/fill'
+import { useI18n } from '@/i18n/useI18n'
 import type { DragEndEvent } from '@dnd-kit/core'
 import { DndContext, KeyboardSensor, PointerSensor, useSensor, useSensors } from '@dnd-kit/core'
 import { restrictToVerticalAxis } from '@dnd-kit/modifiers'
@@ -20,6 +22,7 @@ type ProjectRowProps = Project & {
 }
 
 function ProjectRow({ slug, name, sortOrder, featured, heroImage, sortingEnabled, isDeleteLoading, onEdit, onDelete }: ProjectRowProps) {
+  const { t } = useI18n()
   const thumbnail = projectImageFrom(heroImage, name)
   const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({
     id: sortOrder,
@@ -47,19 +50,19 @@ function ProjectRow({ slug, name, sortOrder, featured, heroImage, sortingEnabled
             <img src={thumbnail.url} alt={thumbnail.alt} className="h-12 w-20 shrink-0 rounded object-cover" />
           ) : null}
           <h3>
-            {name} {featured ? <LikeFilled aria-label="featured" style={{ color: 'red' }} /> : null}
+            {name} {featured ? <LikeFilled aria-label={t.project.featuredMark} style={{ color: 'red' }} /> : null}
           </h3>
         </div>
       </Col>
       <Col>
         <Button type="link" icon={<EditOutlined />} onClick={() => onEdit(slug)}>
-          edit
+          {t.common.editLower}
         </Button>
       </Col>
       <Col>
-        <Popconfirm title="Delete the data" onConfirm={() => onDelete(slug)} icon={<QuestionCircleOutlined style={{ color: 'red' }} />}>
+        <Popconfirm title={t.common.deleteTheData} onConfirm={() => onDelete(slug)} okText={t.common.ok} cancelText={t.common.cancel} icon={<QuestionCircleOutlined style={{ color: 'red' }} />}>
           <Button type="link" danger disabled={isDeleteLoading}>
-            delete
+            {t.common.deleteLower}
           </Button>
         </Popconfirm>
       </Col>
@@ -68,6 +71,7 @@ function ProjectRow({ slug, name, sortOrder, featured, heroImage, sortingEnabled
 }
 
 export default function ProjectList() {
+  const { t, href, localizeKnown } = useI18n()
   const router = useRouter()
   const [messageApi, contextHolder] = message.useMessage()
   const { list, isLoadingList } = useProjectListQuery()
@@ -101,9 +105,9 @@ export default function ProjectList() {
   const onDelete = async (slug: string) => {
     try {
       await deleteProject(slug)
-      messageApi.success('Delete success!!')
+      messageApi.success(t.common.deleteSuccess)
     } catch (error) {
-      if (error instanceof Error) messageApi.error(error.message)
+      if (error instanceof Error) messageApi.error(localizeKnown(error.message))
     }
   }
 
@@ -120,9 +124,9 @@ export default function ProjectList() {
         slugs: sortList.map((item) => item.slug)
       })
       setSortList([])
-      messageApi.success('Reorder success!!')
+      messageApi.success(t.project.reorderSuccess)
     } catch (error) {
-      if (error instanceof Error) messageApi.error(error.message)
+      if (error instanceof Error) messageApi.error(localizeKnown(error.message))
     }
   }
 
@@ -141,7 +145,7 @@ export default function ProjectList() {
           groupByFeatured
             ? {
                 key: (project) => (project.featured ? 'featured' : 'normal'),
-                title: (groupKey) => (groupKey === 'featured' ? 'Featured Projects' : 'Normal Projects')
+                title: (groupKey) => (groupKey === 'featured' ? t.project.featuredProjects : t.project.normalProjects)
               }
             : undefined
         }
@@ -151,7 +155,7 @@ export default function ProjectList() {
             {...item}
             sortingEnabled={sortingEnabled}
             isDeleteLoading={isDeleteLoading}
-            onEdit={(slug) => router.push(`/overview/projects/${slug}`)}
+            onEdit={(slug) => router.push(href(`/overview/projects/${slug}`))}
             onDelete={(slug) => void onDelete(slug)}
           />
         )}
@@ -165,18 +169,18 @@ export default function ProjectList() {
 
       {isLoadingList ? <Spin /> : null}
 
-      {!isLoadingList && showList.length === 0 ? <Empty className="my-8" description="No projects yet" /> : null}
+      {!isLoadingList && showList.length === 0 ? <Empty className="my-8" description={t.project.empty} /> : null}
 
       {showList.length > 0 ? (
         <Row className="mb-4">
           <Col flex="auto">
-            <Switch checked={groupByFeatured} onChange={onChange} /> group by featured {groupByFeatured ? 'On' : 'Off'}
+            <Switch checked={groupByFeatured} onChange={onChange} /> {fill(t.project.groupByFeatured, { state: groupByFeatured ? t.common.on : t.common.off })}
           </Col>
 
           <Col>
             {hasOrderChanged() && (
               <Button type="link" onClick={() => void handleSort()} loading={isReorderLoading}>
-                Save new order
+                {t.project.saveOrder}
               </Button>
             )}
           </Col>
@@ -194,8 +198,8 @@ export default function ProjectList() {
       ) : null}
 
      <p>
-      <Button type="primary" icon={<PlusOutlined />} className="mt-4" onClick={() => router.push('/overview/projects/new')}>
-        Add a Project
+      <Button type="primary" icon={<PlusOutlined />} className="mt-4" onClick={() => router.push(href('/overview/projects/new'))}>
+        {t.project.add}
       </Button>
      </p>
     </>
