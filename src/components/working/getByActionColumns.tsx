@@ -27,7 +27,7 @@ export const getWorkingExperienceColumns = <T extends WorkingExperience>(actions
     key: 'endDate'
   },
   {
-    title: t.columns.jobTitle,
+    title: 'job title',
     dataIndex: 'jobTitle',
     key: 'jobTitle'
   },
@@ -42,7 +42,7 @@ export const getWorkingExperienceColumns = <T extends WorkingExperience>(actions
     key: 'jobTitleZhCn'
   },
   {
-    title: t.columns.company,
+    title: 'company',
     dataIndex: 'company',
     key: 'company'
   },
@@ -57,7 +57,7 @@ export const getWorkingExperienceColumns = <T extends WorkingExperience>(actions
     key: 'companyZhCn'
   },
   {
-    title: t.columns.location,
+    title: 'location',
     dataIndex: 'location',
     key: 'location'
   },
@@ -107,7 +107,7 @@ export const getWorkingExperienceColumns = <T extends WorkingExperience>(actions
   }
 ]
 
-export const getSubTableColumns = <T extends KeyResponsibility>(t: Messages): ColumnsType<T> => [
+export const getSubTableColumns = <T extends KeyResponsibility>(): ColumnsType<T> => [
   // {
   //   title: 'id',
   //   dataIndex: 'id',
@@ -119,7 +119,7 @@ export const getSubTableColumns = <T extends KeyResponsibility>(t: Messages): Co
   //   key: 'workingId'
   // },
   {
-    title: t.columns.title,
+    title: 'title',
     dataIndex: 'title',
     key: 'title'
   },
@@ -134,7 +134,7 @@ export const getSubTableColumns = <T extends KeyResponsibility>(t: Messages): Co
     key: 'titleZhCn'
   },
   {
-    title: t.columns.responsibility,
+    title: 'responsibility',
     dataIndex: 'responsibility',
     key: 'responsibility',
     width: 500

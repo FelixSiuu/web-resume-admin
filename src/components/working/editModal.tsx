@@ -20,8 +20,17 @@ const LANGUAGE_FIELD_LABELS: Record<string, string> = {
   responsibilityZhCn: contentLanguageLabel('responsibility', 'zh-CN')
 }
 
+const ENGLISH_CONTENT_FIELD_LABELS: Record<string, string> = {
+  jobTitle: 'jobTitle',
+  company: 'company',
+  location: 'location',
+  title: 'title',
+  responsibility: 'responsibility'
+}
+
 const fieldLabel = (name: string, t: Messages) => {
   if (name in LANGUAGE_FIELD_LABELS) return LANGUAGE_FIELD_LABELS[name]
+  if (name in ENGLISH_CONTENT_FIELD_LABELS) return ENGLISH_CONTENT_FIELD_LABELS[name]
   return name in t.working.fields ? t.working.fields[name as keyof Messages['working']['fields']] : name
 }
 

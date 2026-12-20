@@ -139,7 +139,7 @@ export default function WorkingExperience() {
   }, t)
 
   const expandedRowRender = (record: WorkingExperience) => (
-    <Table<KeyResponsibility> columns={getSubTableColumns(t)} dataSource={record.keyResponsibilities ?? []} rowKey={'id'} pagination={false} scroll={{ x: 'max-content' }} />
+    <Table<KeyResponsibility> columns={getSubTableColumns()} dataSource={record.keyResponsibilities ?? []} rowKey={'id'} pagination={false} scroll={{ x: 'max-content' }} />
   )
 
   return (

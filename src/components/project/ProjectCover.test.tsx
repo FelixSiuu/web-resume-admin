@@ -1,8 +1,22 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { beforeAll, describe, expect, it, vi } from 'vitest'
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import ProjectCover from './ProjectCover'
 import { COVER_SELECTED_TOO_LARGE_ERROR, MAX_COVER_UPLOAD_BYTES } from '@/utils/projectCover'
+
+const pathnameRef = vi.hoisted(() => ({ current: '/en/overview/projects/new' }))
+
+vi.mock('next/navigation', () => ({
+  usePathname: () => pathnameRef.current,
+  useRouter: () => ({
+    push: vi.fn(),
+    replace: vi.fn(),
+    refresh: vi.fn(),
+    back: vi.fn(),
+    forward: vi.fn(),
+    prefetch: vi.fn()
+  })
+}))
 
 beforeAll(() => {
   const original = window.getComputedStyle.bind(window)
@@ -15,6 +29,10 @@ beforeAll(() => {
 })
 
 describe('ProjectCover', () => {
+  beforeEach(() => {
+    pathnameRef.current = '/en/overview/projects/new'
+  })
+
   it('shows a placeholder, an optional caption, and no hero checkbox', async () => {
     const user = userEvent.setup()
     render(<ProjectCover />)
@@ -22,8 +40,8 @@ describe('ProjectCover', () => {
     expect(screen.getByText('No cover image')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Upload cover' })).toBeInTheDocument()
     expect(screen.getByLabelText('Caption')).toBeInTheDocument()
-    expect(screen.getByLabelText('Caption 繁體中文')).toBeInTheDocument()
-    expect(screen.getByLabelText('Caption 简体中文')).toBeInTheDocument()
+    expect(screen.getByLabelText('Caption (繁體中文)')).toBeInTheDocument()
+    expect(screen.getByLabelText('Caption (简体中文)')).toBeInTheDocument()
     expect(screen.getByPlaceholderText('Optional. Used as the image alt text.')).not.toBeRequired()
     expect(screen.getAllByPlaceholderText('Optional.')).toHaveLength(2)
     expect(screen.queryByRole('checkbox')).not.toBeInTheDocument()
@@ -33,6 +51,17 @@ describe('ProjectCover', () => {
 
     await user.type(screen.getByLabelText('Caption'), 'Desk shot')
     expect(screen.queryByText(/not saved yet/i)).not.toBeInTheDocument()
+  })
+
+  it('keeps caption titles fixed when the UI language is Traditional Chinese', () => {
+    pathnameRef.current = '/zh-HK/overview/projects/new'
+    render(<ProjectCover />)
+
+    expect(screen.getByLabelText('Caption')).toBeInTheDocument()
+    expect(screen.getByLabelText('Caption (繁體中文)')).toBeInTheDocument()
+    expect(screen.getByLabelText('Caption (简体中文)')).toBeInTheDocument()
+    expect(screen.queryByLabelText('說明')).not.toBeInTheDocument()
+    expect(screen.getByText('封面')).toBeInTheDocument()
   })
 
   it('shows an existing cover and uses the caption as its alt text', async () => {
@@ -52,7 +81,7 @@ describe('ProjectCover', () => {
 
     await user.clear(screen.getByLabelText('Caption'))
     await user.type(screen.getByLabelText('Caption'), 'Launch')
-    await user.type(screen.getByLabelText('Caption 繁體中文'), '發布')
+    await user.type(screen.getByLabelText('Caption (繁體中文)'), '發布')
     expect(screen.getByRole('img', { name: 'Launch' })).toBeInTheDocument()
     expect(screen.getByText('This cover change is not saved yet. Click Save Project below to finish.')).toBeInTheDocument()
 

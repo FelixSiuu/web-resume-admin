@@ -42,7 +42,7 @@ export const getActionColums = <T extends Education>(actions: ColumnActions<T>, 
     editable: true
   },
   {
-    title: t.columns.institution,
+    title: 'institution',
     dataIndex: 'institution',
     key: 'institution',
     editable: true
@@ -62,7 +62,7 @@ export const getActionColums = <T extends Education>(actions: ColumnActions<T>, 
     required: false
   },
   {
-    title: t.columns.degree,
+    title: 'degree',
     dataIndex: 'degree',
     key: 'degree',
     editable: true,
@@ -83,7 +83,7 @@ export const getActionColums = <T extends Education>(actions: ColumnActions<T>, 
     required: false
   },
   {
-    title: t.columns.major,
+    title: 'major',
     dataIndex: 'major',
     key: 'major',
     editable: true
@@ -103,7 +103,7 @@ export const getActionColums = <T extends Education>(actions: ColumnActions<T>, 
     required: false
   },
   {
-    title: t.columns.location,
+    title: 'location',
     dataIndex: 'location',
     key: 'location',
     editable: true

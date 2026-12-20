@@ -77,8 +77,10 @@ const { push, addProject, editProject, uploadHeroImage, deleteHeroImage, updateH
   }
 })
 
+const pathnameRef = vi.hoisted(() => ({ current: '/en/overview/projects/new' }))
+
 vi.mock('next/navigation', () => ({
-  usePathname: () => '/en/overview/projects/new',
+  usePathname: () => pathnameRef.current,
   useRouter: () => ({ push })
 }))
 
@@ -114,6 +116,7 @@ const selectCover = async (user: ReturnType<typeof userEvent.setup>) => {
 
 describe('ProjectForm cover', () => {
   beforeEach(() => {
+    pathnameRef.current = '/en/overview/projects/new'
     detailState.detail = { ...baseDetail }
     push.mockReset()
     addProject.mockReset()
@@ -425,8 +428,8 @@ describe('ProjectForm cover', () => {
     render(<ProjectForm mode="add" />)
 
     await fillCreateForm(user)
-    await user.type(screen.getByLabelText('Name 繁體中文'), '作品集')
-    await user.type(screen.getByLabelText('Summary 简体中文'), '简体摘要')
+    await user.type(screen.getByLabelText('Name (繁體中文)'), '作品集')
+    await user.type(screen.getByLabelText('Summary (简体中文)'), '简体摘要')
     await user.click(screen.getByRole('button', { name: 'Create Project' }))
 
     await waitFor(() => expect(addProject).toHaveBeenCalledTimes(1))
@@ -449,10 +452,30 @@ describe('ProjectForm cover', () => {
     expect(addProject.mock.calls[0][0].summaryZhHk).not.toBe('A public site')
   })
 
+  it('keeps multilingual field titles and required messages fixed when the UI language is Traditional Chinese', async () => {
+    pathnameRef.current = '/zh-HK/overview/projects/new'
+    const user = userEvent.setup()
+    render(<ProjectForm mode="add" />)
+
+    expect(screen.getByLabelText('Name')).toBeInTheDocument()
+    expect(screen.getByLabelText('Name (繁體中文)')).toBeInTheDocument()
+    expect(screen.getByLabelText('Value (简体中文)')).toBeInTheDocument()
+    expect(screen.getByLabelText('Caption')).toBeInTheDocument()
+    expect(screen.getByLabelText('Caption (繁體中文)')).toBeInTheDocument()
+    expect(screen.getByLabelText('代稱')).toBeInTheDocument()
+    expect(screen.queryByLabelText('名稱')).not.toBeInTheDocument()
+    expect(screen.queryByLabelText('說明')).not.toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: '建立專案' }))
+    expect(await screen.findByText('Please input name!')).toBeInTheDocument()
+    expect(screen.getByText('Please input value!')).toBeInTheDocument()
+    expect(screen.getByText('Please input summary!')).toBeInTheDocument()
+  })
+
   it('uses the same multiline textarea for Value and its language fields as Summary', () => {
     render(<ProjectForm mode="add" />)
 
-    for (const label of ['Value', 'Value 繁體中文', 'Value 简体中文', 'Summary', 'Summary 繁體中文', 'Summary 简体中文']) {
+    for (const label of ['Value', 'Value (繁體中文)', 'Value (简体中文)', 'Summary', 'Summary (繁體中文)', 'Summary (简体中文)']) {
       expect(screen.getByLabelText(label).tagName).toBe('TEXTAREA')
     }
     expect(screen.getByLabelText('Name').tagName).toBe('INPUT')
@@ -474,18 +497,18 @@ describe('ProjectForm cover', () => {
     const user = userEvent.setup()
     render(<ProjectForm mode="edit" slug="portfolio" />)
 
-    expect(screen.getByLabelText('Name 繁體中文')).toHaveValue('作品集')
-    expect(screen.getByLabelText('Name 简体中文')).toHaveValue('项目')
-    expect(screen.getByLabelText('Summary 繁體中文')).toHaveValue('繁體摘要')
-    expect(screen.getByLabelText('Summary 简体中文')).toHaveValue('简体摘要')
-    expect(screen.getByLabelText('Role 繁體中文')).toHaveValue('工程師')
-    expect(screen.getByLabelText('Role 简体中文')).toHaveValue('工程师')
-    expect(screen.queryByLabelText('Slug 繁體中文')).not.toBeInTheDocument()
-    expect(screen.queryByLabelText('Live URL 繁體中文')).not.toBeInTheDocument()
-    expect(screen.queryByLabelText('Repo URL 简体中文')).not.toBeInTheDocument()
+    expect(screen.getByLabelText('Name (繁體中文)')).toHaveValue('作品集')
+    expect(screen.getByLabelText('Name (简体中文)')).toHaveValue('项目')
+    expect(screen.getByLabelText('Summary (繁體中文)')).toHaveValue('繁體摘要')
+    expect(screen.getByLabelText('Summary (简体中文)')).toHaveValue('简体摘要')
+    expect(screen.getByLabelText('Role (繁體中文)')).toHaveValue('工程師')
+    expect(screen.getByLabelText('Role (简体中文)')).toHaveValue('工程师')
+    expect(screen.queryByLabelText('Slug (繁體中文)')).not.toBeInTheDocument()
+    expect(screen.queryByLabelText('Live URL (繁體中文)')).not.toBeInTheDocument()
+    expect(screen.queryByLabelText('Repo URL (简体中文)')).not.toBeInTheDocument()
 
-    await user.clear(screen.getByLabelText('Name 繁體中文'))
-    await user.clear(screen.getByLabelText('Role 简体中文'))
+    await user.clear(screen.getByLabelText('Name (繁體中文)'))
+    await user.clear(screen.getByLabelText('Role (简体中文)'))
     await user.click(screen.getByRole('button', { name: 'Save Project' }))
 
     await waitFor(() => expect(editProject).toHaveBeenCalledTimes(1))
@@ -511,8 +534,8 @@ describe('ProjectForm cover', () => {
     render(<ProjectForm mode="add" />)
     await fillCreateForm(user)
     await user.type(screen.getByLabelText('Caption'), 'Desk shot')
-    await user.type(screen.getByLabelText('Caption 繁體中文'), '桌面')
-    await user.type(screen.getByLabelText('Caption 简体中文'), '桌面简')
+    await user.type(screen.getByLabelText('Caption (繁體中文)'), '桌面')
+    await user.type(screen.getByLabelText('Caption (简体中文)'), '桌面简')
     await selectCover(user)
     await user.click(screen.getByRole('button', { name: 'Create Project' }))
 
@@ -535,11 +558,11 @@ describe('ProjectForm cover', () => {
     render(<ProjectForm mode="edit" slug="portfolio" />)
 
     expect(screen.getByLabelText('Caption')).toHaveValue('Launch')
-    expect(screen.getByLabelText('Caption 繁體中文')).toHaveValue('發布')
-    expect(screen.getByLabelText('Caption 简体中文')).toHaveValue('发布')
+    expect(screen.getByLabelText('Caption (繁體中文)')).toHaveValue('發布')
+    expect(screen.getByLabelText('Caption (简体中文)')).toHaveValue('发布')
     expect(screen.queryByText(/not saved yet/i)).not.toBeInTheDocument()
 
-    await user.clear(screen.getByLabelText('Caption 简体中文'))
+    await user.clear(screen.getByLabelText('Caption (简体中文)'))
     expect(screen.getByText('This cover change is not saved yet. Click Save Project below to finish.')).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Save Project' }))
 

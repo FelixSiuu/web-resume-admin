@@ -31,7 +31,7 @@ export const getActionColums = <T extends About>(actions: ColumnActions<T>, isEd
   //   key: 'id'
   // },
   {
-    title: t.columns.paragraph,
+    title: 'paragraph',
     dataIndex: 'paragraph',
     key: 'paragraph',
     editable: true,

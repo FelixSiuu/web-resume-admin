@@ -207,7 +207,7 @@ export default function ProjectCover({
 
       <div className="mt-3 max-w-xl">
         <label className="mb-1 block" htmlFor="project-cover-caption">
-          {t.cover.caption}
+          Caption
         </label>
         <Input
           id="project-cover-caption"

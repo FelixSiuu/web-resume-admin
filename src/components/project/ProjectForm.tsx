@@ -254,19 +254,9 @@ export default function ProjectForm({ mode, slug }: ProjectFormProps) {
               { name: `${field.name}ZhHk` as ProjectLanguageField, label: contentLanguageLabel(field.label, 'zh-HK') },
               { name: `${field.name}ZhCn` as ProjectLanguageField, label: contentLanguageLabel(field.label, 'zh-CN') }
             ]
-            const translated = {
-              name: { label: t.project.name, required: t.project.nameRequired },
-              value: { label: t.project.value, required: t.project.valueRequired },
-              summary: { label: t.project.summary, required: t.project.summaryRequired },
-              role: { label: t.project.role, required: undefined },
-              duration: { label: t.project.duration, required: undefined },
-              challenge: { label: t.project.challenge, required: undefined },
-              solution: { label: t.project.solution, required: undefined },
-              impact: { label: t.project.impact, required: undefined }
-            }[field.name]
             return (
               <div key={field.name}>
-                <Form.Item label={translated.label} name={field.name} rules={translated.required ? [{ required: true, message: translated.required }] : undefined}>
+                <Form.Item label={field.label} name={field.name} rules={field.requiredMessage ? [{ required: true, message: field.requiredMessage }] : undefined}>
                   {field.minRows ? <Input.TextArea autoSize={{ minRows: field.minRows }} /> : <Input />}
                 </Form.Item>
                 {languages.map((languageField) => (

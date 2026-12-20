@@ -31,7 +31,7 @@ export const getActionColums = <T extends CoreSkill>(actions: ColumnActions<T>, 
   //   key: 'id'
   // },
   {
-    title: t.columns.summary,
+    title: 'summary',
     dataIndex: 'summary',
     key: 'summary',
     editable: true,
@@ -51,7 +51,7 @@ export const getActionColums = <T extends CoreSkill>(actions: ColumnActions<T>, 
     required: false
   },
   {
-    title: t.columns.details,
+    title: 'details',
     dataIndex: 'details',
     key: 'details',
     editable: true,

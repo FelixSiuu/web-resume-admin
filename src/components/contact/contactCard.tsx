@@ -266,15 +266,13 @@ export default function ContactCard() {
               <div className="grid grid-cols-1 md:grid-cols-[1fr_auto] md:items-center md:gap-4">
                 <Form.Item
                   label={
-                    field.key === 'displayName'
-                      ? t.contact.displayName
-                      : field.key === 'title'
-                        ? t.contact.title
+                    field.languages
+                      ? field.label
+                      : field.key === 'displayName'
+                        ? t.contact.displayName
                         : field.key === 'email'
                           ? t.contact.email
-                          : field.key === 'phone'
-                            ? t.contact.phone
-                            : t.contact.address
+                          : t.contact.phone
                   }
                   name={field.key}
                   rules={field.key === 'email' ? [{ type: 'email', message: t.contact.emailInvalid }] : undefined}
