@@ -9,6 +9,7 @@ const logoutMock = vi.fn()
 const clearQueryClientMock = vi.fn()
 
 vi.mock('next/navigation', () => ({
+  usePathname: () => '/en/overview',
   useRouter: () => ({
     push: pushMock
   })
@@ -25,9 +26,10 @@ vi.mock('@/services/auth-session', () => ({
 }))
 
 vi.mock('@/stores/auth.store', () => ({
-  useAuthStore: () => ({
-    user: { username: 'felix' }
-  })
+  useAuthStore: (selector?: (state: { user: { username: string } | null }) => unknown) => {
+    const state = { user: { username: 'felix' } }
+    return typeof selector === 'function' ? selector(state) : state
+  }
 }))
 
 vi.mock('@/services/user.service', () => ({
@@ -48,7 +50,7 @@ describe('MyHeader', () => {
     render(<MyHeader />)
     const accountLink = screen.getByRole('link', { name: 'Hi, felix' })
     expect(accountLink).toBeInTheDocument()
-    expect(accountLink).toHaveAttribute('href', '/overview/account')
+    expect(accountLink).toHaveAttribute('href', '/en/overview/account')
   })
 
   it('calls logout API then clears session and navigates to login', async () => {
@@ -62,7 +64,7 @@ describe('MyHeader', () => {
       expect(logoutMock).toHaveBeenCalledTimes(1)
       expect(clearQueryClientMock).toHaveBeenCalledTimes(1)
       expect(clearAuthSessionMock).toHaveBeenCalledTimes(1)
-      expect(pushMock).toHaveBeenCalledWith('/login')
+      expect(pushMock).toHaveBeenCalledWith('/en/login')
     })
   })
 
@@ -77,7 +79,7 @@ describe('MyHeader', () => {
       expect(logoutMock).toHaveBeenCalledTimes(1)
       expect(clearQueryClientMock).toHaveBeenCalledTimes(1)
       expect(clearAuthSessionMock).toHaveBeenCalledTimes(1)
-      expect(pushMock).toHaveBeenCalledWith('/login')
+      expect(pushMock).toHaveBeenCalledWith('/en/login')
     })
   })
 })

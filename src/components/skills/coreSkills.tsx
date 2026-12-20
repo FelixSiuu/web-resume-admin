@@ -4,6 +4,8 @@ import { useState } from 'react'
 import { Form, Table, Input, message, Button } from 'antd'
 import { EditableColumnType, getActionColums } from './getByActionColumns'
 import useSkillsHooks from '@/hooks/useSkillsHooks'
+import { fill } from '@/i18n/fill'
+import { useI18n } from '@/i18n/useI18n'
 import { withLanguageFields } from '@/utils/localizedFields'
 
 const SKILL_LANGUAGE_FIELDS = ['summaryZhHk', 'summaryZhCn', 'detailsZhHk', 'detailsZhCn'] as const
@@ -20,6 +22,7 @@ interface EditableCellProps<T> extends React.HTMLAttributes<HTMLElement> {
 }
 
 const EditableCell: React.FC<React.PropsWithChildren<EditableCellProps<CoreSkill>>> = ({ editing, dataIndex, title, children, required = true, isTextArea = false, ...restProps }) => {
+  const { t } = useI18n()
   return (
     <td {...restProps}>
       {editing ? (
@@ -29,7 +32,7 @@ const EditableCell: React.FC<React.PropsWithChildren<EditableCellProps<CoreSkill
           rules={[
             {
               required: required,
-              message: `Please Input ${title}!`
+              message: fill(t.common.pleaseInput, { title })
             }
           ]}
         >
@@ -43,6 +46,7 @@ const EditableCell: React.FC<React.PropsWithChildren<EditableCellProps<CoreSkill
 }
 
 export default function CoreSkills() {
+  const { t, localizeKnown } = useI18n()
   const [messageApi, contextHolder] = message.useMessage()
   const { data, confirmLoading, isLoading, deleteCoreSkill, editCoreSkill, addCoreSkill } = useSkillsHooks()
   const [form] = Form.useForm()
@@ -68,10 +72,10 @@ export default function CoreSkills() {
   const onDelete = async (id: number) => {
     try {
       await deleteCoreSkill(id)
-      messageApi.success('Delete success!!')
+      messageApi.success(t.common.deleteSuccess)
     } catch (error) {
       messageApi.destroy()
-      if (error instanceof Error) messageApi.error(error.message)
+      if (error instanceof Error) messageApi.error(localizeKnown(error.message))
     }
   }
 
@@ -87,18 +91,18 @@ export default function CoreSkills() {
           id: key,
           postBody: updatedRecord
         })
-        messageApi.success('Edit success!!')
+        messageApi.success(t.common.editSuccess)
       } else {
         // 執行添加
         await addCoreSkill(updatedRecord)
-        messageApi.success('Add success!!')
+        messageApi.success(t.common.addSuccess)
       }
 
       setEditingKey(null)
       setPendingRecord(null)
     } catch (error) {
       if (error instanceof Error) {
-        messageApi.error(error.message)
+        messageApi.error(localizeKnown(error.message))
       }
     }
   }
@@ -110,7 +114,8 @@ export default function CoreSkills() {
       onCancel: cancel,
       onDelete: onDelete
     },
-    isEditing
+    isEditing,
+    t
   )
 
   const handleAdd = () => {
@@ -177,7 +182,7 @@ export default function CoreSkills() {
       </Form>
 
       <Button type="primary" className="mt-3" onClick={handleAdd}>
-        Add a Skill !!
+        {t.skills.add}
       </Button>
     </section>
   )

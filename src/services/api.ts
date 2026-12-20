@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import axios from 'axios'
 import type { AxiosError, AxiosRequestConfig, AxiosResponse, InternalAxiosRequestConfig } from 'axios'
+import { isLoginPath, loginPathFor } from '@/i18n/locale'
 import { clearAuthSession } from '@/services/auth-session'
 import { useAuthStore } from '@/stores/auth.store'
 import { getCookie } from '@/utils/cookie'
@@ -43,8 +44,8 @@ export const handleUnauthorized = () => {
   isHandlingUnauthorized = true
   clearAuthSession()
 
-  if (typeof window !== 'undefined' && window.location.pathname !== '/login') {
-    window.location.replace('/login')
+  if (typeof window !== 'undefined' && !isLoginPath(window.location.pathname)) {
+    window.location.replace(loginPathFor(window.location.pathname))
   }
 
   setTimeout(() => {

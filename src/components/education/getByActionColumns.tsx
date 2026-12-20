@@ -1,3 +1,5 @@
+import type { Messages } from '@/i18n/messages'
+import { contentLanguageLabel } from '@/i18n/locale'
 import { Button, Popconfirm, Space } from 'antd'
 import { ColumnType } from 'antd/es/table'
 import { QuestionCircleOutlined } from '@ant-design/icons'
@@ -21,20 +23,20 @@ export type EditableColumnType<T> = Omit<ColumnType<T>, 'onCell'> & {
 
 export type EditableColumnsType<T> = EditableColumnType<T>[]
 
-export const getActionColums = <T extends Education>(actions: ColumnActions<T>, isEditing: (record: T) => boolean): EditableColumnsType<T> => [
+export const getActionColums = <T extends Education>(actions: ColumnActions<T>, isEditing: (record: T) => boolean, t: Messages): EditableColumnsType<T> => [
   // {
   //   title: 'id',
   //   dataIndex: 'id',
   //   key: 'id'
   // },
   {
-    title: 'start date',
+    title: t.columns.startDate,
     dataIndex: 'startDate',
     key: 'startDate',
     editable: true
   },
   {
-    title: 'end date',
+    title: t.columns.endDate,
     dataIndex: 'endDate',
     key: 'endDate',
     editable: true
@@ -46,14 +48,14 @@ export const getActionColums = <T extends Education>(actions: ColumnActions<T>, 
     editable: true
   },
   {
-    title: 'institution zh-HK',
+    title: contentLanguageLabel('institution', 'zh-HK'),
     dataIndex: 'institutionZhHk',
     key: 'institutionZhHk',
     editable: true,
     required: false
   },
   {
-    title: 'institution zh-CN',
+    title: contentLanguageLabel('institution', 'zh-CN'),
     dataIndex: 'institutionZhCn',
     key: 'institutionZhCn',
     editable: true,
@@ -67,14 +69,14 @@ export const getActionColums = <T extends Education>(actions: ColumnActions<T>, 
     required: false // 這裡特別標註 degree 欄位不需要必填
   },
   {
-    title: 'degree zh-HK',
+    title: contentLanguageLabel('degree', 'zh-HK'),
     dataIndex: 'degreeZhHk',
     key: 'degreeZhHk',
     editable: true,
     required: false
   },
   {
-    title: 'degree zh-CN',
+    title: contentLanguageLabel('degree', 'zh-CN'),
     dataIndex: 'degreeZhCn',
     key: 'degreeZhCn',
     editable: true,
@@ -87,14 +89,14 @@ export const getActionColums = <T extends Education>(actions: ColumnActions<T>, 
     editable: true
   },
   {
-    title: 'major zh-HK',
+    title: contentLanguageLabel('major', 'zh-HK'),
     dataIndex: 'majorZhHk',
     key: 'majorZhHk',
     editable: true,
     required: false
   },
   {
-    title: 'major zh-CN',
+    title: contentLanguageLabel('major', 'zh-CN'),
     dataIndex: 'majorZhCn',
     key: 'majorZhCn',
     editable: true,
@@ -107,21 +109,21 @@ export const getActionColums = <T extends Education>(actions: ColumnActions<T>, 
     editable: true
   },
   {
-    title: 'location zh-HK',
+    title: contentLanguageLabel('location', 'zh-HK'),
     dataIndex: 'locationZhHk',
     key: 'locationZhHk',
     editable: true,
     required: false
   },
   {
-    title: 'location zh-CN',
+    title: contentLanguageLabel('location', 'zh-CN'),
     dataIndex: 'locationZhCn',
     key: 'locationZhCn',
     editable: true,
     required: false
   },
   {
-    title: 'Action',
+    title: t.common.action,
     key: 'action',
     fixed: 'right',
     render: (_, record) => {
@@ -129,22 +131,22 @@ export const getActionColums = <T extends Education>(actions: ColumnActions<T>, 
       return editing ? (
         <Space size="small">
           <Button type="primary" onClick={() => actions.onSave(record.id)}>
-            Save
+            {t.common.save}
           </Button>
 
-          <Popconfirm title="Sure to cancel?" onConfirm={() => actions.onCancel(record)}>
-            <Button>Cancel</Button>
+          <Popconfirm title={t.common.sureToCancel} onConfirm={() => actions.onCancel(record)} okText={t.common.ok} cancelText={t.common.cancel}>
+            <Button>{t.common.cancel}</Button>
           </Popconfirm>
         </Space>
       ) : (
         <Space>
           <Button type="link" onClick={() => actions.onEdit(record)}>
-            Edit
+            {t.common.edit}
           </Button>
 
-          <Popconfirm title="Delete the data" onConfirm={() => actions.onDelete(record.id)} description="Are you sure to delete?" icon={<QuestionCircleOutlined style={{ color: 'red' }} />}>
+          <Popconfirm title={t.common.deleteTheData} onConfirm={() => actions.onDelete(record.id)} description={t.common.areYouSure} okText={t.common.ok} cancelText={t.common.cancel} icon={<QuestionCircleOutlined style={{ color: 'red' }} />}>
             <Button type="link" danger>
-              delete
+              {t.common.deleteLower}
             </Button>
           </Popconfirm>
         </Space>

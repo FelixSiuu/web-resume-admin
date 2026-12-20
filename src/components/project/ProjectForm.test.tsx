@@ -77,7 +77,10 @@ const { push, addProject, editProject, uploadHeroImage, deleteHeroImage, updateH
   }
 })
 
+const pathnameRef = vi.hoisted(() => ({ current: '/en/overview/projects/new' }))
+
 vi.mock('next/navigation', () => ({
+  usePathname: () => pathnameRef.current,
   useRouter: () => ({ push })
 }))
 
@@ -113,6 +116,7 @@ const selectCover = async (user: ReturnType<typeof userEvent.setup>) => {
 
 describe('ProjectForm cover', () => {
   beforeEach(() => {
+    pathnameRef.current = '/en/overview/projects/new'
     detailState.detail = { ...baseDetail }
     push.mockReset()
     addProject.mockReset()
@@ -229,7 +233,7 @@ describe('ProjectForm cover', () => {
     expect(uploadHeroImage).not.toHaveBeenCalled()
     expect(deleteHeroImage).not.toHaveBeenCalled()
     expect(updateHeroCaption).not.toHaveBeenCalled()
-    expect(push).toHaveBeenCalledWith('/overview/projects')
+    expect(push).toHaveBeenCalledWith('/en/overview/projects')
   })
 
   it('creates the project before uploading the cropped file', async () => {
@@ -261,7 +265,7 @@ describe('ProjectForm cover', () => {
     })
     expect(uploadHeroImage.mock.invocationCallOrder[0]).toBeGreaterThan(addProject.mock.invocationCallOrder[0])
     expect(await screen.findByText('Cover uploaded')).toBeInTheDocument()
-    expect(push).toHaveBeenCalledWith('/overview/projects')
+    expect(push).toHaveBeenCalledWith('/en/overview/projects')
   })
 
   it('does not upload when project create fails', async () => {
@@ -291,7 +295,7 @@ describe('ProjectForm cover', () => {
     expect(addProject).toHaveBeenCalledTimes(1)
     expect(uploadHeroImage).toHaveBeenCalledTimes(1)
     expect(push).toHaveBeenCalledTimes(1)
-    expect(push).toHaveBeenCalledWith('/overview/projects/portfolio')
+    expect(push).toHaveBeenCalledWith('/en/overview/projects/portfolio')
   })
 
   it('updates the project before uploading to the new slug', async () => {
@@ -317,7 +321,7 @@ describe('ProjectForm cover', () => {
     expect(uploadHeroImage.mock.invocationCallOrder[0]).toBeGreaterThan(editProject.mock.invocationCallOrder[0])
     expect(deleteHeroImage).not.toHaveBeenCalled()
     expect(updateHeroCaption).not.toHaveBeenCalled()
-    expect(push).toHaveBeenCalledWith('/overview/projects')
+    expect(push).toHaveBeenCalledWith('/en/overview/projects')
   })
 
   it('updates a changed caption only after the project save, and clears it with an empty string', async () => {
@@ -386,7 +390,7 @@ describe('ProjectForm cover', () => {
 
     expect(await screen.findByText('Caption rejected')).toBeInTheDocument()
     expect(editProject).toHaveBeenCalled()
-    expect(push).not.toHaveBeenCalledWith('/overview/projects')
+    expect(push).not.toHaveBeenCalledWith('/en/overview/projects')
     expect(screen.getByRole('button', { name: 'Save Project' })).toBeInTheDocument()
   })
 
@@ -424,8 +428,8 @@ describe('ProjectForm cover', () => {
     render(<ProjectForm mode="add" />)
 
     await fillCreateForm(user)
-    await user.type(screen.getByLabelText('Name zh-HK'), '作品集')
-    await user.type(screen.getByLabelText('Summary zh-CN'), '简体摘要')
+    await user.type(screen.getByLabelText('Name (繁體中文)'), '作品集')
+    await user.type(screen.getByLabelText('Summary (简体中文)'), '简体摘要')
     await user.click(screen.getByRole('button', { name: 'Create Project' }))
 
     await waitFor(() => expect(addProject).toHaveBeenCalledTimes(1))
@@ -448,6 +452,60 @@ describe('ProjectForm cover', () => {
     expect(addProject.mock.calls[0][0].summaryZhHk).not.toBe('A public site')
   })
 
+  it('keeps multilingual field titles fixed and localizes required messages when the UI language is Traditional Chinese', async () => {
+    pathnameRef.current = '/zh-HK/overview/projects/new'
+    const user = userEvent.setup()
+    render(<ProjectForm mode="add" />)
+
+    expect(screen.getByLabelText('Name')).toBeInTheDocument()
+    expect(screen.getByLabelText('Name (繁體中文)')).toBeInTheDocument()
+    expect(screen.getByLabelText('Value (简体中文)')).toBeInTheDocument()
+    expect(screen.getByLabelText('Caption')).toBeInTheDocument()
+    expect(screen.getByLabelText('Caption (繁體中文)')).toBeInTheDocument()
+    expect(screen.getByLabelText('代稱')).toBeInTheDocument()
+    expect(screen.queryByLabelText('名稱')).not.toBeInTheDocument()
+    expect(screen.queryByLabelText('說明')).not.toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: '建立專案' }))
+    expect(await screen.findByText('請輸入Name！')).toBeInTheDocument()
+    expect(screen.getByText('請輸入Value！')).toBeInTheDocument()
+    expect(screen.getByText('請輸入Summary！')).toBeInTheDocument()
+    expect(screen.queryByText('請輸入名稱！')).not.toBeInTheDocument()
+    expect(screen.queryByText('Please input name!')).not.toBeInTheDocument()
+  })
+
+  it('localizes Name, Value, and Summary required messages for English and Simplified Chinese without renaming the fields', async () => {
+    const user = userEvent.setup()
+
+    pathnameRef.current = '/en/overview/projects/new'
+    const { unmount } = render(<ProjectForm mode="add" />)
+    await user.click(screen.getByRole('button', { name: 'Create Project' }))
+    expect(await screen.findByText('Please Input Name!')).toBeInTheDocument()
+    expect(screen.getByText('Please Input Value!')).toBeInTheDocument()
+    expect(screen.getByText('Please Input Summary!')).toBeInTheDocument()
+    unmount()
+
+    pathnameRef.current = '/zh-CN/overview/projects/new'
+    render(<ProjectForm mode="add" />)
+    expect(screen.getByLabelText('Name')).toBeInTheDocument()
+    expect(screen.queryByLabelText('名称')).not.toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: '创建项目' }))
+    expect(await screen.findByText('请输入Name！')).toBeInTheDocument()
+    expect(screen.getByText('请输入Value！')).toBeInTheDocument()
+    expect(screen.getByText('请输入Summary！')).toBeInTheDocument()
+    expect(screen.queryByText('请输入名称！')).not.toBeInTheDocument()
+  })
+
+  it('uses the same multiline textarea for Value and its language fields as Summary', () => {
+    render(<ProjectForm mode="add" />)
+
+    for (const label of ['Value', 'Value (繁體中文)', 'Value (简体中文)', 'Summary', 'Summary (繁體中文)', 'Summary (简体中文)']) {
+      expect(screen.getByLabelText(label).tagName).toBe('TEXTAREA')
+    }
+    expect(screen.getByLabelText('Name').tagName).toBe('INPUT')
+    expect(screen.getByLabelText('Role').tagName).toBe('INPUT')
+  })
+
   it('shows saved language fields and clears one language without clearing the others', async () => {
     detailState.detail = {
       ...baseDetail,
@@ -463,18 +521,18 @@ describe('ProjectForm cover', () => {
     const user = userEvent.setup()
     render(<ProjectForm mode="edit" slug="portfolio" />)
 
-    expect(screen.getByLabelText('Name zh-HK')).toHaveValue('作品集')
-    expect(screen.getByLabelText('Name zh-CN')).toHaveValue('项目')
-    expect(screen.getByLabelText('Summary zh-HK')).toHaveValue('繁體摘要')
-    expect(screen.getByLabelText('Summary zh-CN')).toHaveValue('简体摘要')
-    expect(screen.getByLabelText('Role zh-HK')).toHaveValue('工程師')
-    expect(screen.getByLabelText('Role zh-CN')).toHaveValue('工程师')
-    expect(screen.queryByLabelText('Slug zh-HK')).not.toBeInTheDocument()
-    expect(screen.queryByLabelText('Live URL zh-HK')).not.toBeInTheDocument()
-    expect(screen.queryByLabelText('Repo URL zh-CN')).not.toBeInTheDocument()
+    expect(screen.getByLabelText('Name (繁體中文)')).toHaveValue('作品集')
+    expect(screen.getByLabelText('Name (简体中文)')).toHaveValue('项目')
+    expect(screen.getByLabelText('Summary (繁體中文)')).toHaveValue('繁體摘要')
+    expect(screen.getByLabelText('Summary (简体中文)')).toHaveValue('简体摘要')
+    expect(screen.getByLabelText('Role (繁體中文)')).toHaveValue('工程師')
+    expect(screen.getByLabelText('Role (简体中文)')).toHaveValue('工程师')
+    expect(screen.queryByLabelText('Slug (繁體中文)')).not.toBeInTheDocument()
+    expect(screen.queryByLabelText('Live URL (繁體中文)')).not.toBeInTheDocument()
+    expect(screen.queryByLabelText('Repo URL (简体中文)')).not.toBeInTheDocument()
 
-    await user.clear(screen.getByLabelText('Name zh-HK'))
-    await user.clear(screen.getByLabelText('Role zh-CN'))
+    await user.clear(screen.getByLabelText('Name (繁體中文)'))
+    await user.clear(screen.getByLabelText('Role (简体中文)'))
     await user.click(screen.getByRole('button', { name: 'Save Project' }))
 
     await waitFor(() => expect(editProject).toHaveBeenCalledTimes(1))
@@ -500,8 +558,8 @@ describe('ProjectForm cover', () => {
     render(<ProjectForm mode="add" />)
     await fillCreateForm(user)
     await user.type(screen.getByLabelText('Caption'), 'Desk shot')
-    await user.type(screen.getByLabelText('Caption zh-HK'), '桌面')
-    await user.type(screen.getByLabelText('Caption zh-CN'), '桌面简')
+    await user.type(screen.getByLabelText('Caption (繁體中文)'), '桌面')
+    await user.type(screen.getByLabelText('Caption (简体中文)'), '桌面简')
     await selectCover(user)
     await user.click(screen.getByRole('button', { name: 'Create Project' }))
 
@@ -524,11 +582,11 @@ describe('ProjectForm cover', () => {
     render(<ProjectForm mode="edit" slug="portfolio" />)
 
     expect(screen.getByLabelText('Caption')).toHaveValue('Launch')
-    expect(screen.getByLabelText('Caption zh-HK')).toHaveValue('發布')
-    expect(screen.getByLabelText('Caption zh-CN')).toHaveValue('发布')
+    expect(screen.getByLabelText('Caption (繁體中文)')).toHaveValue('發布')
+    expect(screen.getByLabelText('Caption (简体中文)')).toHaveValue('发布')
     expect(screen.queryByText(/not saved yet/i)).not.toBeInTheDocument()
 
-    await user.clear(screen.getByLabelText('Caption zh-CN'))
+    await user.clear(screen.getByLabelText('Caption (简体中文)'))
     expect(screen.getByText('This cover change is not saved yet. Click Save Project below to finish.')).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Save Project' }))
 

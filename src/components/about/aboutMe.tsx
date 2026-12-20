@@ -4,6 +4,8 @@ import { useState } from 'react'
 import { Form, Table, Input, message, Button } from 'antd'
 import { EditableColumnType, getActionColums } from './getByActionColumns'
 import useAboutHooks from '@/hooks/useAboutHooks'
+import { fill } from '@/i18n/fill'
+import { useI18n } from '@/i18n/useI18n'
 import { withLanguageFields } from '@/utils/localizedFields'
 
 const ABOUT_LANGUAGE_FIELDS = ['paragraphZhHk', 'paragraphZhCn'] as const
@@ -20,6 +22,7 @@ interface EditableCellProps<T> extends React.HTMLAttributes<HTMLElement> {
 }
 
 const EditableCell: React.FC<React.PropsWithChildren<EditableCellProps<About>>> = ({ editing, dataIndex, title, children, required = true, isTextArea = false, ...restProps }) => {
+  const { t } = useI18n()
   return (
     <td {...restProps}>
       {editing ? (
@@ -29,7 +32,7 @@ const EditableCell: React.FC<React.PropsWithChildren<EditableCellProps<About>>> 
           rules={[
             {
               required: required,
-              message: `Please Input ${title}!`
+              message: fill(t.common.pleaseInput, { title })
             }
           ]}
         >
@@ -43,6 +46,7 @@ const EditableCell: React.FC<React.PropsWithChildren<EditableCellProps<About>>> 
 }
 
 export default function AboutMe() {
+  const { t, localizeKnown } = useI18n()
   const [messageApi, contextHolder] = message.useMessage()
   const { data, confirmLoading, isLoading, editAboutMe, deleteAboutMe, addAboutMe } = useAboutHooks()
   const [form] = Form.useForm()
@@ -68,10 +72,10 @@ export default function AboutMe() {
   const onDelete = async (id: number) => {
     try {
       await deleteAboutMe(id)
-      messageApi.success('Delete success!!')
+      messageApi.success(t.common.deleteSuccess)
     } catch (error) {
       messageApi.destroy()
-      if (error instanceof Error) messageApi.error(error.message)
+      if (error instanceof Error) messageApi.error(localizeKnown(error.message))
     }
   }
 
@@ -87,18 +91,18 @@ export default function AboutMe() {
           id: key,
           postBody: updatedRecord
         })
-        messageApi.success('Edit success!!')
+        messageApi.success(t.common.editSuccess)
       } else {
         // 執行添加
         await addAboutMe(updatedRecord)
-        messageApi.success('Add success!!')
+        messageApi.success(t.common.addSuccess)
       }
 
       setEditingKey(null)
       setPendingRecord(null)
     } catch (error) {
       if (error instanceof Error) {
-        messageApi.error(error.message)
+        messageApi.error(localizeKnown(error.message))
       }
     }
   }
@@ -110,7 +114,8 @@ export default function AboutMe() {
       onCancel: cancel,
       onDelete: onDelete
     },
-    isEditing
+    isEditing,
+    t
   )
 
   const handleAdd = () => {
@@ -174,7 +179,7 @@ export default function AboutMe() {
       </Form>
 
       <Button type="primary" className="mt-3" onClick={handleAdd}>
-        Add a paragraph
+        {t.about.add}
       </Button>
     </section>
   )

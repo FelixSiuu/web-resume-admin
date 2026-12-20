@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { MailOutlined } from '@ant-design/icons'
 import { Button, Form, Input, Modal, Space, Tag, Typography, message } from 'antd'
 import { useEmailQuery, useUpdateEmailMutation } from '@/hooks/useAccountHooks'
+import { useI18n } from '@/i18n/useI18n'
 
 const { Text, Title } = Typography
 
@@ -25,6 +26,7 @@ const isValidEmail = (value: unknown): value is string => {
 }
 
 const BindEmailForm = ({ messageApi }: BindEmailFormProps) => {
+  const { t, localizeKnown } = useI18n()
   const [form] = Form.useForm<BindEmailFormValues>()
   const [isChangingEmail, setIsChangingEmail] = useState(false)
   const { emailStatus, isLoadingEmail } = useEmailQuery()
@@ -39,7 +41,7 @@ const BindEmailForm = ({ messageApi }: BindEmailFormProps) => {
 
   const submitEmail = async (email: string) => {
     if (!email) {
-      messageApi.error('Please input a valid email!')
+      messageApi.error(t.account.emailInvalid)
       return
     }
 
@@ -48,7 +50,7 @@ const BindEmailForm = ({ messageApi }: BindEmailFormProps) => {
       form.resetFields()
       setIsChangingEmail(false)
     } catch (error) {
-      const errorText = error instanceof Error ? error.message : 'Failed to bind email'
+      const errorText = error instanceof Error ? localizeKnown(error.message) : t.account.bindFailed
       messageApi.error(errorText)
     }
   }
@@ -63,12 +65,10 @@ const BindEmailForm = ({ messageApi }: BindEmailFormProps) => {
 
   const handleChangeEmail = () => {
     Modal.confirm({
-      title: 'Change email?',
-      content: emailStatus?.verified
-        ? 'Changing your email will require verification again.'
-        : 'The new email address will need to be verified.',
-      okText: 'Yes',
-      cancelText: 'Cancel',
+      title: t.account.changeEmailTitle,
+      content: emailStatus?.verified ? t.account.changeEmailVerified : t.account.changeEmailUnverified,
+      okText: t.common.yes,
+      cancelText: t.common.cancel,
       onOk: () => {
         if (emailStatus?.email) {
           form.setFieldsValue({ email: emailStatus.email })
@@ -88,8 +88,8 @@ const BindEmailForm = ({ messageApi }: BindEmailFormProps) => {
   const showBindForm = !hasEmail || isChangingEmail
   const showUnverifiedActions = hasEmail && !isVerified && !isChangingEmail
   const showVerifiedActions = hasEmail && isVerified && !isChangingEmail
-  const sectionTitle = hasEmail ? 'Email' : 'Bind Email'
-  const submitLabel = isChangingEmail ? 'Update Email' : 'Bind Email'
+  const sectionTitle = hasEmail ? t.account.email : t.account.bindEmail
+  const submitLabel = isChangingEmail ? t.account.updateEmail : t.account.bindEmail
 
   return (
     <>
@@ -100,7 +100,7 @@ const BindEmailForm = ({ messageApi }: BindEmailFormProps) => {
           {hasEmail && (
             <div className="mb-2 flex flex-wrap items-center gap-2">
               <Text>{emailStatus?.email}</Text>
-              <Tag color={emailStatus?.verified ? 'success' : 'orange'}>{emailStatus?.verified ? 'Verified' : 'Unverified'}</Tag>
+              <Tag color={emailStatus?.verified ? 'success' : 'orange'}>{emailStatus?.verified ? t.account.verified : t.account.unverified}</Tag>
             </div>
           )}
           {emailStatus?.nextStepMessage && (
@@ -123,13 +123,13 @@ const BindEmailForm = ({ messageApi }: BindEmailFormProps) => {
         >
           <Form.Item
             name="email"
-            label="Email"
+            label={t.account.email}
             rules={[
-              { required: true, message: 'Please input your email!' },
-              { type: 'email', message: 'Please input a valid email!' }
+              { required: true, message: t.account.emailRequired },
+              { type: 'email', message: t.account.emailInvalid }
             ]}
           >
-            <Input prefix={<MailOutlined />} placeholder="you@example.com" allowClear />
+            <Input prefix={<MailOutlined />} placeholder={t.account.emailPlaceholder} allowClear />
           </Form.Item>
 
           <Form.Item>
@@ -139,7 +139,7 @@ const BindEmailForm = ({ messageApi }: BindEmailFormProps) => {
               </Button>
               {isChangingEmail && (
                 <Button type="default" disabled={isPendingUpdateEmail} onClick={handleCancelChangeEmail}>
-                  Cancel
+                  {t.common.cancel}
                 </Button>
               )}
             </Space>
@@ -150,17 +150,17 @@ const BindEmailForm = ({ messageApi }: BindEmailFormProps) => {
       {showUnverifiedActions && (
         <Space wrap>
           <Button type="primary" loading={isPendingUpdateEmail} disabled={isLoadingEmail} onClick={() => void handleVerifyEmail()}>
-            Resend verification
+            {t.account.resendVerification}
           </Button>
           <Button type="default" disabled={isLoadingEmail || isPendingUpdateEmail} onClick={handleChangeEmail}>
-            Change Email
+            {t.account.changeEmail}
           </Button>
         </Space>
       )}
 
       {showVerifiedActions && (
         <Button type="default" onClick={handleChangeEmail} disabled={isLoadingEmail}>
-          Change Email
+          {t.account.changeEmail}
         </Button>
       )}
     </>

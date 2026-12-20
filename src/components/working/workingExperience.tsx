@@ -5,6 +5,7 @@ import { Button, message, Table } from 'antd'
 import { getWorkingExperienceColumns, getSubTableColumns } from './getByActionColumns'
 import useExperienceHooks from '@/hooks/useExperienceHooks'
 import EditModal from './editModal'
+import { useI18n } from '@/i18n/useI18n'
 import { withLanguageFields } from '@/utils/localizedFields'
 
 const WORKING_LANGUAGE_FIELDS = ['jobTitleZhHk', 'jobTitleZhCn', 'companyZhHk', 'companyZhCn', 'locationZhHk', 'locationZhCn'] as const
@@ -58,6 +59,7 @@ const editColumns = [
 ]
 
 export default function WorkingExperience() {
+  const { t, localizeKnown } = useI18n()
   const [messageApi, contextHolder] = message.useMessage()
   const { data, confirmLoading, isLoading, deleteWorkingExp, editWorkingExp, addWorkingExp } = useExperienceHooks()
 
@@ -69,7 +71,7 @@ export default function WorkingExperience() {
   const handleDelete = async (id: number) => {
     messageApi.open({
       type: 'loading',
-      content: 'Delete in progress',
+      content: t.working.deleteInProgress,
       duration: 0
     })
 
@@ -78,12 +80,12 @@ export default function WorkingExperience() {
       messageApi.destroy()
       messageApi.open({
         type: 'success',
-        content: 'Delete success!!'
+        content: t.common.deleteSuccess
       })
     } catch (error) {
       messageApi.destroy()
       if (error instanceof Error) {
-        messageApi.error(error?.message)
+        messageApi.error(localizeKnown(error.message))
       }
     }
   }
@@ -100,7 +102,7 @@ export default function WorkingExperience() {
       switch (true) {
         case isAddMode: {
           await addWorkingExp(postBody)
-          messageApi.success('add success!!')
+          messageApi.success(t.working.addSuccess)
           break
         }
         case !isAddMode: {
@@ -108,13 +110,13 @@ export default function WorkingExperience() {
             id: editItemId,
             postBody
           })
-          messageApi.success('edit success!!')
+          messageApi.success(t.working.editSuccess)
           break
         }
       }
     } catch (error) {
       if (error instanceof Error) {
-        messageApi.error(error.message)
+        messageApi.error(localizeKnown(error.message))
       }
     } finally {
       setModalOpen(false)
@@ -134,7 +136,7 @@ export default function WorkingExperience() {
     onDelete: (record) => {
       handleDelete(record.id)
     }
-  })
+  }, t)
 
   const expandedRowRender = (record: WorkingExperience) => (
     <Table<KeyResponsibility> columns={getSubTableColumns()} dataSource={record.keyResponsibilities ?? []} rowKey={'id'} pagination={false} scroll={{ x: 'max-content' }} />
@@ -147,10 +149,10 @@ export default function WorkingExperience() {
       <Table<WorkingExperience> expandable={{ expandedRowRender, defaultExpandedRowKeys: ['0'], fixed: 'left' }} loading={isLoading} dataSource={data} columns={columns} rowKey={'id'} scroll={{ x: 'max-content' }} />
 
       <Button type="primary" className="mt-3" onClick={() => setModalOpen(true)}>
-        Add a Experience !!
+        {t.working.add}
       </Button>
 
-      {modalOpen && <EditModal title={editData ? 'edit Experience' : 'add a Experience'} isOpen={modalOpen} confirmLoading={confirmLoading} editData={editData} editColumns={editColumns} onSave={handleSave} onClose={handleCancel} />}
+      {modalOpen && <EditModal title={editData ? t.working.editTitle : t.working.addTitle} isOpen={modalOpen} confirmLoading={confirmLoading} editData={editData} editColumns={editColumns} onSave={handleSave} onClose={handleCancel} />}
     </section>
   )
 }

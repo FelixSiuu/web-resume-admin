@@ -5,6 +5,9 @@ import { PictureOutlined } from '@ant-design/icons'
 import { Button, Input, Popconfirm, Typography, Upload, message } from 'antd'
 import type { UploadProps } from 'antd'
 import ImgCrop from 'antd-img-crop'
+import { useI18n } from '@/i18n/useI18n'
+import { fill } from '@/i18n/fill'
+import { contentLanguageLabel } from '@/i18n/locale'
 import { COVER_ASPECT, COVER_CROP_TOO_LARGE_ERROR, validateCoverUploadFile, validateProjectCoverFile } from '@/utils/projectCover'
 import type { CoverDraft } from '@/utils/projectImage'
 
@@ -38,9 +41,11 @@ export default function ProjectCover({
   imageAlt,
   savedCaptionZhHk,
   savedCaptionZhCn,
-  saveLabel = 'Save Project',
+  saveLabel,
   onDraftChange
 }: ProjectCoverProps) {
+  const { t, localizeKnown } = useI18n()
+  const resolvedSaveLabel = saveLabel ?? t.project.save
   const [messageApi, contextHolder] = message.useMessage()
   const [caption, setCaption] = useState(imageAlt ?? '')
   const [captionFrom, setCaptionFrom] = useState(imageAlt)
@@ -91,7 +96,7 @@ export default function ProjectCover({
   }, [])
 
   const previewUrl = shownImageUrl(localUrl, imageUrl, removeSaved)
-  const alt = caption.trim() || 'Project cover'
+  const alt = caption.trim() || t.cover.altFallback
   const savedCaption = (imageAlt ?? '').trim()
   const savedZhHk = (savedCaptionZhHk ?? '').trim()
   const savedZhCn = (savedCaptionZhCn ?? '').trim()
@@ -113,7 +118,7 @@ export default function ProjectCover({
     const result = validateProjectCoverFile(file)
     allowPrepare.current = result.isValid
     if (!result.isValid) {
-      void messageApi.error(result.errorMessage || 'This image cannot be used as a cover.')
+      void messageApi.error(localizeKnown(result.errorMessage || t.cover.cannotUse))
       return false
     }
     return true
@@ -124,7 +129,7 @@ export default function ProjectCover({
 
     const result = validateCoverUploadFile(file)
     if (!result.isValid) {
-      void messageApi.error(result.errorMessage || COVER_CROP_TOO_LARGE_ERROR)
+      void messageApi.error(localizeKnown(result.errorMessage || COVER_CROP_TOO_LARGE_ERROR))
       return Upload.LIST_IGNORE
     }
 
@@ -140,7 +145,7 @@ export default function ProjectCover({
   return (
     <div className="mb-6">
       {contextHolder}
-      <div className="mb-2 font-medium">Cover</div>
+      <div className="mb-2 font-medium">{t.cover.label}</div>
       <div className="relative mb-3 aspect-video w-full max-w-xl overflow-hidden rounded border border-gray-200 bg-gray-50">
         {previewUrl ? (
           // Blob previews and OSS URLs stay on a plain img, same as the avatar preview.
@@ -149,7 +154,7 @@ export default function ProjectCover({
         ) : (
           <div className="absolute inset-0 flex min-h-40 flex-col items-center justify-center gap-2 text-gray-400">
             <PictureOutlined aria-hidden className="text-3xl" />
-            <span>No cover image</span>
+            <span>{t.cover.empty}</span>
           </div>
         )}
       </div>
@@ -160,7 +165,7 @@ export default function ProjectCover({
           aspectSlider={true}
           rotationSlider={false}
           quality={0.92}
-          modalTitle="Crop cover"
+          modalTitle={t.cover.cropTitle}
           modalClassName="project-cover-crop-modal"
           modalWidth="min(880px, calc(100vw - 48px))"
           modalProps={{ centered: true }}
@@ -174,21 +179,21 @@ export default function ProjectCover({
             maxCount={1}
           >
             <Button type="primary" disabled={disabled}>
-              {previewUrl ? 'Replace cover' : 'Upload cover'}
+              {previewUrl ? t.cover.replace : t.cover.upload}
             </Button>
           </Upload>
         </ImgCrop>
 
         {pendingFile ? (
           <Button htmlType="button" disabled={disabled} onClick={clearPendingFile}>
-            Clear selected cover
+            {t.cover.clear}
           </Button>
         ) : null}
 
         {!pendingFile && previewUrl ? (
-          <Popconfirm title="Remove this cover when you save?" onConfirm={() => setRemoveSaved(true)} okText="Remove cover" cancelText="Cancel">
+          <Popconfirm title={t.cover.removeConfirm} onConfirm={() => setRemoveSaved(true)} okText={t.cover.remove} cancelText={t.common.cancel}>
             <Button htmlType="button" danger disabled={disabled}>
-              Remove cover
+              {t.cover.remove}
             </Button>
           </Popconfirm>
         ) : null}
@@ -196,7 +201,7 @@ export default function ProjectCover({
 
       {pendingCoverChange ? (
         <Text type="danger" className="mt-3 block max-w-xl">
-          This cover change is not saved yet. Click {saveLabel} below to finish.
+          {fill(t.cover.unsaved, { saveLabel: resolvedSaveLabel })}
         </Text>
       ) : null}
 
@@ -207,37 +212,37 @@ export default function ProjectCover({
         <Input
           id="project-cover-caption"
           value={caption}
-          placeholder="Optional. Used as the image alt text."
+          placeholder={t.cover.captionPlaceholder}
           onChange={(event) => setCaption(event.target.value)}
           disabled={disabled}
         />
       </div>
       <div className="mt-3 max-w-xl">
         <label className="mb-1 block" htmlFor="project-cover-caption-zh-hk">
-          Caption zh-HK
+          {contentLanguageLabel('Caption', 'zh-HK')}
         </label>
         <Input
           id="project-cover-caption-zh-hk"
           value={captionZhHk}
-          placeholder="Optional."
+          placeholder={t.cover.optional}
           onChange={(event) => setCaptionZhHk(event.target.value)}
           disabled={disabled}
         />
       </div>
       <div className="mt-3 max-w-xl">
         <label className="mb-1 block" htmlFor="project-cover-caption-zh-cn">
-          Caption zh-CN
+          {contentLanguageLabel('Caption', 'zh-CN')}
         </label>
         <Input
           id="project-cover-caption-zh-cn"
           value={captionZhCn}
-          placeholder="Optional."
+          placeholder={t.cover.optional}
           onChange={(event) => setCaptionZhCn(event.target.value)}
           disabled={disabled}
         />
       </div>
       <p className="mt-3 max-w-xl text-xs text-gray-500">
-        JPG, PNG, or WebP. The file you select must be 5MB or smaller. If cropping makes the image larger than 5MB, it is not uploaded.
+        {t.cover.hint}
       </p>
     </div>
   )

@@ -3,6 +3,7 @@
 import { LockOutlined } from '@ant-design/icons'
 import { Button, Form, Input, Typography, message } from 'antd'
 import { useChangePasswordMutation } from '@/hooks/useAccountHooks'
+import { useI18n } from '@/i18n/useI18n'
 
 const { Title } = Typography
 
@@ -19,6 +20,7 @@ type ChangePasswordFormProps = {
 }
 
 const ChangePasswordForm = ({ messageApi }: ChangePasswordFormProps) => {
+  const { t, localizeKnown } = useI18n()
   const [form] = Form.useForm<ChangePasswordFormValues>()
   const { changePassword, isPendingChangePassword } = useChangePasswordMutation()
 
@@ -29,14 +31,14 @@ const ChangePasswordForm = ({ messageApi }: ChangePasswordFormProps) => {
         newPassword: values.newPassword
       })
     } catch (error) {
-      const errorText = error instanceof Error ? error.message : 'Failed to update password'
+      const errorText = error instanceof Error ? localizeKnown(error.message) : t.account.updatePasswordFailed
       messageApi.error(errorText)
     }
   }
 
   return (
     <>
-      <Title level={5}>Change Password</Title>
+      <Title level={5}>{t.account.changePassword}</Title>
       <Form
         form={form}
         name="change-password"
@@ -46,46 +48,46 @@ const ChangePasswordForm = ({ messageApi }: ChangePasswordFormProps) => {
         autoComplete="off"
         style={{ maxWidth: 400 }}
       >
-        <Form.Item name="oldPassword" label="Current password" rules={[{ required: true, message: 'Please input your current password!' }]}>
-          <Input.Password prefix={<LockOutlined />} placeholder="Current password" allowClear />
+        <Form.Item name="oldPassword" label={t.account.currentPassword} rules={[{ required: true, message: t.account.currentPasswordRequired }]}>
+          <Input.Password prefix={<LockOutlined />} placeholder={t.account.currentPassword} allowClear />
         </Form.Item>
 
         <Form.Item
           name="newPassword"
-          label="New password"
+          label={t.account.newPassword}
           rules={[
-            { required: true, message: 'Please input your new password!' },
+            { required: true, message: t.account.newPasswordRequired },
             {
               pattern: /^(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d]{8,20}$/,
-              message: 'Password must be 8-20 characters and include letters and numbers'
+              message: t.account.passwordRule
             }
           ]}
         >
-          <Input.Password prefix={<LockOutlined />} placeholder="8-20 chars, letters and numbers" allowClear />
+          <Input.Password prefix={<LockOutlined />} placeholder={t.account.passwordPlaceholder} allowClear />
         </Form.Item>
 
         <Form.Item
           name="confirmPassword"
-          label="Confirm new password"
+          label={t.account.confirmNewPassword}
           dependencies={['newPassword']}
           rules={[
-            { required: true, message: 'Please confirm your new password!' },
+            { required: true, message: t.account.confirmNewPasswordRequired },
             ({ getFieldValue }) => ({
               validator(_, value) {
                 if (!value || getFieldValue('newPassword') === value) {
                   return Promise.resolve()
                 }
-                return Promise.reject(new Error('The two passwords do not match!'))
+                return Promise.reject(new Error(t.account.passwordsMismatch))
               }
             })
           ]}
         >
-          <Input.Password prefix={<LockOutlined />} placeholder="Confirm new password" allowClear />
+          <Input.Password prefix={<LockOutlined />} placeholder={t.account.confirmNewPassword} allowClear />
         </Form.Item>
 
         <Form.Item>
           <Button type="primary" htmlType="submit" loading={isPendingChangePassword}>
-            Update Password
+            {t.account.updatePassword}
           </Button>
         </Form.Item>
       </Form>

@@ -4,6 +4,9 @@ import { useEffect, useRef } from 'react'
 import { Button, Card, Form, Input, Space, Switch, message } from 'antd'
 import { MinusCircleOutlined, PlusOutlined } from '@ant-design/icons'
 import { useRouter } from 'next/navigation'
+import { useI18n } from '@/i18n/useI18n'
+import { fill } from '@/i18n/fill'
+import { contentLanguageLabel } from '@/i18n/locale'
 import { useProjectDetailQuery, useProjectMutations } from '@/hooks/useProjectsHooks'
 import { ProjectDto } from '@/services/myInfo.service'
 import ProjectCover from '@/components/project/ProjectCover'
@@ -41,12 +44,12 @@ type ProjectTextFieldName = 'name' | 'value' | 'summary' | 'role' | 'duration' |
 const projectTextFields: Array<{
   name: ProjectTextFieldName
   label: string
-  requiredMessage?: string
+  required?: boolean
   minRows?: number
 }> = [
-  { name: 'name', label: 'Name', requiredMessage: 'Please input name!' },
-  { name: 'value', label: 'Value', requiredMessage: 'Please input value!' },
-  { name: 'summary', label: 'Summary', requiredMessage: 'Please input summary!', minRows: 3 },
+  { name: 'name', label: 'Name', required: true },
+  { name: 'value', label: 'Value', required: true, minRows: 3 },
+  { name: 'summary', label: 'Summary', required: true, minRows: 3 },
   { name: 'role', label: 'Role' },
   { name: 'duration', label: 'Duration' },
   { name: 'challenge', label: 'Challenge', minRows: 2 },
@@ -98,13 +101,14 @@ const toNullable = (value?: string): string | null => {
 }
 
 export default function ProjectForm({ mode, slug }: ProjectFormProps) {
+  const { t, href, localizeKnown } = useI18n()
   const router = useRouter()
   const [form] = Form.useForm<ProjectFormValues>()
   const [messageApi, contextHolder] = message.useMessage()
   const { detail, isLoadingDetail } = useProjectDetailQuery(slug)
   const { addProject, editProject, uploadHeroImage, deleteHeroImage, updateHeroCaption, confirmLoading } = useProjectMutations()
   const coverDraft = useRef<CoverDraft>({ file: null, caption: '', captionZhHk: '', captionZhCn: '', removeSaved: false })
-  const savedCover = mode === 'edit' ? projectImageFrom(detail?.heroImage, detail?.name || 'Project cover') : null
+  const savedCover = mode === 'edit' ? projectImageFrom(detail?.heroImage, detail?.name || t.project.coverFallback) : null
 
   useEffect(() => {
     if (mode !== 'edit' || !detail) return
@@ -158,17 +162,17 @@ export default function ProjectForm({ mode, slug }: ProjectFormProps) {
     }
     const postBody = withLanguageFields(loadedLanguages, edited, PROJECT_LANGUAGE_FIELDS)
 
-    const savedLabel = mode === 'add' ? 'Add success!!' : 'Edit success!!'
+    const savedLabel = mode === 'add' ? t.common.addSuccess : t.common.editSuccess
 
     try {
       if (mode === 'add') {
         await addProject(postBody)
       } else {
-        if (!slug) throw new Error('Missing project slug')
+        if (!slug) throw new Error(t.project.missingSlug)
         await editProject({ slug, postBody })
       }
     } catch (error) {
-      if (error instanceof Error && error.message) messageApi.error(error.message)
+      if (error instanceof Error && error.message) messageApi.error(localizeKnown(error.message))
       return
     }
 
@@ -197,12 +201,12 @@ export default function ProjectForm({ mode, slug }: ProjectFormProps) {
       } else {
         messageApi.success(savedLabel)
       }
-      router.push('/overview/projects')
+      router.push(href('/overview/projects'))
     } catch (error) {
-      if (error instanceof Error && error.message) messageApi.error(error.message)
+      if (error instanceof Error && error.message) messageApi.error(localizeKnown(error.message))
       const slugChanged = mode === 'edit' && postBody.slug !== slug
       if (mode === 'add' || slugChanged) {
-        router.push(`/overview/projects/${postBody.slug}`)
+        router.push(href(`/overview/projects/${postBody.slug}`))
       }
     }
   }
@@ -228,32 +232,36 @@ export default function ProjectForm({ mode, slug }: ProjectFormProps) {
             imageAlt={savedCover ? (detail?.heroImage?.caption ?? '') : undefined}
             savedCaptionZhHk={savedCover ? (detail?.heroImage?.captionZhHk ?? '') : undefined}
             savedCaptionZhCn={savedCover ? (detail?.heroImage?.captionZhCn ?? '') : undefined}
-            saveLabel={mode === 'add' ? 'Create Project' : 'Save Project'}
+            saveLabel={mode === 'add' ? t.project.create : t.project.save}
             onDraftChange={(draft) => {
               coverDraft.current = draft
             }}
           />
           <Form.Item
-            label="Slug"
+            label={t.project.slug}
             name="slug"
             rules={[
-              { required: true, message: 'Please input slug!' },
+              { required: true, message: t.project.slugRequired },
               {
                 pattern: /^[a-zA-Z0-9_-]+$/,
-                message: 'Slug can only contain letters, numbers, underscores, or hyphens'
+                message: t.project.slugPattern
               }
             ]}
           >
-            <Input placeholder="e.g. my-project_1" />
+            <Input placeholder={t.project.slugPlaceholder} />
           </Form.Item>
           {projectTextFields.map((field) => {
             const languages: Array<{ name: ProjectLanguageField; label: string }> = [
-              { name: `${field.name}ZhHk` as ProjectLanguageField, label: `${field.label} zh-HK` },
-              { name: `${field.name}ZhCn` as ProjectLanguageField, label: `${field.label} zh-CN` }
+              { name: `${field.name}ZhHk` as ProjectLanguageField, label: contentLanguageLabel(field.label, 'zh-HK') },
+              { name: `${field.name}ZhCn` as ProjectLanguageField, label: contentLanguageLabel(field.label, 'zh-CN') }
             ]
             return (
               <div key={field.name}>
-                <Form.Item label={field.label} name={field.name} rules={field.requiredMessage ? [{ required: true, message: field.requiredMessage }] : undefined}>
+                <Form.Item
+                  label={field.label}
+                  name={field.name}
+                  rules={field.required ? [{ required: true, message: fill(t.common.pleaseInput, { title: field.label }) }] : undefined}
+                >
                   {field.minRows ? <Input.TextArea autoSize={{ minRows: field.minRows }} /> : <Input />}
                 </Form.Item>
                 {languages.map((languageField) => (
@@ -262,18 +270,18 @@ export default function ProjectForm({ mode, slug }: ProjectFormProps) {
                   </Form.Item>
                 ))}
                 {field.name === 'summary' ? (
-                  <Form.Item label="Featured" name="featured" valuePropName="checked">
+                  <Form.Item label={t.project.featured} name="featured" valuePropName="checked">
                     <Switch />
                   </Form.Item>
                 ) : null}
               </div>
             )
           })}
-          <Form.Item label="Live URL" name="liveUrl" rules={[{ type: 'url', warningOnly: true, message: 'Please input valid URL' }]}>
-            <Input placeholder="https://..." />
+          <Form.Item label={t.project.liveUrl} name="liveUrl" rules={[{ type: 'url', warningOnly: true, message: t.project.urlInvalid }]}>
+            <Input placeholder={t.project.urlPlaceholder} />
           </Form.Item>
-          <Form.Item label="Repo URL" name="repoUrl" rules={[{ type: 'url', warningOnly: true, message: 'Please input valid URL' }]}>
-            <Input placeholder="https://..." />
+          <Form.Item label={t.project.repoUrl} name="repoUrl" rules={[{ type: 'url', warningOnly: true, message: t.project.urlInvalid }]}>
+            <Input placeholder={t.project.urlPlaceholder} />
           </Form.Item>
 
           <Form.List name="stacks">
@@ -281,18 +289,18 @@ export default function ProjectForm({ mode, slug }: ProjectFormProps) {
               <>
                 {fields.map(({ key, name, ...restField }) => (
                   <Space key={key} align="start" className="mb-3 flex">
-                    <Form.Item {...restField} label="Stack Name" name={[name, 'stackName']} rules={[{ required: true, message: 'Please input stack name!' }]}>
+                    <Form.Item {...restField} label={t.project.stackName} name={[name, 'stackName']} rules={[{ required: true, message: t.project.stackNameRequired }]}>
                       <Input />
                     </Form.Item>
                     <Button danger type="text" icon={<MinusCircleOutlined />} onClick={() => remove(name)} className="mt-7.5">
-                      Remove
+                      {t.common.remove}
                     </Button>
                   </Space>
                 ))}
 
                 <Form.Item>
                   <Button type="dashed" onClick={() => add({ stackName: '' })} icon={<PlusOutlined />}>
-                    Add stack
+                    {t.project.addStack}
                   </Button>
                 </Form.Item>
               </>
@@ -300,11 +308,11 @@ export default function ProjectForm({ mode, slug }: ProjectFormProps) {
           </Form.List>
 
           <Form.Item className="mb-0 flex justify-end gap-2">
-            <Button htmlType="button" className="mr-4" onClick={() => router.push('/overview/projects')}>
-              Cancel
+            <Button htmlType="button" className="mr-4" onClick={() => router.push(href('/overview/projects'))}>
+              {t.common.cancel}
             </Button>
             <Button type="primary" htmlType="submit" loading={confirmLoading}>
-              {mode === 'add' ? 'Create Project' : 'Save Project'}
+              {mode === 'add' ? t.project.create : t.project.save}
             </Button>
           </Form.Item>
         </Form>

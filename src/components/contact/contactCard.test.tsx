@@ -4,6 +4,20 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import ContactCard from './contactCard'
 import { MAX_AVATAR_SIZE } from '@/utils/avatar'
 
+const pathnameRef = vi.hoisted(() => ({ current: '/en/overview/contact' }))
+
+vi.mock('next/navigation', () => ({
+  usePathname: () => pathnameRef.current,
+  useRouter: () => ({
+    push: vi.fn(),
+    replace: vi.fn(),
+    refresh: vi.fn(),
+    back: vi.fn(),
+    forward: vi.fn(),
+    prefetch: vi.fn()
+  })
+}))
+
 vi.mock('@/utils/avatar', async () => {
   const actual = await vi.importActual<typeof import('@/utils/avatar')>('@/utils/avatar')
   return {
@@ -69,6 +83,7 @@ const publicCheckboxFor = (label: string) => {
 
 describe('ContactCard', () => {
   beforeEach(() => {
+    pathnameRef.current = '/en/overview/contact'
     mockData = undefined
     mockAvatarPreview = null
     updateContactMock.mockClear()
@@ -85,7 +100,7 @@ describe('ContactCard', () => {
     fireEvent.change(screen.getByLabelText('Title'), {
       target: { value: '  Frontend Engineer ' }
     })
-    fireEvent.change(screen.getByLabelText('Title zh-HK'), {
+    fireEvent.change(screen.getByLabelText('Title (繁體中文)'), {
       target: { value: '  前端工程師  ' }
     })
     fireEvent.change(screen.getByLabelText('Email'), {
@@ -97,7 +112,7 @@ describe('ContactCard', () => {
     fireEvent.change(screen.getByLabelText('Address'), {
       target: { value: '  Kowloon  ' }
     })
-    fireEvent.change(screen.getByLabelText('Address zh-CN'), {
+    fireEvent.change(screen.getByLabelText('Address (简体中文)'), {
       target: { value: '  九龙  ' }
     })
     fireEvent.click(screen.getByRole('button', { name: 'Save Contact' }))
@@ -126,9 +141,24 @@ describe('ContactCard', () => {
       }
     })
     expect(screen.getAllByRole('checkbox', { name: 'Public' })).toHaveLength(5)
-    expect(screen.queryByLabelText('Display Name zh-HK')).not.toBeInTheDocument()
-    expect(screen.queryByLabelText('Email zh-HK')).not.toBeInTheDocument()
-    expect(screen.queryByLabelText('Phone zh-HK')).not.toBeInTheDocument()
+    expect(screen.queryByLabelText('Display Name (繁體中文)')).not.toBeInTheDocument()
+    expect(screen.queryByLabelText('Email (繁體中文)')).not.toBeInTheDocument()
+    expect(screen.queryByLabelText('Phone (繁體中文)')).not.toBeInTheDocument()
+  })
+
+  it('keeps multilingual field titles fixed when the UI language is Traditional Chinese', () => {
+    pathnameRef.current = '/zh-HK/overview/contact'
+    render(<ContactCard />)
+
+    expect(screen.getByLabelText('Title')).toBeInTheDocument()
+    expect(screen.getByLabelText('Title (繁體中文)')).toBeInTheDocument()
+    expect(screen.getByLabelText('Title (简体中文)')).toBeInTheDocument()
+    expect(screen.getByLabelText('Address')).toBeInTheDocument()
+    expect(screen.getByLabelText('Address (繁體中文)')).toBeInTheDocument()
+    expect(screen.getByLabelText('Address (简体中文)')).toBeInTheDocument()
+    expect(screen.getByLabelText('顯示名稱')).toBeInTheDocument()
+    expect(screen.queryByLabelText('職稱')).not.toBeInTheDocument()
+    expect(screen.queryByLabelText('地址')).not.toBeInTheDocument()
   })
 
   it('shows fetched contact values in form', async () => {
@@ -159,7 +189,7 @@ describe('ContactCard', () => {
       expect(screen.getByDisplayValue('工程師')).toBeInTheDocument()
     })
 
-    fireEvent.change(screen.getByLabelText('Title zh-CN'), {
+    fireEvent.change(screen.getByLabelText('Title (简体中文)'), {
       target: { value: '软件工程师' }
     })
     fireEvent.click(publicCheckboxFor('Address'))
@@ -196,7 +226,7 @@ describe('ContactCard', () => {
       expect(screen.getByDisplayValue('九龍')).toBeInTheDocument()
     })
 
-    fireEvent.change(screen.getByLabelText('Title zh-HK'), {
+    fireEvent.change(screen.getByLabelText('Title (繁體中文)'), {
       target: { value: '   ' }
     })
     fireEvent.click(screen.getByRole('button', { name: 'Save Contact' }))
@@ -226,16 +256,16 @@ describe('ContactCard', () => {
     render(<ContactCard />)
 
     await waitFor(() => {
-      expect(screen.getByLabelText('Title zh-HK')).toHaveValue('')
-      expect(screen.getByLabelText('Title zh-CN')).toHaveValue('工程师')
-      expect(screen.getByLabelText('Address zh-HK')).toHaveValue('九龍')
-      expect(screen.getByLabelText('Address zh-CN')).toHaveValue('')
+      expect(screen.getByLabelText('Title (繁體中文)')).toHaveValue('')
+      expect(screen.getByLabelText('Title (简体中文)')).toHaveValue('工程师')
+      expect(screen.getByLabelText('Address (繁體中文)')).toHaveValue('九龍')
+      expect(screen.getByLabelText('Address (简体中文)')).toHaveValue('')
     })
 
     expect(publicCheckboxFor('Title')).toBeChecked()
     expect(publicCheckboxFor('Address')).not.toBeChecked()
-    expect(screen.getByLabelText('Title zh-HK').closest('.ant-form-item')?.querySelector('[type="checkbox"]')).toBeNull()
-    expect(screen.getByLabelText('Address zh-CN').closest('.ant-form-item')?.querySelector('[type="checkbox"]')).toBeNull()
+    expect(screen.getByLabelText('Title (繁體中文)').closest('.ant-form-item')?.querySelector('[type="checkbox"]')).toBeNull()
+    expect(screen.getByLabelText('Address (简体中文)').closest('.ant-form-item')?.querySelector('[type="checkbox"]')).toBeNull()
   })
 
   it('shows remove avatar button when avatar preview exists', () => {

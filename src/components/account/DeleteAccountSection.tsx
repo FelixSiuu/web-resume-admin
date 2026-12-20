@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from 'react'
 import type { InputRef } from 'antd'
 import { Button, Form, Input, Modal, Typography } from 'antd'
 import { useDeleteAccountMutation, useRequestDeleteTokenMutation } from '@/hooks/useAccountHooks'
+import { fill } from '@/i18n/fill'
+import { useI18n } from '@/i18n/useI18n'
 
 const { Paragraph, Text, Title } = Typography
 
@@ -19,8 +21,6 @@ type Notice = {
 type DeleteCodeForm = {
   code: string
 }
-
-const resendLabel = (seconds: number) => (seconds > 0 ? `Resend in ${seconds}s` : 'Resend')
 
 const cooldownSecondsFrom = (data: CoolDownVo | null | undefined): number | undefined => {
   if (!data || typeof data.cd !== 'number' || !Number.isFinite(data.cd)) return undefined
@@ -40,6 +40,8 @@ const isValidateError = (error: unknown): error is { errorFields: unknown } =>
   typeof error === 'object' && error !== null && 'errorFields' in error
 
 const DeleteAccountSection = () => {
+  const { t, localizeKnown } = useI18n()
+  const resendLabel = (seconds: number) => (seconds > 0 ? fill(t.deleteAccount.resendIn, { seconds }) : t.deleteAccount.resend)
   const [form] = Form.useForm<DeleteCodeForm>()
   const codeValue = Form.useWatch('code', form)
   const codeInputRef = useRef<InputRef>(null)
@@ -149,7 +151,7 @@ const DeleteAccountSection = () => {
       setShowUnverifiedPrompt(false)
     } catch (error) {
       if (generation !== requestGeneration.current) return
-      const errorText = error instanceof Error ? error.message : 'Failed to send verification code'
+      const errorText = error instanceof Error ? localizeKnown(error.message) : t.deleteAccount.sendFailed
       setMaskedEmail(null)
       setNotice({ message: errorText, tone: 'danger' })
       if (startedOnConfirm) setShowUnverifiedPrompt(false)
@@ -171,7 +173,7 @@ const DeleteAccountSection = () => {
       await deleteAccount({ code })
     } catch (error) {
       if (generation !== requestGeneration.current || isValidateError(error)) return
-      const errorText = error instanceof Error ? error.message : 'Failed to delete account'
+      const errorText = error instanceof Error ? localizeKnown(error.message) : t.deleteAccount.deleteFailed
       form.setFields([{ name: 'code', errors: [errorText] }])
     } finally {
       inFlight.current = false
@@ -180,22 +182,22 @@ const DeleteAccountSection = () => {
 
   return (
     <>
-      <Title level={5}>Delete Account</Title>
+      <Title level={5}>{t.deleteAccount.title}</Title>
       <Text type="secondary" className="mb-4 block">
-        Permanently delete your account and sign out. This cannot be undone.
+        {t.deleteAccount.summary}
       </Text>
       <Button danger onClick={handleOpen}>
-        Delete Account
+        {t.deleteAccount.button}
       </Button>
 
       <Modal
-        title="Delete account?"
+        title={t.deleteAccount.modalTitle}
         open={open}
         onCancel={handleClose}
         afterClose={handleAfterClose}
-        okText={step === 'confirm' ? 'Send verification code' : 'Permanently delete'}
+        okText={step === 'confirm' ? t.deleteAccount.sendCode : t.deleteAccount.permanentlyDelete}
         okType={step === 'verify' ? 'danger' : 'primary'}
-        cancelText="Cancel"
+        cancelText={t.common.cancel}
         confirmLoading={step === 'verify' ? isPendingDeleteAccount : isPendingRequestDeleteToken}
         okButtonProps={{
           disabled: busy || (step === 'verify' && !hasCode)
@@ -212,10 +214,10 @@ const DeleteAccountSection = () => {
         {step === 'confirm' ? (
           <>
             <Paragraph>
-              This action cannot be undone. You will need to register again to use this admin system.
+              {t.deleteAccount.confirmBody}
             </Paragraph>
             <Paragraph className="mb-0">
-              Clicking Send verification code will send a verification code to your email.
+              {t.deleteAccount.sendHint}
             </Paragraph>
             {notice && (
               <Paragraph type={notice.tone === 'danger' ? 'danger' : undefined} className="mt-3 mb-0">
@@ -223,7 +225,7 @@ const DeleteAccountSection = () => {
               </Paragraph>
             )}
             {showUnverifiedPrompt && (
-              <Paragraph className="mt-3 mb-0">Verify your email first in the Email section on this page.</Paragraph>
+              <Paragraph className="mt-3 mb-0">{t.deleteAccount.verifyFirst}</Paragraph>
             )}
           </>
         ) : (
@@ -244,18 +246,18 @@ const DeleteAccountSection = () => {
                 <strong>{maskedEmail}</strong>
               </Paragraph>
             ) : null}
-            <Paragraph>This action cannot be undone.</Paragraph>
+            <Paragraph>{t.deleteAccount.cannotUndo}</Paragraph>
             <Form form={form} layout="vertical" requiredMark={false} autoComplete="off" disabled={busy} onFinish={() => void handleDelete()}>
               <Form.Item
                 name="code"
-                label="Verification code"
+                label={t.deleteAccount.codeLabel}
                 rules={[
                   {
                     validator: async (_, value: unknown) => {
                       const code = typeof value === 'string' ? value.trim() : ''
-                      if (!code) throw new Error('Please enter the verification code.')
+                      if (!code) throw new Error(t.deleteAccount.codeRequired)
                       if (!VERIFICATION_CODE_PATTERN.test(code)) {
-                        throw new Error('Enter a 6-character code using letters and numbers.')
+                        throw new Error(t.deleteAccount.codePattern)
                       }
                     }
                   }
@@ -268,7 +270,7 @@ const DeleteAccountSection = () => {
                   autoCapitalize="off"
                   spellCheck={false}
                   maxLength={6}
-                  placeholder="Verification code"
+                  placeholder={t.deleteAccount.codePlaceholder}
                 />
               </Form.Item>
               <Button
