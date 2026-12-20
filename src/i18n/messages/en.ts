@@ -39,6 +39,7 @@ export const en = {
     overview: 'Overview',
     aboutMe: 'About Me',
     coreSkills: 'Core Skills',
+    workingExperience: 'Working Exp',
     education: 'Education',
     contact: 'Contact',
     projects: 'Projects',

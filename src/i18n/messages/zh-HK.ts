@@ -41,6 +41,7 @@ const zhHK: Messages = {
     overview: '總覽',
     aboutMe: '關於我',
     coreSkills: '核心技能',
+    workingExperience: '工作經驗',
     education: '學歷',
     contact: '聯絡方式',
     projects: '專案',

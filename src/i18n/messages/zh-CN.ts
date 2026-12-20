@@ -41,6 +41,7 @@ const zhCN: Messages = {
     overview: '概览',
     aboutMe: '关于我',
     coreSkills: '核心技能',
+    workingExperience: '工作经验',
     education: '教育经历',
     contact: '联系方式',
     projects: '项目',
