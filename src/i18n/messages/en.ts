@@ -167,7 +167,7 @@ export const en = {
     publicApi: 'Public API',
     publicApiIntro: 'This section lists public APIs. These URLs can be called without login.',
     publicApiLanguage:
-      'From a frontend developer\'s point of view, the response language can be changed in two ways: the query parameter ?lang= and the Accept-Language header. ?lang= takes priority over Accept-Language. If neither is present, the default is en.',
+      'The response language can be changed in two ways: the query parameter ?lang= and the Accept-Language header. ?lang= takes priority over Accept-Language. If neither is present, the default is en.',
     publicApiLangLabel: 'Response language',
     apiBaseMissing: 'Set NEXT_PUBLIC_API_BASE_URL to build public API URLs.',
     apiUsernameMissing: 'The auth store has no username, so public API URLs cannot be built.',

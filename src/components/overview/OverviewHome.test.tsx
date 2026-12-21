@@ -235,7 +235,7 @@ describe('OverviewHome', () => {
     expect(screen.getByText('This section lists public APIs. These URLs can be called without login.')).toBeInTheDocument()
     expect(
       screen.getByText(
-        'From a frontend developer\'s point of view, the response language can be changed in two ways: the query parameter ?lang= and the Accept-Language header. ?lang= takes priority over Accept-Language. If neither is present, the default is en.'
+        'The response language can be changed in two ways: the query parameter ?lang= and the Accept-Language header. ?lang= takes priority over Accept-Language. If neither is present, the default is en.'
       )
     ).toBeInTheDocument()
   })
@@ -247,7 +247,7 @@ describe('OverviewHome', () => {
     expect(screen.getByText('本節列出公開 API。這些網址無需登入即可呼叫。')).toBeInTheDocument()
     expect(
       screen.getByText(
-        '以前端開發者的角度，可用兩種方式更改回應語言：查詢參數 ?lang=，以及 Accept-Language 標頭。?lang= 優先於 Accept-Language。若兩者都沒有，預設語言是 en。'
+        '回應語言可用兩種方式更改：查詢參數 ?lang=，以及 Accept-Language 標頭。?lang= 優先於 Accept-Language。若兩者都沒有，預設語言是 en。'
       )
     ).toBeInTheDocument()
     expect(screen.getByRole('radio', { name: 'en' })).not.toBeChecked()
@@ -290,7 +290,7 @@ describe('OverviewHome', () => {
     expect(screen.getByText('本节列出公开 API。这些地址无需登录即可调用。')).toBeInTheDocument()
     expect(
       screen.getByText(
-        '从前端开发者的角度，可用两种方式更改响应语言：查询参数 ?lang=，以及 Accept-Language 请求头。?lang= 优先于 Accept-Language。若两者都没有，默认语言是 en。'
+        '响应语言可用两种方式更改：查询参数 ?lang=，以及 Accept-Language 请求头。?lang= 优先于 Accept-Language。若两者都没有，默认语言是 en。'
       )
     ).toBeInTheDocument()
     expect(screen.getByRole('radio', { name: 'zh-HK' })).toBeChecked()

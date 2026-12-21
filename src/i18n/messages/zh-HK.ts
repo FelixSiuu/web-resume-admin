@@ -169,7 +169,7 @@ const zhHK: Messages = {
     publicApi: '公開 API',
     publicApiIntro: '本節列出公開 API。這些網址無需登入即可呼叫。',
     publicApiLanguage:
-      '以前端開發者的角度，可用兩種方式更改回應語言：查詢參數 ?lang=，以及 Accept-Language 標頭。?lang= 優先於 Accept-Language。若兩者都沒有，預設語言是 en。',
+      '回應語言可用兩種方式更改：查詢參數 ?lang=，以及 Accept-Language 標頭。?lang= 優先於 Accept-Language。若兩者都沒有，預設語言是 en。',
     publicApiLangLabel: '回應語言',
     apiBaseMissing: '請設定 NEXT_PUBLIC_API_BASE_URL 以產生公開 API 網址。',
     apiUsernameMissing: '登入狀態尚未有使用者名稱，因此無法產生公開 API 網址。',
