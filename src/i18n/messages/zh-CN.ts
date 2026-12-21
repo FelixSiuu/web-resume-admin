@@ -167,6 +167,10 @@ const zhCN: Messages = {
     manageEmail: '管理邮箱',
     editResume: '编辑简历',
     publicApi: '公开 API',
+    publicApiIntro: '本节列出公开 API。这些地址无需登录即可调用。',
+    publicApiLanguage:
+      '从前端开发者的角度，可用两种方式更改响应语言：查询参数 ?lang=，以及 Accept-Language 请求头。?lang= 优先于 Accept-Language。若两者都没有，默认语言是 en。',
+    publicApiLangLabel: '响应语言',
     apiBaseMissing: '请设置 NEXT_PUBLIC_API_BASE_URL 以生成公开 API 地址。',
     apiUsernameMissing: '登录状态里还没有用户名，因此无法生成公开 API 地址。',
     execute: '执行',

@@ -2,15 +2,17 @@
 
 import { useMemo, useState } from 'react'
 import axios from 'axios'
-import { Button, Card, Space, Spin, Tag, Typography } from 'antd'
+import { Button, Card, Radio, Space, Spin, Tag, Typography } from 'antd'
 import { LinkOutlined } from '@ant-design/icons'
 import { useRouter } from 'next/navigation'
 import { fill } from '@/i18n/fill'
+import { LOCALES, type Locale } from '@/i18n/locale'
 import { useI18n } from '@/i18n/useI18n'
 import { useEmailQuery } from '@/hooks/useAccountHooks'
 import { executePublicGet } from '@/services/publicApi.service'
 import { useAuthStore } from '@/stores/auth.store'
 import { buildPublicApiUrl, publicEndpoints, type PublicEndpoint } from '@/utils/publicEndpoints'
+import { getOverviewPublicApiLang, setOverviewPublicApiLang } from './publicApiLang'
 import { useSessionProbe } from './useSessionProbe'
 
 const { Paragraph, Text, Title, Link } = Typography
@@ -100,6 +102,7 @@ export default function OverviewHome() {
   const username = useAuthStore((state) => state.user?.username)
   const { emailStatus, isLoadingEmail, emailError } = useEmailQuery(sessionSettled)
   const [executions, setExecutions] = useState<Record<string, ExecuteState>>({})
+  const [publicApiLang, setPublicApiLang] = useState<Locale | undefined>(() => getOverviewPublicApiLang())
 
   const apiBase = process.env.NEXT_PUBLIC_API_BASE_URL?.trim() ?? ''
   const publicSiteUrl = process.env.NEXT_PUBLIC_PUBLIC_SITE_URL?.trim() ?? ''
@@ -115,10 +118,10 @@ export default function OverviewHome() {
           action: t.overview.execute,
           actionLabel: fill(t.overview.executeLabel, { label })
         },
-        url: buildPublicApiUrl(apiBase, username, endpoint)
+        url: buildPublicApiUrl(apiBase, username, endpoint, publicApiLang)
       }
     })
-  }, [apiBase, username, t])
+  }, [apiBase, username, t, publicApiLang])
 
   const emailMessage = messageFromUnknown(emailError)
 
@@ -215,6 +218,27 @@ export default function OverviewHome() {
 
       <Card>
         <Title level={5}>{t.overview.publicApi}</Title>
+        <Paragraph className="mb-2">{t.overview.publicApiIntro}</Paragraph>
+        <Paragraph className="mb-3">{t.overview.publicApiLanguage}</Paragraph>
+        <div className="mb-4">
+          <Text className="mr-3">{t.overview.publicApiLangLabel}</Text>
+          <Radio.Group
+            aria-label={t.overview.publicApiLangLabel}
+            name="overview-public-api-lang"
+            value={publicApiLang ?? null}
+            onChange={(event) => {
+              const next = event.target.value as Locale
+              setOverviewPublicApiLang(next)
+              setPublicApiLang(next)
+            }}
+          >
+            {LOCALES.map((locale) => (
+              <Radio key={locale} value={locale}>
+                {locale}
+              </Radio>
+            ))}
+          </Radio.Group>
+        </div>
         {!apiBase && <Text type="secondary">{t.overview.apiBaseMissing}</Text>}
         {apiBase && !username && <Text type="secondary">{t.overview.apiUsernameMissing}</Text>}
         {endpointRows.map(({ endpoint, url }) => (
