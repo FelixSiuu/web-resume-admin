@@ -11,7 +11,8 @@ const messageFromBody = (body: unknown): string | undefined => {
 /** GET a public URL and return pretty-printed JSON. Does not render the payload. */
 export async function executePublicGet(url: string): Promise<string> {
   try {
-    const body = await api.get(url)
+    // Overview Execute must send the displayed URL unchanged. Do not add the admin UI `?lang=`.
+    const body = await api.get(url, { skipUiLanguage: true })
     return formatResponseJson(body)
   } catch (error) {
     if (axios.isAxiosError(error) && error.response && error.response.data !== undefined && error.response.data !== '') {

@@ -197,7 +197,7 @@ describe('OverviewHome', () => {
     expect(document.querySelector('pre code')?.textContent).toContain(longUrl)
     expect(document.querySelector('img')).toBeNull()
     expect(apiGetMock).toHaveBeenCalledWith('/auth/me')
-    expect(apiGetMock).toHaveBeenCalledWith('http://localhost:8080/api/v1/public/felix/avatar')
+    expect(apiGetMock).toHaveBeenCalledWith('http://localhost:8080/api/v1/public/felix/avatar', { skipUiLanguage: true })
     callsDoNotUseBareMe()
   })
 
