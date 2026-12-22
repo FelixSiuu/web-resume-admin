@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react'
 import { Button, Layout, theme } from 'antd'
-import { LogoutOutlined } from '@ant-design/icons'
+import { InfoCircleOutlined, LogoutOutlined } from '@ant-design/icons'
 import { useQueryClient } from '@tanstack/react-query'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
@@ -52,6 +52,10 @@ const MyHeader = ({ showAccountActions = true }: MyHeaderProps) => {
           {fill(t.header.hi, { name: user.username })}
         </Link>
       )}
+      <Link href={href('/about-this-site')} className="mr-2 inline-flex items-center gap-1">
+        <InfoCircleOutlined />
+        {t.header.aboutThisSite}
+      </Link>
       <LanguageSwitch />
       {showAccountActions && (
         <Button type="link" danger icon={<LogoutOutlined />} loading={isLoggingOut} onClick={() => void handleLogout()}>

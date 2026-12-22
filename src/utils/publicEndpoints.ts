@@ -1,3 +1,5 @@
+import type { Locale } from '@/i18n/locale'
+
 export type PublicEndpoint = {
   key: string
   label: string
@@ -19,9 +21,12 @@ export const publicEndpoints: readonly PublicEndpoint[] = [
   { key: 'projectsFeatured', label: 'Featured projects', path: 'projects', query: 'featured=true' }
 ]
 
-export function buildPublicApiUrl(apiBase: string, username: string, endpoint: PublicEndpoint): string {
+export function buildPublicApiUrl(apiBase: string, username: string, endpoint: PublicEndpoint, lang?: Locale): string {
   const base = apiBase.replace(/\/+$/, '')
   const user = encodeURIComponent(username)
-  const query = endpoint.query ? `?${endpoint.query}` : ''
+  const parts: string[] = []
+  if (endpoint.query) parts.push(endpoint.query)
+  if (lang) parts.push(`lang=${lang}`)
+  const query = parts.length > 0 ? `?${parts.join('&')}` : ''
   return `${base}/api/v1/public/${user}/${endpoint.path}${query}`
 }
