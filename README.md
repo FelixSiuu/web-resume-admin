@@ -12,7 +12,7 @@
 
 ## 相關專案
 
-- 後端專案：[https://github.com/FelixSiuu/java-resume-backend](https://github.com/FelixSiuu/java-resume-backend)
+- 後端專案：[https://github.com/FelixSiuu/java-resume-backend-public](https://github.com/FelixSiuu/java-resume-backend-public)
 
 ## 前置需求
 
@@ -25,7 +25,7 @@
 
 ```bash
 NEXT_PUBLIC_API_BASE_URL=http://localhost:8080
-NEXT_PUBLIC_PUBLIC_SITE_URL=https://web-profolio-felix.vercel.app/
+NEXT_PUBLIC_PUBLIC_SITE_URL=https://portfolio.felixsiu.lol/
 ```
 
 前端 API 基礎網址解析為：
@@ -34,7 +34,7 @@ NEXT_PUBLIC_PUBLIC_SITE_URL=https://web-profolio-felix.vercel.app/
 ${NEXT_PUBLIC_API_BASE_URL}/api/v1
 ```
 
-`NEXT_PUBLIC_PUBLIC_SITE_URL` 是從 About This Site 開啟的公開作品集網站。後台讀取該變數，不會把網址寫死。上方數值是正式環境範例：[https://web-profolio-felix.vercel.app/](https://web-profolio-felix.vercel.app/)。若不設定此變數，則隱藏開啟連結。本後台不會變更公開網站。
+`NEXT_PUBLIC_PUBLIC_SITE_URL` 是從 About This Site 開啟的公開作品集網站。後台讀取該變數，不會把網址寫死。上方數值是正式環境範例：[https://portfolio.felixsiu.lol/](https://portfolio.felixsiu.lol/)。若不設定此變數，則隱藏開啟連結。本後台不會變更公開網站。
 
 ## 安裝
 
