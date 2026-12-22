@@ -18,7 +18,18 @@ describe('executePublicGet', () => {
     apiGetMock.mockResolvedValueOnce(body)
 
     await expect(executePublicGet('http://localhost:8080/api/v1/public/felix/avatar')).resolves.toBe(JSON.stringify(body, null, 2))
-    expect(apiGetMock).toHaveBeenCalledWith('http://localhost:8080/api/v1/public/felix/avatar')
+    expect(apiGetMock).toHaveBeenCalledWith('http://localhost:8080/api/v1/public/felix/avatar', { skipUiLanguage: true })
+  })
+
+  it('asks the shared client to skip the admin UI language', async () => {
+    const body = { isSuccess: true, code: 'OK', message: 'ok', data: [] }
+    apiGetMock.mockResolvedValueOnce(body)
+
+    await executePublicGet('http://localhost:8080/api/v1/public/felix/projects?featured=true')
+
+    expect(apiGetMock).toHaveBeenCalledWith('http://localhost:8080/api/v1/public/felix/projects?featured=true', {
+      skipUiLanguage: true
+    })
   })
 
   it('pretty-prints a string body', async () => {

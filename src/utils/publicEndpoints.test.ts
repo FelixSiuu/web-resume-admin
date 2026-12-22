@@ -24,4 +24,17 @@ describe('publicEndpoints', () => {
       'http://localhost:8080/api/v1/public/felix/projects?featured=true'
     )
   })
+
+  it('appends lang after existing query parameters', () => {
+    const about = publicEndpoints.find((endpoint) => endpoint.key === 'about')
+    const featured = publicEndpoints.find((endpoint) => endpoint.key === 'projectsFeatured')
+    expect(about).toBeDefined()
+    expect(featured).toBeDefined()
+    expect(buildPublicApiUrl('https://api.felixsiu.lol', 'felix', about!, 'zh-HK')).toBe(
+      'https://api.felixsiu.lol/api/v1/public/felix/about?lang=zh-HK'
+    )
+    expect(buildPublicApiUrl('https://api.felixsiu.lol', 'felix', featured!, 'zh-HK')).toBe(
+      'https://api.felixsiu.lol/api/v1/public/felix/projects?featured=true&lang=zh-HK'
+    )
+  })
 })

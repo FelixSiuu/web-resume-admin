@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import axios from 'axios'
 import type { AxiosError, AxiosRequestConfig, AxiosResponse, InternalAxiosRequestConfig } from 'axios'
-import { isLoginPath, loginPathFor } from '@/i18n/locale'
+import { isLoginPath, localeFromPathname, loginPathFor, type Locale } from '@/i18n/locale'
 import { clearAuthSession } from '@/services/auth-session'
 import { useAuthStore } from '@/stores/auth.store'
 import { getCookie } from '@/utils/cookie'
@@ -9,6 +9,7 @@ import { getCookie } from '@/utils/cookie'
 declare module 'axios' {
   export interface AxiosRequestConfig {
     skipAuthRefresh?: boolean
+    skipUiLanguage?: boolean
     _retry?: boolean
   }
 
@@ -56,6 +57,59 @@ export const handleUnauthorized = () => {
 const resolveXsrfToken = () => {
   // Prefer LoginVo value (works cross-origin). Cookie fallback helps same-site / localhost.
   return useAuthStore.getState().xsrfToken ?? getCookie(CSRF_COOKIE_NAME)
+}
+
+/** Current admin UI language from the path prefix. Alias prefixes such as `/zh_hk` become `zh-HK`. */
+export const currentAdminUiLanguage = (): Locale => {
+  if (typeof window === 'undefined') return localeFromPathname(undefined)
+  return localeFromPathname(window.location.pathname)
+}
+
+const queryStringOf = (url: string): string => {
+  const withoutHash = url.split('#')[0] ?? url
+  const queryIndex = withoutHash.indexOf('?')
+  return queryIndex >= 0 ? withoutHash.slice(queryIndex + 1) : ''
+}
+
+const paramsHaveLang = (params: unknown): boolean => {
+  if (!params) return false
+  if (typeof URLSearchParams !== 'undefined' && params instanceof URLSearchParams) {
+    return params.has('lang')
+  }
+  if (typeof params === 'object') {
+    return Object.prototype.hasOwnProperty.call(params, 'lang')
+  }
+  return false
+}
+
+const requestHasLang = (config: InternalAxiosRequestConfig): boolean => {
+  if (paramsHaveLang(config.params)) return true
+  const query = queryStringOf(String(config.url ?? ''))
+  return query ? new URLSearchParams(query).has('lang') : false
+}
+
+const appendLangQuery = (url: string, lang: Locale): string => {
+  const hashIndex = url.indexOf('#')
+  const hash = hashIndex >= 0 ? url.slice(hashIndex) : ''
+  const withoutHash = hashIndex >= 0 ? url.slice(0, hashIndex) : url
+  const separator = withoutHash.includes('?') ? '&' : '?'
+  return `${withoutHash}${separator}lang=${lang}${hash}`
+}
+
+const attachAdminUiLanguage = (config: InternalAxiosRequestConfig): InternalAxiosRequestConfig => {
+  const method = config.method?.toUpperCase()
+  if (!method) return config
+
+  const language = currentAdminUiLanguage()
+
+  if (method === 'GET') {
+    if (config.skipUiLanguage || requestHasLang(config)) return config
+    config.url = appendLangQuery(String(config.url ?? ''), language)
+    return config
+  }
+
+  config.headers.set('Accept-Language', language)
+  return config
 }
 
 const isBaseVo = <T>(value: unknown): value is BaseVo<T> => {
@@ -115,6 +169,8 @@ const refreshAccessToken = (): Promise<void> => {
 }
 
 httpClient.interceptors.request.use((config: InternalAxiosRequestConfig) => {
+  attachAdminUiLanguage(config)
+
   const method = config.method?.toUpperCase()
   if (!method || !CSRF_METHODS.has(method)) {
     return config

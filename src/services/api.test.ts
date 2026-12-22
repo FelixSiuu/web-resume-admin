@@ -295,3 +295,245 @@ describe('API BaseVo contract', () => {
     expect(replace).toHaveBeenCalledWith('/en/login')
   })
 })
+
+const headerValue = (config: InternalAxiosRequestConfig, name: string): string | undefined => {
+  const headers = config.headers
+  if (headers && typeof headers.get === 'function') {
+    const value = headers.get(name)
+    return typeof value === 'string' ? value : undefined
+  }
+  const record = headers as Record<string, unknown> | undefined
+  const value = record?.[name] ?? record?.[name.toLowerCase()]
+  return typeof value === 'string' ? value : undefined
+}
+
+const langCount = (url: string): number => {
+  const query = url.split('?')[1]?.split('#')[0] ?? ''
+  return new URLSearchParams(query).getAll('lang').length
+}
+
+describe('API admin UI language', () => {
+  let originalAdapter: typeof httpClient.defaults.adapter
+
+  beforeEach(() => {
+    originalAdapter = httpClient.defaults.adapter
+    useAuthStore.setState({ user: null, xsrfToken: null })
+    vi.spyOn(console, 'error').mockImplementation(() => undefined)
+  })
+
+  afterEach(async () => {
+    httpClient.defaults.adapter = originalAdapter
+    vi.restoreAllMocks()
+    await new Promise((resolve) => setTimeout(resolve, 0))
+  })
+
+  it.each([
+    ['/zh-HK/overview', 'zh-HK'],
+    ['/zh-CN/login', 'zh-CN'],
+    ['/en/overview/aboutme', 'en'],
+    ['/zh_hk/overview', 'zh-HK'],
+    ['/ZH_CN/forgot-password', 'zh-CN']
+  ] as const)('adds the canonical lang query on GET from %s', async (pathname, language) => {
+    window.history.pushState({}, '', pathname)
+    installAdapter((config) => {
+      expect(config.method?.toUpperCase()).toBe('GET')
+      expect(String(config.url)).toBe(`/myInfo/about?lang=${language}`)
+      expect(headerValue(config, 'Accept-Language')).toBeUndefined()
+      return { status: 200, data: ok('loaded', []) }
+    })
+
+    await expect(api.get('/myInfo/about')).resolves.toEqual(ok('loaded', []))
+  })
+
+  it('appends lang and keeps existing GET query parameters', async () => {
+    window.history.pushState({}, '', '/zh-HK/overview')
+    installAdapter((config) => {
+      expect(String(config.url)).toBe('/myInfo/projects?featured=true&lang=zh-HK')
+      return { status: 200, data: ok('loaded', []) }
+    })
+
+    await expect(api.get('/myInfo/projects?featured=true')).resolves.toEqual(ok('loaded', []))
+  })
+
+  it('does not add a second lang when the GET URL already has one', async () => {
+    window.history.pushState({}, '', '/zh-CN/overview')
+    installAdapter((config) => {
+      expect(String(config.url)).toBe('/myInfo/about?lang=en')
+      expect(langCount(String(config.url))).toBe(1)
+      return { status: 200, data: ok('loaded', []) }
+    })
+
+    await expect(api.get('/myInfo/about?lang=en')).resolves.toEqual(ok('loaded', []))
+  })
+
+  it.each([
+    ['/zh-HK/login', 'zh-HK'],
+    ['/zh-CN/register', 'zh-CN'],
+    ['/en/forgot-password', 'en'],
+    ['/zh_hk/reset-password', 'zh-HK']
+  ] as const)('sends the canonical Accept-Language on POST from %s', async (pathname, language) => {
+    window.history.pushState({}, '', pathname)
+    installAdapter((config) => {
+      expect(config.method?.toUpperCase()).toBe('POST')
+      expect(String(config.url)).toBe('/auth/login')
+      expect(headerValue(config, 'Accept-Language')).toBe(language)
+      return { status: 200, data: ok('ok', { username: 'felix', xsrfToken: 'xsrf' }) }
+    })
+
+    await expect(api.post('/auth/login', { username: 'felix' })).resolves.toEqual(
+      ok('ok', { username: 'felix', xsrfToken: 'xsrf' })
+    )
+  })
+
+  it('sends Accept-Language on PUT and DELETE', async () => {
+    window.history.pushState({}, '', '/zh-CN/overview/account')
+    const seen: Array<{ method: string; language: string | undefined; url: string }> = []
+    installAdapter((config) => {
+      seen.push({
+        method: String(config.method).toUpperCase(),
+        language: headerValue(config, 'Accept-Language'),
+        url: String(config.url)
+      })
+      return { status: 200, data: ok('ok', null) }
+    })
+
+    await expect(api.put('/account/update-email', { email: 'felix@example.com' })).resolves.toEqual(ok('ok', null))
+    await expect(api.delete('/account', { data: { code: 'AbC123' } })).resolves.toEqual(ok('ok', null))
+
+    expect(seen).toEqual([
+      { method: 'PUT', language: 'zh-CN', url: '/account/update-email' },
+      { method: 'DELETE', language: 'zh-CN', url: '/account' }
+    ])
+  })
+
+  it('attaches language on login, captcha, register, verify, reset, account email, and resume calls', async () => {
+    window.history.pushState({}, '', '/zh-HK/login')
+    const seen: Array<{ method: string; url: string; language: string | undefined }> = []
+    installAdapter((config) => {
+      seen.push({
+        method: String(config.method).toUpperCase(),
+        url: String(config.url),
+        language: headerValue(config, 'Accept-Language')
+      })
+      if (String(config.url).startsWith('/resume')) {
+        return { status: 200, data: new Blob(['pdf']) }
+      }
+      return { status: 200, data: ok('ok', null) }
+    })
+
+    await userService.getCaptcha()
+    await userService.login({ username: 'felix', password: 'secret', captcha: 'abcd', rememberMe: false })
+    await userService.register({ username: 'felix', password: 'secret', email: 'felix@example.com' })
+    await userService.verifyEmail({ token: 'email-token' })
+    await userService.forgotPassword({ email: 'felix@example.com', captcha: 'abcd' })
+    await userService.resetPassword({ token: 'reset-token', password: 'abc12345' })
+    await api.get('/account/email')
+    await api.put('/account/update-email', { email: 'felix@example.com' })
+    await api.post('/myInfo/projects', { name: 'Portfolio' })
+    await api.put('/myInfo/projects/portfolio', { name: 'Portfolio' })
+    await api.delete('/myInfo/projects/portfolio')
+    await api.get('/resume', { responseType: 'blob' })
+
+    expect(seen).toEqual([
+      { method: 'GET', url: '/auth/captcha?lang=zh-HK', language: undefined },
+      { method: 'POST', url: '/auth/login', language: 'zh-HK' },
+      { method: 'POST', url: '/auth/register', language: 'zh-HK' },
+      { method: 'POST', url: '/auth/verify-email', language: 'zh-HK' },
+      { method: 'POST', url: '/auth/forgot-password', language: 'zh-HK' },
+      { method: 'POST', url: '/auth/reset-password', language: 'zh-HK' },
+      { method: 'GET', url: '/account/email?lang=zh-HK', language: undefined },
+      { method: 'PUT', url: '/account/update-email', language: 'zh-HK' },
+      { method: 'POST', url: '/myInfo/projects', language: 'zh-HK' },
+      { method: 'PUT', url: '/myInfo/projects/portfolio', language: 'zh-HK' },
+      { method: 'DELETE', url: '/myInfo/projects/portfolio', language: 'zh-HK' },
+      { method: 'GET', url: '/resume?lang=zh-HK', language: undefined }
+    ])
+  })
+
+  it('keeps the same language on GET 401 refresh and retry', async () => {
+    window.history.pushState({}, '', '/zh-HK/overview')
+    const seen: Array<{ method: string; url: string; language: string | undefined }> = []
+    installAdapter((config) => {
+      const url = String(config.url)
+      seen.push({
+        method: String(config.method).toUpperCase(),
+        url,
+        language: headerValue(config, 'Accept-Language')
+      })
+      if (url.includes('/auth/refresh')) {
+        expect(config.skipAuthRefresh).toBe(true)
+        return {
+          status: 200,
+          data: ok('refreshed', { username: 'felix', xsrfToken: 'xsrf-next' })
+        }
+      }
+      if (url.includes('/myInfo/about') && !config._retry) {
+        return { status: 401, data: fail('expired', null, 'UNAUTHORIZED') }
+      }
+      return { status: 200, data: ok('loaded', [{ id: 1 }]) }
+    })
+
+    await expect(api.get('/myInfo/about')).resolves.toEqual(ok('loaded', [{ id: 1 }]))
+    expect(seen).toEqual([
+      { method: 'GET', url: '/myInfo/about?lang=zh-HK', language: undefined },
+      { method: 'POST', url: '/auth/refresh', language: 'zh-HK' },
+      { method: 'GET', url: '/myInfo/about?lang=zh-HK', language: undefined }
+    ])
+    expect(seen.filter((call) => call.url.includes('/myInfo/about')).every((call) => langCount(call.url) === 1)).toBe(true)
+  })
+
+  it('keeps the same Accept-Language on POST 401 refresh and retry', async () => {
+    window.history.pushState({}, '', '/zh-CN/overview/aboutme')
+    const seen: Array<{ method: string; url: string; language: string | undefined }> = []
+    installAdapter((config) => {
+      const url = String(config.url)
+      seen.push({
+        method: String(config.method).toUpperCase(),
+        url,
+        language: headerValue(config, 'Accept-Language')
+      })
+      if (url.includes('/auth/refresh')) {
+        return {
+          status: 200,
+          data: ok('refreshed', { username: 'felix', xsrfToken: 'xsrf-next' })
+        }
+      }
+      if (url.includes('/myInfo/about') && !config._retry) {
+        return { status: 401, data: fail('expired', null, 'UNAUTHORIZED') }
+      }
+      return { status: 200, data: ok('saved', null) }
+    })
+
+    await expect(api.post('/myInfo/about', { paragraph: 'Hello' })).resolves.toEqual(ok('saved', null))
+    expect(seen).toEqual([
+      { method: 'POST', url: '/myInfo/about', language: 'zh-CN' },
+      { method: 'POST', url: '/auth/refresh', language: 'zh-CN' },
+      { method: 'POST', url: '/myInfo/about', language: 'zh-CN' }
+    ])
+  })
+
+  it('does not add the admin UI language to an Overview public Execute GET', async () => {
+    window.history.pushState({}, '', '/zh-HK/overview')
+    const publicUrl = 'http://localhost:8080/api/v1/public/felix/projects?featured=true'
+    installAdapter((config) => {
+      expect(String(config.url)).toBe(publicUrl)
+      expect(langCount(String(config.url))).toBe(0)
+      expect(config.skipUiLanguage).toBe(true)
+      return { status: 200, data: ok('ok', []) }
+    })
+
+    await expect(api.get(publicUrl, { skipUiLanguage: true })).resolves.toEqual(ok('ok', []))
+  })
+
+  it('leaves an existing lang on an Overview public Execute GET unchanged', async () => {
+    window.history.pushState({}, '', '/zh-HK/overview')
+    const publicUrl = 'http://localhost:8080/api/v1/public/felix/about?lang=en'
+    installAdapter((config) => {
+      expect(String(config.url)).toBe(publicUrl)
+      expect(langCount(String(config.url))).toBe(1)
+      return { status: 200, data: ok('ok', []) }
+    })
+
+    await expect(api.get(publicUrl, { skipUiLanguage: true })).resolves.toEqual(ok('ok', []))
+  })
+})

@@ -3,7 +3,7 @@
 import { GlobalOutlined } from '@ant-design/icons'
 import { Button, Dropdown } from 'antd'
 import { usePathname, useRouter } from 'next/navigation'
-import { LOCALE_LABELS, LOCALES, localeFromPathname, replaceLocaleInPath, type Locale } from '@/i18n/locale'
+import { LOCALE_LABELS, LOCALES, localeFromPathname, replaceLocaleInPath, stripLocale, type Locale } from '@/i18n/locale'
 
 export default function LanguageSwitch() {
   const router = useRouter()
@@ -21,7 +21,13 @@ export default function LanguageSwitch() {
         onClick: ({ key }) => {
           const next = replaceLocaleInPath(pathname, key as Locale)
           const search = typeof window === 'undefined' ? '' : window.location.search
-          router.push(`${next}${search}`)
+          const href = `${next}${search}`
+          // About This Site is left only with Back, so a language change must not stack another history entry.
+          if (stripLocale(pathname) === '/about-this-site') {
+            router.replace(href)
+            return
+          }
+          router.push(href)
         }
       }}
     >

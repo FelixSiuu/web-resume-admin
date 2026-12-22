@@ -4,15 +4,17 @@ import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import OverviewHome from './OverviewHome'
+import { resetOverviewPublicApiLang } from './publicApiLang'
 
-const { pushMock, getEmailMock, apiGetMock } = vi.hoisted(() => ({
+const { pushMock, getEmailMock, apiGetMock, pathnameRef } = vi.hoisted(() => ({
   pushMock: vi.fn(),
   getEmailMock: vi.fn(),
-  apiGetMock: vi.fn()
+  apiGetMock: vi.fn(),
+  pathnameRef: { current: '/en/overview' }
 }))
 
 vi.mock('next/navigation', () => ({
-  usePathname: () => '/en/overview',
+  usePathname: () => pathnameRef.current,
   useRouter: () => ({
     push: pushMock
   })
@@ -70,8 +72,9 @@ describe('OverviewHome', () => {
     pushMock.mockClear()
     getEmailMock.mockReset()
     apiGetMock.mockReset()
+    pathnameRef.current = '/en/overview'
+    resetOverviewPublicApiLang()
     vi.stubEnv('NEXT_PUBLIC_API_BASE_URL', 'http://localhost:8080')
-    vi.stubEnv('NEXT_PUBLIC_PUBLIC_SITE_URL', 'https://web-profolio-felix.vercel.app/')
     getEmailMock.mockResolvedValue({
       isSuccess: true,
       code: 'OK',
@@ -151,22 +154,13 @@ describe('OverviewHome', () => {
     callsDoNotUseBareMe()
   })
 
-  it('links the configured public site and the two GitHub repositories', () => {
+  it('does not show the public site or repository blocks', () => {
     renderOverview()
 
-    const publicSite = screen.getByRole('link', { name: /https:\/\/web-profolio-felix\.vercel\.app\// })
-    expect(publicSite).toHaveAttribute('href', 'https://web-profolio-felix.vercel.app/')
-    expect(publicSite).toHaveAttribute('target', '_blank')
-
-    expect(screen.getByRole('link', { name: /github\.com\/FelixSiuu\/web-resume-admin$/ })).toHaveAttribute(
-      'href',
-      'https://github.com/FelixSiuu/web-resume-admin'
-    )
-    expect(screen.getByRole('link', { name: /github\.com\/FelixSiuu\/java-resume-backend-public$/ })).toHaveAttribute(
-      'href',
-      'https://github.com/FelixSiuu/java-resume-backend-public'
-    )
-    expect(screen.queryByRole('link', { name: /github\.com\/FelixSiuu\/java-resume-backend$/ })).not.toBeInTheDocument()
+    expect(screen.queryByText('Public site')).not.toBeInTheDocument()
+    expect(screen.queryByText('Repositories')).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: /github\.com\/FelixSiuu\/web-resume-admin$/ })).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: /github\.com\/FelixSiuu\/java-resume-backend-public$/ })).not.toBeInTheDocument()
   })
 
   it('lists public JSON URLs, executes one, and keeps long strings contiguous', async () => {
@@ -187,6 +181,9 @@ describe('OverviewHome', () => {
     expect(screen.getByText('http://localhost:8080/api/v1/public/felix/about')).toBeInTheDocument()
     expect(screen.getByText('http://localhost:8080/api/v1/public/felix/projects?featured=true')).toBeInTheDocument()
     expect(screen.queryByText(/\/resume/)).not.toBeInTheDocument()
+    expect(screen.getByRole('radio', { name: 'en' })).not.toBeChecked()
+    expect(screen.getByRole('radio', { name: 'zh-HK' })).not.toBeChecked()
+    expect(screen.getByRole('radio', { name: 'zh-CN' })).not.toBeChecked()
 
     await user.click(screen.getByRole('button', { name: 'Execute Avatar' }))
 
@@ -197,7 +194,7 @@ describe('OverviewHome', () => {
     expect(document.querySelector('pre code')?.textContent).toContain(longUrl)
     expect(document.querySelector('img')).toBeNull()
     expect(apiGetMock).toHaveBeenCalledWith('/auth/me')
-    expect(apiGetMock).toHaveBeenCalledWith('http://localhost:8080/api/v1/public/felix/avatar')
+    expect(apiGetMock).toHaveBeenCalledWith('http://localhost:8080/api/v1/public/felix/avatar', { skipUiLanguage: true })
     callsDoNotUseBareMe()
   })
 
@@ -220,5 +217,90 @@ describe('OverviewHome', () => {
 
     await user.click(screen.getByRole('button', { name: 'About Me' }))
     expect(pushMock).toHaveBeenCalledWith('/en/overview/aboutme')
+  })
+
+  it('explains public APIs and language selection in the current UI language', () => {
+    renderOverview()
+
+    expect(screen.getByText('This section lists public APIs. These URLs can be called without login.')).toBeInTheDocument()
+    expect(
+      screen.getByText(
+        'The response language can be changed in two ways: the query parameter ?lang= and the Accept-Language header. ?lang= takes priority over Accept-Language. If neither is present, the default is en.'
+      )
+    ).toBeInTheDocument()
+  })
+
+  it('does not preselect a public API language from the admin UI locale', () => {
+    pathnameRef.current = '/zh-HK/overview'
+    renderOverview()
+
+    expect(screen.getByText('本節列出公開 API。這些網址無需登入即可呼叫。')).toBeInTheDocument()
+    expect(
+      screen.getByText(
+        '回應語言可用兩種方式更改：查詢參數 ?lang=，以及 Accept-Language 標頭。?lang= 優先於 Accept-Language。若兩者都沒有，預設語言是 en。'
+      )
+    ).toBeInTheDocument()
+    expect(screen.getByRole('radio', { name: 'en' })).not.toBeChecked()
+    expect(screen.getByRole('radio', { name: 'zh-HK' })).not.toBeChecked()
+    expect(screen.getByRole('radio', { name: 'zh-CN' })).not.toBeChecked()
+    expect(screen.getByText('http://localhost:8080/api/v1/public/felix/about')).toBeInTheDocument()
+    expect(screen.queryByText(/about\?lang=/)).not.toBeInTheDocument()
+  })
+
+  it('adds the selected lang to listed public API URLs and executes that URL', async () => {
+    const user = userEvent.setup()
+    renderOverview()
+
+    await user.click(screen.getByRole('radio', { name: 'zh-HK' }))
+
+    expect(screen.getByRole('radio', { name: 'zh-HK' })).toBeChecked()
+    expect(screen.getByText('http://localhost:8080/api/v1/public/felix/about?lang=zh-HK')).toBeInTheDocument()
+    expect(screen.getByText('http://localhost:8080/api/v1/public/felix/projects?featured=true&lang=zh-HK')).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Execute About' }))
+
+    await waitFor(() => {
+      expect(apiGetMock).toHaveBeenCalledWith('http://localhost:8080/api/v1/public/felix/about?lang=zh-HK', {
+        skipUiLanguage: true
+      })
+    })
+  })
+
+  it('keeps the public API language radios when the admin UI language changes', async () => {
+    const user = userEvent.setup()
+    const { unmount } = renderOverview()
+
+    await user.click(screen.getByRole('radio', { name: 'zh-HK' }))
+    expect(screen.getByText('http://localhost:8080/api/v1/public/felix/about?lang=zh-HK')).toBeInTheDocument()
+
+    unmount()
+    pathnameRef.current = '/zh-CN/overview'
+    renderOverview()
+
+    expect(screen.getByText('本节列出公开 API。这些地址无需登录即可调用。')).toBeInTheDocument()
+    expect(
+      screen.getByText(
+        '响应语言可用两种方式更改：查询参数 ?lang=，以及 Accept-Language 请求头。?lang= 优先于 Accept-Language。若两者都没有，默认语言是 en。'
+      )
+    ).toBeInTheDocument()
+    expect(screen.getByRole('radio', { name: 'zh-HK' })).toBeChecked()
+    expect(screen.getByRole('radio', { name: 'en' })).not.toBeChecked()
+    expect(screen.getByRole('radio', { name: 'zh-CN' })).not.toBeChecked()
+    expect(screen.getByText('http://localhost:8080/api/v1/public/felix/about?lang=zh-HK')).toBeInTheDocument()
+    expect(screen.getByText('http://localhost:8080/api/v1/public/felix/projects?featured=true&lang=zh-HK')).toBeInTheDocument()
+  })
+
+  it('keeps public API language radios unselected when the admin UI language changes', () => {
+    const { unmount } = renderOverview()
+
+    expect(screen.getByRole('radio', { name: 'en' })).not.toBeChecked()
+    unmount()
+    pathnameRef.current = '/zh-HK/overview'
+    renderOverview()
+
+    expect(screen.getByRole('radio', { name: 'en' })).not.toBeChecked()
+    expect(screen.getByRole('radio', { name: 'zh-HK' })).not.toBeChecked()
+    expect(screen.getByRole('radio', { name: 'zh-CN' })).not.toBeChecked()
+    expect(screen.getByText('http://localhost:8080/api/v1/public/felix/about')).toBeInTheDocument()
   })
 })
