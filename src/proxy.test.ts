@@ -22,6 +22,7 @@ describe('proxy', () => {
 
   it('redirects unprefixed existing pages to /en and keeps the query string', () => {
     expect(locationOf('/login')).toBe('http://localhost:3000/en/login')
+    expect(locationOf('/about-this-site')).toBe('http://localhost:3000/en/about-this-site')
     expect(locationOf('/overview')).toBe('http://localhost:3000/en/overview')
     expect(locationOf('/overview/aboutme')).toBe('http://localhost:3000/en/overview/aboutme')
     expect(locationOf('/overview/projects/new')).toBe('http://localhost:3000/en/overview/projects/new')
@@ -34,6 +35,7 @@ describe('proxy', () => {
   it('leaves canonical and alias locale prefixes on the path the user typed', () => {
     expect(proxy(createRequest('/en/overview')).status).toBe(200)
     expect(proxy(createRequest('/zh-HK/login')).headers.get('location')).toBeNull()
+    expect(proxy(createRequest('/zh-HK/about-this-site')).headers.get('location')).toBeNull()
     expect(proxy(createRequest('/zh_hk/overview')).status).toBe(200)
     expect(proxy(createRequest('/ZH_HK/reset-password', '?token=abc')).headers.get('location')).toBeNull()
     expect(proxy(createRequest('/zh-cn/overview')).status).toBe(200)

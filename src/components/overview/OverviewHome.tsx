@@ -3,7 +3,6 @@
 import { useMemo, useState } from 'react'
 import axios from 'axios'
 import { Button, Card, Radio, Space, Spin, Tag, Typography } from 'antd'
-import { LinkOutlined } from '@ant-design/icons'
 import { useRouter } from 'next/navigation'
 import { fill } from '@/i18n/fill'
 import { LOCALES, type Locale } from '@/i18n/locale'
@@ -15,12 +14,7 @@ import { buildPublicApiUrl, publicEndpoints, type PublicEndpoint } from '@/utils
 import { getOverviewPublicApiLang, setOverviewPublicApiLang } from './publicApiLang'
 import { useSessionProbe } from './useSessionProbe'
 
-const { Paragraph, Text, Title, Link } = Typography
-
-const repositoryLinks = [
-  { label: 'Admin', href: 'https://github.com/FelixSiuu/web-resume-admin' },
-  { label: 'Backend', href: 'https://github.com/FelixSiuu/java-resume-backend-public' }
-] as const
+const { Paragraph, Text, Title } = Typography
 
 const editorLinks = [
   { href: '/overview/aboutme', labelKey: 'aboutMe' },
@@ -105,7 +99,6 @@ export default function OverviewHome() {
   const [publicApiLang, setPublicApiLang] = useState<Locale | undefined>(() => getOverviewPublicApiLang())
 
   const apiBase = process.env.NEXT_PUBLIC_API_BASE_URL?.trim() ?? ''
-  const publicSiteUrl = process.env.NEXT_PUBLIC_PUBLIC_SITE_URL?.trim() ?? ''
 
   const endpointRows = useMemo(() => {
     if (!apiBase || !username) return []
@@ -157,31 +150,6 @@ export default function OverviewHome() {
           </Paragraph>
         )}
       </div>
-
-      <Card>
-        <Title level={5}>{t.overview.publicSite}</Title>
-        {publicSiteUrl ? (
-          <a href={publicSiteUrl} target="_blank" rel="noopener noreferrer" >
-            <LinkOutlined />{" "}{publicSiteUrl}
-          </a>
-        ) : (
-          <Text type="secondary">{t.overview.publicSiteMissing}</Text>
-        )}
-      </Card>
-
-      <Card>
-        <Title level={5}>{t.overview.repositories}</Title>
-        <Space orientation="vertical">
-          {repositoryLinks.map((repo) => (
-            <div key={repo.href}>
-              <Text className="mr-2">{repo.label === 'Admin' ? t.overview.adminRepo : t.overview.backendRepo}</Text>
-              <Link href={repo.href} target="_blank" rel="noopener noreferrer">
-                <LinkOutlined />{" "}{repo.href}
-              </Link>
-            </div>
-          ))}
-        </Space>
-      </Card>
 
       <Card>
         <Title level={5}>{t.overview.email}</Title>

@@ -53,6 +53,29 @@ describe('MyHeader', () => {
     expect(accountLink).toHaveAttribute('href', '/en/overview/account')
   })
 
+  it('places About This Site after the greeting and before the language switch', () => {
+    render(<MyHeader />)
+    const aboutLink = screen.getByRole('link', { name: /About This Site/ })
+    expect(aboutLink).toHaveAttribute('href', '/en/about-this-site')
+
+    const greeting = screen.getByRole('link', { name: 'Hi, felix' })
+    const language = screen.getByRole('button', { name: /English/ })
+    expect(greeting.compareDocumentPosition(aboutLink) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(aboutLink.compareDocumentPosition(language) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  })
+
+  it('shows About This Site with an info icon on logged-out pages, left of the language switch', () => {
+    render(<MyHeader showAccountActions={false} />)
+
+    expect(screen.queryByRole('link', { name: 'Hi, felix' })).not.toBeInTheDocument()
+    const aboutLink = screen.getByRole('link', { name: /About This Site/ })
+    expect(aboutLink).toHaveAttribute('href', '/en/about-this-site')
+    expect(aboutLink.querySelector('.anticon-info-circle')).not.toBeNull()
+
+    const language = screen.getByRole('button', { name: /English/ })
+    expect(aboutLink.compareDocumentPosition(language) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  })
+
   it('calls logout API then clears session and navigates to login', async () => {
     logoutMock.mockResolvedValueOnce({ isSuccess: true, code: 'OK', message: 'ok', data: null })
 

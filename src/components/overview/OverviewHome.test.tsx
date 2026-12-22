@@ -75,7 +75,6 @@ describe('OverviewHome', () => {
     pathnameRef.current = '/en/overview'
     resetOverviewPublicApiLang()
     vi.stubEnv('NEXT_PUBLIC_API_BASE_URL', 'http://localhost:8080')
-    vi.stubEnv('NEXT_PUBLIC_PUBLIC_SITE_URL', 'https://web-profolio-felix.vercel.app/')
     getEmailMock.mockResolvedValue({
       isSuccess: true,
       code: 'OK',
@@ -155,22 +154,13 @@ describe('OverviewHome', () => {
     callsDoNotUseBareMe()
   })
 
-  it('links the configured public site and the two GitHub repositories', () => {
+  it('does not show the public site or repository blocks', () => {
     renderOverview()
 
-    const publicSite = screen.getByRole('link', { name: /https:\/\/web-profolio-felix\.vercel\.app\// })
-    expect(publicSite).toHaveAttribute('href', 'https://web-profolio-felix.vercel.app/')
-    expect(publicSite).toHaveAttribute('target', '_blank')
-
-    expect(screen.getByRole('link', { name: /github\.com\/FelixSiuu\/web-resume-admin$/ })).toHaveAttribute(
-      'href',
-      'https://github.com/FelixSiuu/web-resume-admin'
-    )
-    expect(screen.getByRole('link', { name: /github\.com\/FelixSiuu\/java-resume-backend-public$/ })).toHaveAttribute(
-      'href',
-      'https://github.com/FelixSiuu/java-resume-backend-public'
-    )
-    expect(screen.queryByRole('link', { name: /github\.com\/FelixSiuu\/java-resume-backend$/ })).not.toBeInTheDocument()
+    expect(screen.queryByText('Public site')).not.toBeInTheDocument()
+    expect(screen.queryByText('Repositories')).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: /github\.com\/FelixSiuu\/web-resume-admin$/ })).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: /github\.com\/FelixSiuu\/java-resume-backend-public$/ })).not.toBeInTheDocument()
   })
 
   it('lists public JSON URLs, executes one, and keeps long strings contiguous', async () => {

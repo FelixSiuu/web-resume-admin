@@ -33,7 +33,8 @@ export const en = {
   },
   header: {
     hi: 'Hi, {name}',
-    logout: 'Logout'
+    logout: 'Logout',
+    aboutThisSite: 'About This Site'
   },
   nav: {
     overview: 'Overview',
@@ -154,11 +155,6 @@ export const en = {
     welcome: 'Welcome',
     welcomeUser: 'Welcome, {name}',
     noUsername: 'The auth store has no username yet.',
-    publicSite: 'Public site',
-    publicSiteMissing: 'Set NEXT_PUBLIC_PUBLIC_SITE_URL to open the public site.',
-    repositories: 'Repositories',
-    adminRepo: 'Admin',
-    backendRepo: 'Backend',
     email: 'Email',
     verified: 'Verified',
     unverified: 'Unverified',
@@ -173,6 +169,59 @@ export const en = {
     apiUsernameMissing: 'The auth store has no username, so public API URLs cannot be built.',
     execute: 'Execute',
     executeLabel: 'Execute {label}'
+  },
+  aboutThisSite: {
+    back: '← Back',
+    title: 'About This Site',
+    introBefore: 'This site is a personal resume project for learning and display. For how data is used, see the ',
+    introLink: 'Disclaimer',
+    introAfter: ' below.',
+    relatedLinks: 'Related links',
+    adminRepo: 'Admin',
+    backendRepo: 'Backend',
+    personalSite: "Author's personal website",
+    publicSiteMissing: 'Set NEXT_PUBLIC_PUBLIC_SITE_URL to open the public site.',
+    messageTitle: 'Message the author',
+    name: 'Name',
+    namePlaceholder: 'Your name',
+    nameRequired: 'Please input your name!',
+    nameMax: 'Name must be 80 characters or fewer.',
+    email: 'Email',
+    emailPlaceholder: 'you@example.com',
+    emailRequired: 'Please input your email!',
+    emailInvalid: 'Please input a valid email!',
+    subject: 'Subject (optional)',
+    subjectPlaceholder: 'Message subject',
+    subjectMax: 'Subject must be 120 characters or fewer.',
+    content: 'Message',
+    contentPlaceholder: 'At least 10 characters',
+    contentRequired: 'Please input your message!',
+    contentMin: 'Message must be at least 10 characters.',
+    contentMax: 'Message must be 2000 characters or fewer.',
+    website: 'Website',
+    submit: 'Send message',
+    sendIn: 'Send again in {seconds}s',
+    sendFailed: 'Failed to send the message, please try again.',
+    disclaimerTitle: 'Disclaimer',
+    sensitiveIntro: 'Some of the data stored on this site may be considered sensitive.',
+    noSellTitle: 'We do not sell data.',
+    noSellBody: 'This site does not sell collected data to third parties.',
+    noSensitiveTitle: 'Do not submit sensitive data.',
+    noSensitiveBody:
+      'Please do not submit sensitive data unrelated to the resume or a message, such as identity card numbers, bank details, or another person\'s personal data.',
+    collectedTitle: 'Data collected',
+    collectedAccount: 'Account: username, encrypted password, email, and whether the email is verified',
+    collectedLogin: 'Login records: browser User-Agent and IP',
+    collectedResume:
+      'Resume content: about me, skills, work experience, education, projects, project images, avatar, and the display name, title, email, phone, address, and social links in contact details. Items in contact details that are set to public are shown on the public site',
+    collectedMessages:
+      "Messages: name, email, subject, message content, and the User-Agent at submission. A notification email is sent to the site owner. When that email is replied to, the reply goes to the sender's email",
+    purposeTitle: 'Purpose',
+    purposeBody:
+      'This data is used to learn and display the resume, and for login, email verification, password reset, account deletion, and message notifications.',
+    deletionTitle: 'Deletion',
+    deletionBody:
+      'A signed-in user can delete the account on the account page. After deletion, the account is marked as deleted and the session ends. It is not immediately erased from the database. Message senders do not have an account and can request deletion of a message through the message form on this page.'
   },
   publicApi: {
     about: 'About',

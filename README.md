@@ -30,7 +30,7 @@ The frontend API base URL is resolved as:
 ${NEXT_PUBLIC_API_BASE_URL}/api/v1
 ```
 
-`NEXT_PUBLIC_PUBLIC_SITE_URL` is the public portfolio site opened from Overview (frontend 2.3.0). The admin reads that variable and does not hard-code the address. The value above is the production example, [https://web-profolio-felix.vercel.app/](https://web-profolio-felix.vercel.app/). Leave the variable unset to hide the open button. This admin does not change the public site.
+`NEXT_PUBLIC_PUBLIC_SITE_URL` is the public portfolio site opened from About This Site. The admin reads that variable and does not hard-code the address. The value above is the production example, [https://web-profolio-felix.vercel.app/](https://web-profolio-felix.vercel.app/). Leave the variable unset to hide the open link. This admin does not change the public site.
 
 ## Install
 
@@ -65,13 +65,14 @@ Frontend package version 2.5.0. The admin UI language is `en`, `zh-HK`, or `zh-C
 
 ## Main Routes
 
-Pages live under a UI locale prefix: `en`, `zh-HK`, or `zh-CN`. Unprefixed existing pages redirect to the same path under `/en`, and the query string is kept. Alias prefixes such as `/zh_hk`, `/ZH_HK`, or `/zh-cn` stay on the path the user typed. An unsupported prefix such as `/fr` or `/zh`, or a missing path, returns not found. The header language switch lists `English`, `繁體中文`, and `简体中文`. Those names stay the same in every UI language. Choosing a language replaces only the locale segment and writes the canonical prefix. Auth pages show the language switch without the greeting or logout.
+Pages live under a UI locale prefix: `en`, `zh-HK`, or `zh-CN`. Unprefixed existing pages redirect to the same path under `/en`, and the query string is kept. Alias prefixes such as `/zh_hk`, `/ZH_HK`, or `/zh-cn` stay on the path the user typed. An unsupported prefix such as `/fr` or `/zh`, or a missing path, returns not found. The header language switch lists `English`, `繁體中文`, and `简体中文`. Those names stay the same in every UI language. Choosing a language replaces only the locale segment and writes the canonical prefix. Auth pages show the About This Site link and the language switch without the greeting or logout. Signed-in pages show About This Site after `Hi, {username}` and before the language switch. The link text follows the UI language: `About This Site`, `關於本網站`, or `关于本网站`. The link keeps the current language prefix.
 
 - `/{lang}/login`: login, captcha, register modal
 - `/{lang}/forgot-password`: request a reset link with registration email + captcha; prompt is `BaseVo.message`; cooldown seconds come from `data.cd` on both HTTP 200 and HTTP 4xx (`data === null` is a captcha error: refresh captcha, no countdown)
 - `/{lang}/reset-password`: email link `?token=`; validates the token on entry, then shows the new-password form
 - `/{lang}/verify-email`: email link `?token=` confirms the address
-- `/{lang}/overview`: post-login home. Welcome text uses the auth-store `username` (not a user id). The public-site link opens `NEXT_PUBLIC_PUBLIC_SITE_URL` in a new tab when that variable is set. Repository links are [web-resume-admin](https://github.com/FelixSiuu/web-resume-admin) and [java-resume-backend-public](https://github.com/FelixSiuu/java-resume-backend-public) only. Shortcuts use the existing editor routes listed below. On load, `useSessionProbe` awaits `GET /api/v1/auth/me`, and only after that request settles does the page call `GET /api/v1/account/email`. The two requests are not parallel. Logged-in calls still use the HttpOnly `ACCESS_TOKEN` cookie.
+- `/{lang}/about-this-site`: public About This Site page. No login required. Uses the login-page header layout, without the signed-in overview sidebar or a footer. Main content max-width is 860px. Related links open in a new tab: admin `https://github.com/FelixSiuu/web-resume-admin`, backend `https://github.com/FelixSiuu/java-resume-backend-public`, and the public site from `NEXT_PUBLIC_PUBLIC_SITE_URL`. The message form posts `POST /api/v1/public/felix/messages` with `{ name, email, subject, message, website }`. Username is always `felix`. The POST sends the current admin UI language as `Accept-Language`. Success, validation failure, and cooldown copy come from `BaseVo.message`. When `data.cd` is present, the submit button shows that countdown. A logged-out visit does not redirect to login.
+- `/{lang}/overview`: post-login home. Welcome text uses the auth-store `username` (not a user id). Shortcuts use the existing editor routes listed below. On load, `useSessionProbe` awaits `GET /api/v1/auth/me`, and only after that request settles does the page call `GET /api/v1/account/email`. The two requests are not parallel. Logged-in calls still use the HttpOnly `ACCESS_TOKEN` cookie.
 - `/{lang}/overview/account`: email, password, and delete account. Delete stays in one dialog. `Send verification code` calls `GET /auth/delete-token`, then `Permanently delete` calls `DELETE /account` with `{ code }`. Cancel or close does not delete the account. After a successful send, a non-empty `CoolDownVo.email` is appended to the backend `message` in bold. The account email section still shows the full address from `GET /account/email`.
 - `/{lang}/overview/aboutme`: English `paragraph`, plus optional `paragraphZhHk` and `paragraphZhCn`.
 - `/{lang}/overview/coreskills`: English `summary` and `details`, plus optional `summaryZhHk`, `summaryZhCn`, `detailsZhHk`, and `detailsZhCn`.
@@ -104,8 +105,8 @@ Pages live under a UI locale prefix: `en`, `zh-HK`, or `zh-CN`. Unprefixed exist
 
 ## Auth & Routing Notes
 
-- Auth pages (`/{lang}/login`, `/{lang}/forgot-password`, `/{lang}/reset-password`, `/{lang}/verify-email`) use a fixed light background and do not follow the OS color scheme.
-- Root path `/` redirects to `/en/overview` via `src/proxy.ts` (307, route-only; no cookie gate). Unprefixed `/overview`, `/login`, `/verify-email`, `/forgot-password`, and `/reset-password` redirect to the same path under `/en`. Prefixed pages stay on the locale the user typed. `/login`, `/verify-email`, `/forgot-password`, and `/reset-password` stay public under each locale prefix.
+- Auth pages (`/{lang}/login`, `/{lang}/forgot-password`, `/{lang}/reset-password`, `/{lang}/verify-email`) and `/{lang}/about-this-site` use a fixed light background and do not follow the OS color scheme.
+- Root path `/` redirects to `/en/overview` via `src/proxy.ts` (307, route-only; no cookie gate). Unprefixed `/overview`, `/login`, `/verify-email`, `/forgot-password`, `/reset-password`, and `/about-this-site` redirect to the same path under `/en`. Prefixed pages stay on the locale the user typed. `/login`, `/verify-email`, `/forgot-password`, `/reset-password`, and `/about-this-site` stay public under each locale prefix.
 - `/{lang}/reset-password` calls `POST /auth/validate-reset-token` on entry. An expired or invalid token shows `message` and links back to `/{lang}/forgot-password`. Submitting a new password uses `POST /auth/reset-password`.
 - Auth cookie `ACCESS_TOKEN` is HttpOnly on the API origin (`SameSite=None; Secure; Path=/`). Frontend and API are cross-origin; the Next app never reads this cookie.
 - Axios uses `withCredentials: true` so browser sends `ACCESS_TOKEN` on API calls.
