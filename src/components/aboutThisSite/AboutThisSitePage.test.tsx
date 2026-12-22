@@ -5,8 +5,9 @@ import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import AboutThisSitePage from './AboutThisSitePage'
 
-const { pushMock, backMock, postMessageMock, pathnameRef } = vi.hoisted(() => ({
+const { pushMock, replaceMock, backMock, postMessageMock, pathnameRef } = vi.hoisted(() => ({
   pushMock: vi.fn(),
+  replaceMock: vi.fn(),
   backMock: vi.fn(),
   postMessageMock: vi.fn(),
   pathnameRef: { current: '/en/about-this-site' }
@@ -16,6 +17,7 @@ vi.mock('next/navigation', () => ({
   usePathname: () => pathnameRef.current,
   useRouter: () => ({
     push: pushMock,
+    replace: replaceMock,
     back: backMock
   })
 }))
@@ -51,6 +53,7 @@ const fillValidForm = async (user: ReturnType<typeof userEvent.setup>) => {
 describe('AboutThisSitePage', () => {
   beforeEach(() => {
     pushMock.mockClear()
+    replaceMock.mockClear()
     backMock.mockClear()
     postMessageMock.mockReset()
     pathnameRef.current = '/en/about-this-site'
@@ -148,6 +151,17 @@ describe('AboutThisSitePage', () => {
     await user.click(screen.getByRole('button', { name: '← Back' }))
 
     expect(backMock).toHaveBeenCalledTimes(1)
+    expect(pushMock).not.toHaveBeenCalled()
+  })
+
+  it('replaces history when switching language on this page', async () => {
+    const user = userEvent.setup()
+    renderPage()
+
+    await user.click(screen.getByRole('button', { name: /English/ }))
+    await user.click(await screen.findByRole('menuitem', { name: '繁體中文' }))
+
+    expect(replaceMock).toHaveBeenCalledWith('/zh-HK/about-this-site')
     expect(pushMock).not.toHaveBeenCalled()
   })
 

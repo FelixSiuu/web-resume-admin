@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import MyHeader from './myHeader'
 
 const pushMock = vi.fn()
+const replaceMock = vi.fn()
 const clearAuthSessionMock = vi.fn()
 const logoutMock = vi.fn()
 const clearQueryClientMock = vi.fn()
@@ -11,7 +12,8 @@ const clearQueryClientMock = vi.fn()
 vi.mock('next/navigation', () => ({
   usePathname: () => '/en/overview',
   useRouter: () => ({
-    push: pushMock
+    push: pushMock,
+    replace: replaceMock
   })
 }))
 
@@ -41,6 +43,7 @@ vi.mock('@/services/user.service', () => ({
 describe('MyHeader', () => {
   beforeEach(() => {
     pushMock.mockClear()
+    replaceMock.mockClear()
     clearAuthSessionMock.mockClear()
     logoutMock.mockClear()
     clearQueryClientMock.mockClear()
@@ -74,6 +77,17 @@ describe('MyHeader', () => {
 
     const language = screen.getByRole('button', { name: /English/ })
     expect(aboutLink.compareDocumentPosition(language) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  })
+
+  it('pushes a new history entry when switching language on overview', async () => {
+    const user = userEvent.setup()
+    render(<MyHeader />)
+
+    await user.click(screen.getByRole('button', { name: /English/ }))
+    await user.click(await screen.findByRole('menuitem', { name: '繁體中文' }))
+
+    expect(pushMock).toHaveBeenCalledWith('/zh-HK/overview')
+    expect(replaceMock).not.toHaveBeenCalled()
   })
 
   it('calls logout API then clears session and navigates to login', async () => {
