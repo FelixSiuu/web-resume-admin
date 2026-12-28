@@ -161,7 +161,6 @@ const zhHK: Messages = {
     verified: '已驗證',
     unverified: '未驗證',
     manageEmail: '管理電郵',
-    editResume: '編輯履歷',
     publicApi: '公開 API',
     publicApiIntro: '本節列出公開 API。這些網址無需登入即可呼叫。',
     publicApiLanguage:

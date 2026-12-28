@@ -159,7 +159,6 @@ export const en = {
     verified: 'Verified',
     unverified: 'Unverified',
     manageEmail: 'Manage email',
-    editResume: 'Edit resume',
     publicApi: 'Public API',
     publicApiIntro: 'This section lists public APIs. These URLs can be called without login.',
     publicApiLanguage:

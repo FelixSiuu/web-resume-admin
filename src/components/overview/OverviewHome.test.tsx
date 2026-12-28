@@ -211,12 +211,20 @@ describe('OverviewHome', () => {
     expect(await screen.findByText('Bind an email first.')).toBeInTheDocument()
   })
 
-  it('opens an existing editor route', async () => {
-    const user = userEvent.setup()
+  it('does not show the edit resume card', () => {
     renderOverview()
 
-    await user.click(screen.getByRole('button', { name: 'About Me' }))
-    expect(pushMock).toHaveBeenCalledWith('/en/overview/aboutme')
+    expect(screen.queryByText('Edit resume')).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'About Me' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Core Skills' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Working Exp' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Education' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Contact' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Projects' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Export PDF' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Account' })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Manage email' })).toBeInTheDocument()
+    expect(screen.getByText('Public API')).toBeInTheDocument()
   })
 
   it('explains public APIs and language selection in the current UI language', () => {

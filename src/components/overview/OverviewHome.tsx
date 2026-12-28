@@ -16,17 +16,6 @@ import { useSessionProbe } from './useSessionProbe'
 
 const { Paragraph, Text, Title } = Typography
 
-const editorLinks = [
-  { href: '/overview/aboutme', labelKey: 'aboutMe' },
-  { href: '/overview/coreskills', labelKey: 'coreSkills' },
-  { href: '/overview/workingexperience', labelKey: 'workingExperience' },
-  { href: '/overview/education', labelKey: 'education' },
-  { href: '/overview/contact', labelKey: 'contact' },
-  { href: '/overview/projects', labelKey: 'projects' },
-  { href: '/overview/export-pdf', labelKey: 'exportPdf' },
-  { href: '/overview/account', labelKey: 'account' }
-] as const
-
 const contiguousTextStyle = {
   whiteSpace: 'pre-wrap',
   overflowWrap: 'anywhere'
@@ -171,17 +160,6 @@ export default function OverviewHome() {
         <Button type="link" style={{ paddingInline: 0 }} onClick={() => router.push(href('/overview/account'))}>
           {t.overview.manageEmail}
         </Button>
-      </Card>
-
-      <Card>
-        <Title level={5}>{t.overview.editResume}</Title>
-        <Space wrap size="medium">
-          {editorLinks.map((item) => (
-            <Button key={item.href} type="link" style={{ paddingInline: 0 }} onClick={() => router.push(href(item.href))}>
-              {item.labelKey === 'workingExperience' ? t.pages.workingExperience : t.nav[item.labelKey]}
-            </Button>
-          ))}
-        </Space>
       </Card>
 
       <Card>

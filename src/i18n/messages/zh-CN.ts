@@ -161,7 +161,6 @@ const zhCN: Messages = {
     verified: '已验证',
     unverified: '未验证',
     manageEmail: '管理邮箱',
-    editResume: '编辑简历',
     publicApi: '公开 API',
     publicApiIntro: '本节列出公开 API。这些地址无需登录即可调用。',
     publicApiLanguage:
