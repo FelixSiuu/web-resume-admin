@@ -15,6 +15,7 @@ const LEGACY_EXACT = new Set([
   '/',
   '/login',
   '/forgot-password',
+  '/account-recovery',
   '/reset-password',
   '/verify-email',
   '/about-this-site',

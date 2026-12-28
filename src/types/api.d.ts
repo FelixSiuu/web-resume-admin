@@ -107,6 +107,14 @@ declare interface CoolDownVo {
   email?: string | null
 }
 
+/** Deleted-account details from POST /account/recovery/query. Timestamps are UTC with a trailing Z. */
+declare interface RecoveryQueryVo {
+  username: string
+  deletedAt: string
+  permanentlyDeleteTime: string
+  expiresInSeconds: number
+}
+
 declare type SocialLinkPlatform = 'github' | 'linkedin'
 
 declare interface SocialLinks {
