@@ -112,7 +112,7 @@ const zhCN: Messages = {
     queryAccount: '查询已删除账户',
     deletionTime: '删除时间',
     restoreDeadline: '恢复或彻底删除的期限',
-    pageValidity: '此页面还剩 {seconds} 秒有效',
+    pageValidity: '此页面还剩 {time} 有效',
     pageExpired: '此页面已过期。请再次查询已删除账户，才能恢复或彻底删除。',
     restore: '恢复账户',
     sendPermanentDeleteCode: '发送彻底删除验证码',

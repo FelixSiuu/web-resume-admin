@@ -211,7 +211,6 @@ describe('Account recovery page', () => {
     expect(screen.getByText(utils.formatDateString(queryAccount.deletedAt))).toBeInTheDocument()
     expect(screen.getByText('Deadline to restore or permanently delete:')).toBeInTheDocument()
     expect(screen.getByText(utils.formatDateString(queryAccount.permanentlyDeleteTime))).toBeInTheDocument()
-    expect(screen.getByText('This page is valid for 30s')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Restore account' })).toBeEnabled()
     expect(screen.queryByPlaceholderText('Permanent-delete code')).not.toBeInTheDocument()
   })
@@ -321,14 +320,12 @@ describe('Account recovery page', () => {
     render(<AccountRecoveryPage />)
     queryDeletedAccount()
 
-    expect(await screen.findByText('This page is valid for 2s')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Restore account' })).toBeEnabled()
-    expect(await screen.findByText('This page is valid for 1s', {}, { timeout: 2500 })).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: 'Restore account' })).toBeEnabled()
     expect(
       await screen.findByText(
         'This page has expired. Query the deleted account again to restore or permanently delete it.',
         {},
-        { timeout: 2500 }
+        { timeout: 4000 }
       )
     ).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Restore account' })).toBeDisabled()

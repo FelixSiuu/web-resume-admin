@@ -39,6 +39,13 @@ const cooldownSecondsFrom = (data: CoolDownVo | null | undefined): number | unde
   return data.cd > 0 ? data.cd : 0
 }
 
+const formatMmSs = (totalSeconds: number) => {
+  const wholeSeconds = Math.max(0, Math.floor(totalSeconds))
+  const minutes = Math.floor(wholeSeconds / 60)
+  const seconds = wholeSeconds % 60
+  return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`
+}
+
 const AccountRecoveryPage = () => {
   const { t, href, localizeKnown } = useI18n()
   const [usernameForm] = Form.useForm<UsernameFormValues>()
@@ -362,7 +369,7 @@ const AccountRecoveryPage = () => {
                 {pageExpired ? (
                   <Paragraph type="danger">{t.recovery.pageExpired}</Paragraph>
                 ) : (
-                  <Paragraph>{fill(t.recovery.pageValidity, { seconds: validitySeconds })}</Paragraph>
+                  <Paragraph>{fill(t.recovery.pageValidity, { time: formatMmSs(validitySeconds) })}</Paragraph>
                 )}
 
                 <Button

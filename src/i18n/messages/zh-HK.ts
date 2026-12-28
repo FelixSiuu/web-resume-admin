@@ -112,7 +112,7 @@ const zhHK: Messages = {
     queryAccount: '查詢已刪除帳戶',
     deletionTime: '刪除時間',
     restoreDeadline: '恢復或徹底刪除的期限',
-    pageValidity: '此頁面尚餘 {seconds} 秒有效',
+    pageValidity: '此頁面尚餘 {time} 有效',
     pageExpired: '此頁面已過期。請再次查詢已刪除帳戶，才能恢復或徹底刪除。',
     restore: '恢復帳戶',
     sendPermanentDeleteCode: '發送徹底刪除驗證碼',

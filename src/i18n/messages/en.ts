@@ -110,7 +110,7 @@ export const en = {
     queryAccount: 'Query deleted account',
     deletionTime: 'Deletion time',
     restoreDeadline: 'Deadline to restore or permanently delete',
-    pageValidity: 'This page is valid for {seconds}s',
+    pageValidity: 'This page is valid for {time}',
     pageExpired: 'This page has expired. Query the deleted account again to restore or permanently delete it.',
     restore: 'Restore account',
     sendPermanentDeleteCode: 'Send permanent-delete code',
