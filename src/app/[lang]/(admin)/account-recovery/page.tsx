@@ -70,6 +70,7 @@ const AccountRecoveryPage = () => {
 
   const pageExpired = queriedAccount !== null && validitySeconds <= 0
   const canOperate = queriedAccount !== null && validitySeconds > 0 && completedAction === null
+  const showQueryLookup = !canOperate
   const busy =
     isPendingSendQueryToken ||
     isPendingQueryDeletedAccount ||
@@ -301,56 +302,60 @@ const AccountRecoveryPage = () => {
 
         {completedAction === null ? (
           <>
-            <Form
-              form={usernameForm}
-              name="account-recovery-username"
-              size="large"
-              onFinish={onSendQueryCode}
-              disabled={busy}
-              autoComplete="off"
-            >
-              <Form.Item
-                name="username"
-                rules={[{ required: true, whitespace: true, message: t.auth.usernameRequired, transform: trimValue }]}
-              >
-                <Input prefix={<UserOutlined />} placeholder={t.auth.username} allowClear autoComplete="username" />
-              </Form.Item>
-
-              <Form.Item>
-                <Button
-                  block
-                  type="primary"
-                  htmlType="submit"
-                  disabled={busy || queryCooldownSeconds > 0}
+            {showQueryLookup ? (
+              <>
+                <Form
+                  form={usernameForm}
+                  name="account-recovery-username"
+                  size="large"
+                  onFinish={onSendQueryCode}
+                  disabled={busy}
+                  autoComplete="off"
                 >
-                  {isPendingSendQueryToken ? t.common.submitting : querySendLabel}
-                </Button>
-              </Form.Item>
-            </Form>
+                  <Form.Item
+                    name="username"
+                    rules={[{ required: true, whitespace: true, message: t.auth.usernameRequired, transform: trimValue }]}
+                  >
+                    <Input prefix={<UserOutlined />} placeholder={t.auth.username} allowClear autoComplete="username" />
+                  </Form.Item>
 
-            {querySendMessage ? <Paragraph>{querySendMessage}</Paragraph> : null}
+                  <Form.Item>
+                    <Button
+                      block
+                      type="primary"
+                      htmlType="submit"
+                      disabled={busy || queryCooldownSeconds > 0}
+                    >
+                      {isPendingSendQueryToken ? t.common.submitting : querySendLabel}
+                    </Button>
+                  </Form.Item>
+                </Form>
 
-            <Form
-              form={queryForm}
-              name="account-recovery-query"
-              size="large"
-              onFinish={onQueryAccount}
-              disabled={busy}
-              autoComplete="off"
-            >
-              <Form.Item
-                name="code"
-                rules={[{ required: true, whitespace: true, message: t.recovery.queryCodeRequired, transform: trimValue }]}
-              >
-                <Input prefix={<SafetyOutlined />} placeholder={t.recovery.queryCode} allowClear autoComplete="one-time-code" />
-              </Form.Item>
+                {querySendMessage ? <Paragraph>{querySendMessage}</Paragraph> : null}
 
-              <Form.Item>
-                <Button block htmlType="submit" disabled={busy}>
-                  {isPendingQueryDeletedAccount ? t.common.submitting : t.recovery.queryAccount}
-                </Button>
-              </Form.Item>
-            </Form>
+                <Form
+                  form={queryForm}
+                  name="account-recovery-query"
+                  size="large"
+                  onFinish={onQueryAccount}
+                  disabled={busy}
+                  autoComplete="off"
+                >
+                  <Form.Item
+                    name="code"
+                    rules={[{ required: true, whitespace: true, message: t.recovery.queryCodeRequired, transform: trimValue }]}
+                  >
+                    <Input prefix={<SafetyOutlined />} placeholder={t.recovery.queryCode} allowClear autoComplete="one-time-code" />
+                  </Form.Item>
+
+                  <Form.Item>
+                    <Button block htmlType="submit" disabled={busy}>
+                      {isPendingQueryDeletedAccount ? t.common.submitting : t.recovery.queryAccount}
+                    </Button>
+                  </Form.Item>
+                </Form>
+              </>
+            ) : null}
 
             {queriedAccount ? (
               <div className="mt-4">

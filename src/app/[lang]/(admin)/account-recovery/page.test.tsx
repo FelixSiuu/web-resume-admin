@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { cleanup, fireEvent, render as rtlRender, screen, waitFor } from '@testing-library/react'
+import { act, cleanup, fireEvent, render as rtlRender, screen, waitFor } from '@testing-library/react'
 import type { ReactElement } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { messagesFor } from '@/i18n/messages'
@@ -84,6 +84,20 @@ const cooldownSeconds = (label: string | null) => {
   return match ? Number(match[1]) : NaN
 }
 
+const expectQueryLookupVisible = () => {
+  expect(screen.getByPlaceholderText('Username')).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: /send query code/i })).toBeInTheDocument()
+  expect(screen.getByPlaceholderText('Query code')).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: /query deleted account/i })).toBeInTheDocument()
+}
+
+const expectQueryLookupHidden = () => {
+  expect(screen.queryByPlaceholderText('Username')).not.toBeInTheDocument()
+  expect(screen.queryByRole('button', { name: /send query code/i })).not.toBeInTheDocument()
+  expect(screen.queryByPlaceholderText('Query code')).not.toBeInTheDocument()
+  expect(screen.queryByRole('button', { name: /query deleted account/i })).not.toBeInTheDocument()
+}
+
 const expectCooldownAtMost = async (maxSeconds: number) => {
   const button = await screen.findByRole('button', { name: /^Resend in \d+s$/ })
   expect(button).toBeDisabled()
@@ -109,6 +123,7 @@ describe('Account recovery page', () => {
 
   afterEach(() => {
     cleanup()
+    vi.useRealTimers()
     vi.clearAllTimers()
   })
 
@@ -213,6 +228,7 @@ describe('Account recovery page', () => {
     expect(screen.getByText(utils.formatDateString(queryAccount.permanentlyDeleteTime))).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Restore account' })).toBeEnabled()
     expect(screen.queryByPlaceholderText('Permanent-delete code')).not.toBeInTheDocument()
+    expectQueryLookupHidden()
   })
 
   it('restores the account with the query code and stays on the page with a login link', async () => {
@@ -231,7 +247,9 @@ describe('Account recovery page', () => {
 
     render(<AccountRecoveryPage />)
     queryDeletedAccount()
-    fireEvent.click(await screen.findByRole('button', { name: 'Restore account' }))
+    expect(await screen.findByRole('button', { name: 'Restore account' })).toBeEnabled()
+    expectQueryLookupHidden()
+    fireEvent.click(screen.getByRole('button', { name: 'Restore account' }))
 
     await waitFor(() => {
       expect(restoreAccountMock).toHaveBeenCalledWith({ code: 'AbC123' })
@@ -265,7 +283,9 @@ describe('Account recovery page', () => {
 
     render(<AccountRecoveryPage />)
     queryDeletedAccount()
-    fireEvent.click(await screen.findByRole('button', { name: 'Send permanent-delete code' }))
+    expect(await screen.findByRole('button', { name: 'Send permanent-delete code' })).toBeEnabled()
+    expectQueryLookupHidden()
+    fireEvent.click(screen.getByRole('button', { name: 'Send permanent-delete code' }))
 
     await waitFor(() => {
       expect(sendPermanentDeleteTokenMock).toHaveBeenCalledWith({ code: 'AbC123' })
@@ -331,5 +351,50 @@ describe('Account recovery page', () => {
     expect(screen.getByRole('button', { name: 'Restore account' })).toBeDisabled()
     expect(screen.getByRole('button', { name: 'Send permanent-delete code' })).toBeDisabled()
     expect(restoreAccountMock).not.toHaveBeenCalled()
+    expectQueryLookupVisible()
+  })
+
+  it('hides query lookup after a successful query and shows it again after expiry', async () => {
+    sendQueryTokenMock.mockResolvedValueOnce({
+      isSuccess: true,
+      code: 'OK',
+      message: 'We sent a query code to your email.',
+      data: { cd: 0 }
+    })
+    queryDeletedAccountMock.mockResolvedValueOnce({
+      isSuccess: true,
+      code: 'OK',
+      message: 'Deleted account found.',
+      data: { ...queryAccount, expiresInSeconds: 2 }
+    })
+
+    vi.useFakeTimers()
+    render(<AccountRecoveryPage />)
+    sendQueryCode()
+
+    await act(async () => {
+      await Promise.resolve()
+    })
+    expect(screen.getByText('We sent a query code to your email.')).toBeInTheDocument()
+
+    queryDeletedAccount()
+    await act(async () => {
+      await Promise.resolve()
+    })
+
+    expect(screen.getByRole('button', { name: 'Restore account' })).toBeEnabled()
+    expectQueryLookupHidden()
+    expect(screen.queryByText('We sent a query code to your email.')).not.toBeInTheDocument()
+
+    await act(async () => {
+      vi.advanceTimersByTime(1000)
+    })
+    await act(async () => {
+      vi.advanceTimersByTime(1000)
+    })
+
+    expectQueryLookupVisible()
+    expect(screen.getByText('We sent a query code to your email.')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Restore account' })).toBeDisabled()
   })
 })
