@@ -163,7 +163,16 @@ export const en = {
     modalTitle: 'Delete account?',
     sendCode: 'Send verification code',
     permanentlyDelete: 'Permanently delete',
-    confirmBody: 'This action cannot be undone. You will need to register again to use this admin system.',
+    confirmScheduledDelete:
+      'After deletion, the system will permanently delete this account on schedule after 30 days. Until then, the data remains stored in the database.',
+    confirmRestoreWindow:
+      'You can restore the account within those 30 days. Deletion signs you out, and you cannot sign in during that period. Use the Account Recovery and Deletion entry on the login page to restore it.',
+    confirmNoRestoreAfter:
+      'After 30 days and the scheduled deletion, the account can no longer be restored.',
+    confirmPermanentDeleteEarly:
+      'To permanently delete the account early, go to the Account Recovery and Deletion page, complete email verification, and then permanently delete it.',
+    confirmPublicResumeHidden:
+      "For 30 days after deletion, others will not be able to obtain this account's public resume data. After the account is restored, this data will be provided again.",
     sendHint: 'Clicking Send verification code will send a verification code to your email.',
     verifyFirst: 'Verify your email first in the Email section on this page.',
     cannotUndo: 'This action cannot be undone.',

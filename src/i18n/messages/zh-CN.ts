@@ -165,7 +165,13 @@ const zhCN: Messages = {
     modalTitle: '要删除账户吗？',
     sendCode: '发送验证码',
     permanentlyDelete: '永久删除',
-    confirmBody: '此操作无法撤销。你需要重新注册才能再次使用这个管理系统。',
+    confirmScheduledDelete: '删除后，系统会在 30 天后排程彻底删除这个账户。在此期间，数据仍存储在数据库。',
+    confirmRestoreWindow:
+      '这 30 天内可以恢复账户。删除后会登出，期间也不能登录。请到登录页，通过「账户恢复与删除」入口恢复。',
+    confirmNoRestoreAfter: '满 30 天并完成排程删除后，账户将不能再恢复。',
+    confirmPermanentDeleteEarly: '如需提前彻底删除，请到「账户恢复与删除」页，先完成邮箱验证，再彻底删除账户。',
+    confirmPublicResumeHidden:
+      '删除后的 30 天内，其他人将无法取得这个账户公开的履历资料。恢复账户后，这些资料会重新提供。',
     sendHint: '点击“发送验证码”会把验证码发到你的邮箱。',
     verifyFirst: '请先在本页的邮箱区域验证你的邮箱。',
     cannotUndo: '此操作无法撤销。',

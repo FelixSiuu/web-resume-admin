@@ -1,7 +1,32 @@
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { messagesFor } from '@/i18n/messages'
 import DeleteAccountSection from './DeleteAccountSection'
+
+const confirmPoints = {
+  en: [
+    'After deletion, the system will permanently delete this account on schedule after 30 days. Until then, the data remains stored in the database.',
+    'You can restore the account within those 30 days. Deletion signs you out, and you cannot sign in during that period. Use the Account Recovery and Deletion entry on the login page to restore it.',
+    'After 30 days and the scheduled deletion, the account can no longer be restored.',
+    'To permanently delete the account early, go to the Account Recovery and Deletion page, complete email verification, and then permanently delete it.',
+    "For 30 days after deletion, others will not be able to obtain this account's public resume data. After the account is restored, this data will be provided again."
+  ],
+  'zh-HK': [
+    '刪除後，系統會在 30 天後排程徹底刪除這個帳戶。在此期間，資料仍儲存在資料庫。',
+    '這 30 天內可以恢復帳戶。刪除後會登出，期間也不能登入。請到登入頁，透過「帳戶恢復與刪除」入口恢復。',
+    '滿 30 天並完成排程刪除後，帳戶將不能再恢復。',
+    '如需提前徹底刪除，請到「帳戶恢復與刪除」頁，先完成郵箱驗證，再徹底刪除帳戶。',
+    '刪除後的 30 天內，其他人將無法取得這個帳戶公開的履歷資料。恢復帳戶後，這些資料會重新提供。'
+  ],
+  'zh-CN': [
+    '删除后，系统会在 30 天后排程彻底删除这个账户。在此期间，数据仍存储在数据库。',
+    '这 30 天内可以恢复账户。删除后会登出，期间也不能登录。请到登录页，通过「账户恢复与删除」入口恢复。',
+    '满 30 天并完成排程删除后，账户将不能再恢复。',
+    '如需提前彻底删除，请到「账户恢复与删除」页，先完成邮箱验证，再彻底删除账户。',
+    '删除后的 30 天内，其他人将无法取得这个账户公开的履历资料。恢复账户后，这些资料会重新提供。'
+  ]
+} as const
 
 beforeAll(() => {
   const original = window.getComputedStyle.bind(window)
@@ -56,13 +81,34 @@ describe('DeleteAccountSection', () => {
     pendingState.isPendingDeleteAccount = false
   })
 
+  it('uses the specified restore-window copy in all three languages', () => {
+    expect(messagesFor('en').deleteAccount.confirmScheduledDelete).toBe(confirmPoints.en[0])
+    expect(messagesFor('en').deleteAccount.confirmRestoreWindow).toBe(confirmPoints.en[1])
+    expect(messagesFor('en').deleteAccount.confirmNoRestoreAfter).toBe(confirmPoints.en[2])
+    expect(messagesFor('en').deleteAccount.confirmPermanentDeleteEarly).toBe(confirmPoints.en[3])
+    expect(messagesFor('en').deleteAccount.confirmPublicResumeHidden).toBe(confirmPoints.en[4])
+    expect(messagesFor('zh-HK').deleteAccount.confirmScheduledDelete).toBe(confirmPoints['zh-HK'][0])
+    expect(messagesFor('zh-HK').deleteAccount.confirmRestoreWindow).toBe(confirmPoints['zh-HK'][1])
+    expect(messagesFor('zh-HK').deleteAccount.confirmNoRestoreAfter).toBe(confirmPoints['zh-HK'][2])
+    expect(messagesFor('zh-HK').deleteAccount.confirmPermanentDeleteEarly).toBe(confirmPoints['zh-HK'][3])
+    expect(messagesFor('zh-HK').deleteAccount.confirmPublicResumeHidden).toBe(confirmPoints['zh-HK'][4])
+    expect(messagesFor('zh-CN').deleteAccount.confirmScheduledDelete).toBe(confirmPoints['zh-CN'][0])
+    expect(messagesFor('zh-CN').deleteAccount.confirmRestoreWindow).toBe(confirmPoints['zh-CN'][1])
+    expect(messagesFor('zh-CN').deleteAccount.confirmNoRestoreAfter).toBe(confirmPoints['zh-CN'][2])
+    expect(messagesFor('zh-CN').deleteAccount.confirmPermanentDeleteEarly).toBe(confirmPoints['zh-CN'][3])
+    expect(messagesFor('zh-CN').deleteAccount.confirmPublicResumeHidden).toBe(confirmPoints['zh-CN'][4])
+  })
+
   it('opens a warning step and does not delete until a code is confirmed', async () => {
     const user = setupUser()
     render(<DeleteAccountSection />)
 
     await openDialog(user)
 
-    expect(screen.getByText('This action cannot be undone. You will need to register again to use this admin system.')).toBeInTheDocument()
+    for (const point of confirmPoints.en) {
+      expect(screen.getByText(point)).toBeInTheDocument()
+    }
+    expect(screen.queryByText('This action cannot be undone. You will need to register again to use this admin system.')).not.toBeInTheDocument()
     expect(screen.getByText('Clicking Send verification code will send a verification code to your email.')).toBeInTheDocument()
     const sendButton = screen.getByRole('button', { name: 'Send verification code' })
     expect(sendButton).toHaveClass('ant-btn-primary')
@@ -71,6 +117,11 @@ describe('DeleteAccountSection', () => {
     expect(screen.getByRole('dialog').textContent).not.toMatch(/@/)
     expect(deleteAccountMock).not.toHaveBeenCalled()
     expect(requestDeleteTokenMock).not.toHaveBeenCalled()
+
+    await user.click(screen.getByRole('button', { name: 'Cancel' }))
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    expect(requestDeleteTokenMock).not.toHaveBeenCalled()
+    expect(deleteAccountMock).not.toHaveBeenCalled()
   })
 
   it('stays in the dialog after a successful send and deletes with the entered code', async () => {

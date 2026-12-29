@@ -165,7 +165,13 @@ const zhHK: Messages = {
     modalTitle: '要刪除帳戶嗎？',
     sendCode: '發送驗證碼',
     permanentlyDelete: '永久刪除',
-    confirmBody: '此操作無法還原。你需要重新註冊才能再使用這個管理系統。',
+    confirmScheduledDelete: '刪除後，系統會在 30 天後排程徹底刪除這個帳戶。在此期間，資料仍儲存在資料庫。',
+    confirmRestoreWindow:
+      '這 30 天內可以恢復帳戶。刪除後會登出，期間也不能登入。請到登入頁，透過「帳戶恢復與刪除」入口恢復。',
+    confirmNoRestoreAfter: '滿 30 天並完成排程刪除後，帳戶將不能再恢復。',
+    confirmPermanentDeleteEarly: '如需提前徹底刪除，請到「帳戶恢復與刪除」頁，先完成郵箱驗證，再徹底刪除帳戶。',
+    confirmPublicResumeHidden:
+      '刪除後的 30 天內，其他人將無法取得這個帳戶公開的履歷資料。恢復帳戶後，這些資料會重新提供。',
     sendHint: '按「發送驗證碼」會把驗證碼寄到你的電郵。',
     verifyFirst: '請先在本頁的電郵區塊驗證你的電郵。',
     cannotUndo: '此操作無法還原。',
