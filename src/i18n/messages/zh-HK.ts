@@ -160,7 +160,7 @@ const zhHK: Messages = {
   },
   deleteAccount: {
     title: '刪除帳戶',
-    summary: '永久刪除你的帳戶並登出。此操作無法還原。',
+    summary: '刪除你的帳戶並登出。刪除後 30 天內可以恢復。',
     button: '刪除帳戶',
     modalTitle: '要刪除帳戶嗎？',
     sendCode: '發送驗證碼',
@@ -174,7 +174,7 @@ const zhHK: Messages = {
       '刪除後的 30 天內，其他人將無法取得這個帳戶公開的履歷資料。恢復帳戶後，這些資料會重新提供。',
     sendHint: '按「發送驗證碼」會把驗證碼寄到你的電郵。',
     verifyFirst: '請先在本頁的電郵區塊驗證你的電郵。',
-    cannotUndo: '此操作無法還原。',
+    cannotUndo: '刪除後 30 天內可以恢復。',
     codeLabel: '驗證碼',
     codePlaceholder: '驗證碼',
     codeRequired: '請輸入驗證碼。',

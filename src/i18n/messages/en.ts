@@ -158,7 +158,7 @@ export const en = {
   },
   deleteAccount: {
     title: 'Delete Account',
-    summary: 'Permanently delete your account and sign out. This cannot be undone.',
+    summary: 'Delete your account and sign out. You can restore it within 30 days.',
     button: 'Delete Account',
     modalTitle: 'Delete account?',
     sendCode: 'Send verification code',
@@ -175,7 +175,7 @@ export const en = {
       "For 30 days after deletion, others will not be able to obtain this account's public resume data. After the account is restored, this data will be provided again.",
     sendHint: 'Clicking Send verification code will send a verification code to your email.',
     verifyFirst: 'Verify your email first in the Email section on this page.',
-    cannotUndo: 'This action cannot be undone.',
+    cannotUndo: 'You can restore the account within 30 days.',
     codeLabel: 'Verification code',
     codePlaceholder: 'Verification code',
     codeRequired: 'Please enter the verification code.',

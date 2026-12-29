@@ -97,12 +97,21 @@ describe('DeleteAccountSection', () => {
     expect(messagesFor('zh-CN').deleteAccount.confirmNoRestoreAfter).toBe(confirmPoints['zh-CN'][2])
     expect(messagesFor('zh-CN').deleteAccount.confirmPermanentDeleteEarly).toBe(confirmPoints['zh-CN'][3])
     expect(messagesFor('zh-CN').deleteAccount.confirmPublicResumeHidden).toBe(confirmPoints['zh-CN'][4])
+    expect(messagesFor('en').deleteAccount.summary).toBe(
+      'Delete your account and sign out. You can restore it within 30 days.'
+    )
+    expect(messagesFor('zh-HK').deleteAccount.summary).toBe('刪除你的帳戶並登出。刪除後 30 天內可以恢復。')
+    expect(messagesFor('zh-CN').deleteAccount.summary).toBe('删除你的账户并退出登录。删除后 30 天内可以恢复。')
+    expect(messagesFor('en').deleteAccount.cannotUndo).toBe('You can restore the account within 30 days.')
+    expect(messagesFor('zh-HK').deleteAccount.cannotUndo).toBe('刪除後 30 天內可以恢復。')
+    expect(messagesFor('zh-CN').deleteAccount.cannotUndo).toBe('删除后 30 天内可以恢复。')
   })
 
   it('opens a warning step and does not delete until a code is confirmed', async () => {
     const user = setupUser()
     render(<DeleteAccountSection />)
 
+    expect(screen.getByText('Delete your account and sign out. You can restore it within 30 days.')).toBeInTheDocument()
     await openDialog(user)
 
     for (const point of confirmPoints.en) {
@@ -137,7 +146,7 @@ describe('DeleteAccountSection', () => {
 
     expect(requestDeleteTokenMock).toHaveBeenCalledTimes(1)
     expect(await screen.findByText("We've sent a verification code to your email. Please check your inbox.")).toBeInTheDocument()
-    expect(screen.getByText('This action cannot be undone.')).toBeInTheDocument()
+    expect(screen.getByText('You can restore the account within 30 days.')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Resend' })).toHaveClass('ant-btn-link')
     expect(screen.getByRole('button', { name: 'Resend' })).not.toHaveClass('ant-btn-dangerous')
 

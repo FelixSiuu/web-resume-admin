@@ -160,7 +160,7 @@ const zhCN: Messages = {
   },
   deleteAccount: {
     title: '删除账户',
-    summary: '永久删除你的账户并退出登录。此操作无法撤销。',
+    summary: '删除你的账户并退出登录。删除后 30 天内可以恢复。',
     button: '删除账户',
     modalTitle: '要删除账户吗？',
     sendCode: '发送验证码',
@@ -174,7 +174,7 @@ const zhCN: Messages = {
       '删除后的 30 天内，其他人将无法取得这个账户公开的履历资料。恢复账户后，这些资料会重新提供。',
     sendHint: '点击“发送验证码”会把验证码发到你的邮箱。',
     verifyFirst: '请先在本页的邮箱区域验证你的邮箱。',
-    cannotUndo: '此操作无法撤销。',
+    cannotUndo: '删除后 30 天内可以恢复。',
     codeLabel: '验证码',
     codePlaceholder: '验证码',
     codeRequired: '请输入验证码。',
