@@ -65,6 +65,7 @@ export const en = {
     forgotPassword: 'Forgot password',
     logIn: ' Log in',
     registerNow: 'Register now!',
+    accountRecoveryEntry: 'Want to restore or permanently delete your account? Go to Account Recovery and Deletion.',
     loginFailed: 'Login failed, please try again.',
     registerTitle: 'Register!!',
     create: 'Create',
@@ -102,6 +103,30 @@ export const en = {
     verificationFailed: 'Verification failed',
     verificationFailedFallback: 'Verification failed.'
   },
+  recovery: {
+    title: 'Account Recovery and Deletion',
+    sendQueryCode: 'Send query code',
+    queryCode: 'Query code',
+    queryCodeRequired: 'Please enter the query code.',
+    queryAccount: 'Query deleted account',
+    deletionTime: 'Deletion time',
+    restoreDeadline: 'Deadline to restore or permanently delete',
+    pageValidity: 'This page is valid for {time}',
+    pageExpired: 'This page has expired. Query the deleted account again to restore or permanently delete it.',
+    restore: 'Restore account',
+    sendPermanentDeleteCode: 'Send permanent-delete code',
+    permanentDeleteCode: 'Permanent-delete code',
+    permanentDeleteCodeRequired: 'Please enter the permanent-delete code.',
+    permanentlyDelete: 'Permanently delete',
+    restored: 'Your account has been restored.',
+    goToLogin: 'Go to login',
+    permanentlyDeleted: 'Account permanently deleted.',
+    sendQueryFailed: 'Failed to send the query code, please try again.',
+    queryFailed: 'Failed to query the deleted account, please try again.',
+    restoreFailed: 'Failed to restore the account, please try again.',
+    sendPermanentDeleteFailed: 'Failed to send the permanent-delete code, please try again.',
+    permanentDeleteFailed: 'Failed to permanently delete the account, please try again.'
+  },
   account: {
     username: 'Username: {name}',
     email: 'Email',
@@ -133,15 +158,24 @@ export const en = {
   },
   deleteAccount: {
     title: 'Delete Account',
-    summary: 'Permanently delete your account and sign out. This cannot be undone.',
+    summary: 'Delete your account and sign out. You can restore it within 30 days.',
     button: 'Delete Account',
     modalTitle: 'Delete account?',
     sendCode: 'Send verification code',
-    permanentlyDelete: 'Permanently delete',
-    confirmBody: 'This action cannot be undone. You will need to register again to use this admin system.',
+    confirmDelete: 'Confirm deletion',
+    confirmScheduledDelete:
+      'After deletion, the system will permanently delete this account on schedule after 30 days. Until then, the data remains stored in the database.',
+    confirmRestoreWindow:
+      'You can restore the account within those 30 days. Deletion signs you out, and you cannot sign in during that period. Use the Account Recovery and Deletion entry on the login page to restore it.',
+    confirmNoRestoreAfter:
+      'After 30 days and the scheduled deletion, the account can no longer be restored.',
+    confirmPermanentDeleteEarly:
+      'To permanently delete the account early, go to the Account Recovery and Deletion page, complete email verification, and then permanently delete it.',
+    confirmPublicResumeHidden:
+      "For 30 days after deletion, others will not be able to obtain this account's public resume data. After the account is restored, this data will be provided again.",
     sendHint: 'Clicking Send verification code will send a verification code to your email.',
     verifyFirst: 'Verify your email first in the Email section on this page.',
-    cannotUndo: 'This action cannot be undone.',
+    cannotUndo: 'You can restore the account within 30 days.',
     codeLabel: 'Verification code',
     codePlaceholder: 'Verification code',
     codeRequired: 'Please enter the verification code.',
@@ -159,7 +193,6 @@ export const en = {
     verified: 'Verified',
     unverified: 'Unverified',
     manageEmail: 'Manage email',
-    editResume: 'Edit resume',
     publicApi: 'Public API',
     publicApiIntro: 'This section lists public APIs. These URLs can be called without login.',
     publicApiLanguage:

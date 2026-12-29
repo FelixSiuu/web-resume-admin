@@ -98,7 +98,7 @@ export default function AboutThisSitePage() {
   return (
     <div className="flex min-h-screen">
       <Layout>
-        <MyHeader showAccountActions={false} />
+        <MyHeader />
         <main className="flex-1 px-4 py-6 bg-[#f5f5f5]">
           <div className="mx-auto w-full max-w-[860px] rounded-md bg-white p-6">
             <Space orientation="vertical" size="middle">

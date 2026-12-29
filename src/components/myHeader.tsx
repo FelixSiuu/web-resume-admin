@@ -15,12 +15,7 @@ import { userService } from '@/services/user.service'
 
 const { Header } = Layout
 
-type MyHeaderProps = {
-  /** Logged-in pages show the greeting and logout. Auth pages pass false and keep only the language switch. */
-  showAccountActions?: boolean
-}
-
-const MyHeader = ({ showAccountActions = true }: MyHeaderProps) => {
+const MyHeader = () => {
   const router = useRouter()
   const queryClient = useQueryClient()
   const { t, href } = useI18n()
@@ -29,6 +24,7 @@ const MyHeader = ({ showAccountActions = true }: MyHeaderProps) => {
   } = theme.useToken()
   const user = useAuthStore((state) => state.user)
   const [isLoggingOut, setIsLoggingOut] = useState(false)
+  const username = user?.username
 
   const handleLogout = async () => {
     setIsLoggingOut(true)
@@ -47,9 +43,9 @@ const MyHeader = ({ showAccountActions = true }: MyHeaderProps) => {
 
   return (
     <Header style={{ background: colorBgContainer }} className="flex justify-end items-center">
-      {showAccountActions && user?.username && (
-        <Link href={href('/overview/account')} className="mr-4">
-          {fill(t.header.hi, { name: user.username })}
+      {username && (
+        <Link href={href('/overview')} className="mr-4">
+          {fill(t.header.hi, { name: username })}
         </Link>
       )}
       <Link href={href('/about-this-site')} className="mr-2 inline-flex items-center gap-1">
@@ -57,7 +53,7 @@ const MyHeader = ({ showAccountActions = true }: MyHeaderProps) => {
         {t.header.aboutThisSite}
       </Link>
       <LanguageSwitch />
-      {showAccountActions && (
+      {username && (
         <Button type="link" danger icon={<LogoutOutlined />} loading={isLoggingOut} onClick={() => void handleLogout()}>
           {t.header.logout}
         </Button>
