@@ -164,7 +164,7 @@ const zhCN: Messages = {
     button: '删除账户',
     modalTitle: '要删除账户吗？',
     sendCode: '发送验证码',
-    permanentlyDelete: '永久删除',
+    confirmDelete: '确认删除',
     confirmScheduledDelete: '删除后，系统会在 30 天后排程彻底删除这个账户。在此期间，数据仍存储在数据库。',
     confirmRestoreWindow:
       '这 30 天内可以恢复账户。删除后会登出，期间也不能登录。请到登录页，通过「账户恢复与删除」入口恢复。',

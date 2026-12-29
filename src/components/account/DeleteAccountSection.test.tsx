@@ -105,6 +105,12 @@ describe('DeleteAccountSection', () => {
     expect(messagesFor('en').deleteAccount.cannotUndo).toBe('You can restore the account within 30 days.')
     expect(messagesFor('zh-HK').deleteAccount.cannotUndo).toBe('刪除後 30 天內可以恢復。')
     expect(messagesFor('zh-CN').deleteAccount.cannotUndo).toBe('删除后 30 天内可以恢复。')
+    expect(messagesFor('en').deleteAccount.confirmDelete).toBe('Confirm deletion')
+    expect(messagesFor('zh-HK').deleteAccount.confirmDelete).toBe('確認刪除')
+    expect(messagesFor('zh-CN').deleteAccount.confirmDelete).toBe('确认删除')
+    expect(messagesFor('en').recovery.permanentlyDelete).toBe('Permanently delete')
+    expect(messagesFor('zh-HK').recovery.permanentlyDelete).toBe('徹底刪除')
+    expect(messagesFor('zh-CN').recovery.permanentlyDelete).toBe('彻底删除')
   })
 
   it('opens a warning step and does not delete until a code is confirmed', async () => {
@@ -122,7 +128,7 @@ describe('DeleteAccountSection', () => {
     const sendButton = screen.getByRole('button', { name: 'Send verification code' })
     expect(sendButton).toHaveClass('ant-btn-primary')
     expect(sendButton).not.toHaveClass('ant-btn-dangerous')
-    expect(screen.queryByRole('button', { name: 'Permanently delete' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Confirm deletion' })).not.toBeInTheDocument()
     expect(screen.getByRole('dialog').textContent).not.toMatch(/@/)
     expect(deleteAccountMock).not.toHaveBeenCalled()
     expect(requestDeleteTokenMock).not.toHaveBeenCalled()
@@ -150,7 +156,7 @@ describe('DeleteAccountSection', () => {
     expect(screen.getByRole('button', { name: 'Resend' })).toHaveClass('ant-btn-link')
     expect(screen.getByRole('button', { name: 'Resend' })).not.toHaveClass('ant-btn-dangerous')
 
-    const deleteButton = screen.getByRole('button', { name: 'Permanently delete' })
+    const deleteButton = screen.getByRole('button', { name: 'Confirm deletion' })
     expect(deleteButton).toBeDisabled()
     expect(deleteButton).toHaveClass('ant-btn-dangerous')
     expect(deleteButton).not.toHaveClass('ant-btn-primary')
@@ -270,7 +276,7 @@ describe('DeleteAccountSection', () => {
     expect(screen.getByText('Verify your email first in the Email section on this page.')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Send verification code' })).toBeInTheDocument()
     expect(screen.queryByRole('textbox', { name: 'Verification code' })).not.toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Permanently delete' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Confirm deletion' })).not.toBeInTheDocument()
     expect(screen.queryByText(/@/)).not.toBeInTheDocument()
     expect(deleteAccountMock).not.toHaveBeenCalled()
   })
@@ -306,7 +312,7 @@ describe('DeleteAccountSection', () => {
 
     const input = await screen.findByRole('textbox', { name: 'Verification code' })
     await user.type(input, 'AbC123')
-    await user.click(screen.getByRole('button', { name: 'Permanently delete' }))
+    await user.click(screen.getByRole('button', { name: 'Confirm deletion' }))
 
     expect(await screen.findByText('Verification code is incorrect')).toBeInTheDocument()
     expect(input).toHaveValue('AbC123')
@@ -326,7 +332,7 @@ describe('DeleteAccountSection', () => {
 
     const input = await screen.findByRole('textbox', { name: 'Verification code' })
     await user.type(input, '12ab!@')
-    await user.click(screen.getByRole('button', { name: 'Permanently delete' }))
+    await user.click(screen.getByRole('button', { name: 'Confirm deletion' }))
 
     expect(await screen.findByText('Enter a 6-character code using letters and numbers.')).toBeInTheDocument()
     expect(deleteAccountMock).not.toHaveBeenCalled()

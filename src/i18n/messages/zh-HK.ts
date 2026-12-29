@@ -164,7 +164,7 @@ const zhHK: Messages = {
     button: '刪除帳戶',
     modalTitle: '要刪除帳戶嗎？',
     sendCode: '發送驗證碼',
-    permanentlyDelete: '永久刪除',
+    confirmDelete: '確認刪除',
     confirmScheduledDelete: '刪除後，系統會在 30 天後排程徹底刪除這個帳戶。在此期間，資料仍儲存在資料庫。',
     confirmRestoreWindow:
       '這 30 天內可以恢復帳戶。刪除後會登出，期間也不能登入。請到登入頁，透過「帳戶恢復與刪除」入口恢復。',

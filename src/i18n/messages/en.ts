@@ -162,7 +162,7 @@ export const en = {
     button: 'Delete Account',
     modalTitle: 'Delete account?',
     sendCode: 'Send verification code',
-    permanentlyDelete: 'Permanently delete',
+    confirmDelete: 'Confirm deletion',
     confirmScheduledDelete:
       'After deletion, the system will permanently delete this account on schedule after 30 days. Until then, the data remains stored in the database.',
     confirmRestoreWindow:

@@ -195,7 +195,7 @@ const DeleteAccountSection = () => {
         open={open}
         onCancel={handleClose}
         afterClose={handleAfterClose}
-        okText={step === 'confirm' ? t.deleteAccount.sendCode : t.deleteAccount.permanentlyDelete}
+        okText={step === 'confirm' ? t.deleteAccount.sendCode : t.deleteAccount.confirmDelete}
         okType={step === 'verify' ? 'danger' : 'primary'}
         cancelText={t.common.cancel}
         confirmLoading={step === 'verify' ? isPendingDeleteAccount : isPendingRequestDeleteToken}
