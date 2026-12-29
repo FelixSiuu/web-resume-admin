@@ -8,6 +8,9 @@ const replaceMock = vi.fn()
 const clearAuthSessionMock = vi.fn()
 const logoutMock = vi.fn()
 const clearQueryClientMock = vi.fn()
+const authState = vi.hoisted(() => ({
+  user: { username: 'felix' } as { username: string } | null
+}))
 
 vi.mock('next/navigation', () => ({
   usePathname: () => '/en/overview',
@@ -29,7 +32,7 @@ vi.mock('@/services/auth-session', () => ({
 
 vi.mock('@/stores/auth.store', () => ({
   useAuthStore: (selector?: (state: { user: { username: string } | null }) => unknown) => {
-    const state = { user: { username: 'felix' } }
+    const state = { user: authState.user }
     return typeof selector === 'function' ? selector(state) : state
   }
 }))
@@ -47,13 +50,15 @@ describe('MyHeader', () => {
     clearAuthSessionMock.mockClear()
     logoutMock.mockClear()
     clearQueryClientMock.mockClear()
+    authState.user = { username: 'felix' }
   })
 
-  it('shows current username linking to account', () => {
+  it('shows current username linking to overview', () => {
     render(<MyHeader />)
-    const accountLink = screen.getByRole('link', { name: 'Hi, felix' })
-    expect(accountLink).toBeInTheDocument()
-    expect(accountLink).toHaveAttribute('href', '/en/overview/account')
+    const overviewLink = screen.getByRole('link', { name: 'Hi, felix' })
+    expect(overviewLink).toBeInTheDocument()
+    expect(overviewLink).toHaveAttribute('href', '/en/overview')
+    expect(screen.getByRole('button', { name: /logout/i })).toBeInTheDocument()
   })
 
   it('places About This Site after the greeting and before the language switch', () => {
@@ -67,10 +72,12 @@ describe('MyHeader', () => {
     expect(aboutLink.compareDocumentPosition(language) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   })
 
-  it('shows About This Site with an info icon on logged-out pages, left of the language switch', () => {
-    render(<MyHeader showAccountActions={false} />)
+  it('hides greeting and Logout when auth-user has no username', () => {
+    authState.user = null
+    render(<MyHeader />)
 
     expect(screen.queryByRole('link', { name: 'Hi, felix' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /logout/i })).not.toBeInTheDocument()
     const aboutLink = screen.getByRole('link', { name: /About This Site/ })
     expect(aboutLink).toHaveAttribute('href', '/en/about-this-site')
     expect(aboutLink.querySelector('.anticon-info-circle')).not.toBeNull()

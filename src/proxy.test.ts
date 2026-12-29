@@ -28,6 +28,7 @@ describe('proxy', () => {
     expect(locationOf('/overview/projects/new')).toBe('http://localhost:3000/en/overview/projects/new')
     expect(locationOf('/overview/projects/portfolio')).toBe('http://localhost:3000/en/overview/projects/portfolio')
     expect(locationOf('/forgot-password')).toBe('http://localhost:3000/en/forgot-password')
+    expect(locationOf('/account-recovery')).toBe('http://localhost:3000/en/account-recovery')
     expect(locationOf('/reset-password', '?token=abc')).toBe('http://localhost:3000/en/reset-password?token=abc')
     expect(locationOf('/verify-email', '?token=abc')).toBe('http://localhost:3000/en/verify-email?token=abc')
   })

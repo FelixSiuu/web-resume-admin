@@ -1,19 +1,21 @@
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { messagesFor } from '@/i18n/messages'
 import Login from './page'
 
-const { pushMock, setUserMock, setXsrfTokenMock, loginMock, refreshCaptchaMock, clearQueryClientMock } = vi.hoisted(() => ({
+const { pushMock, setUserMock, setXsrfTokenMock, loginMock, refreshCaptchaMock, clearQueryClientMock, pathnameRef } = vi.hoisted(() => ({
   pushMock: vi.fn(),
   setUserMock: vi.fn(),
   setXsrfTokenMock: vi.fn(),
   loginMock: vi.fn(),
   refreshCaptchaMock: vi.fn(),
-  clearQueryClientMock: vi.fn()
+  clearQueryClientMock: vi.fn(),
+  pathnameRef: { current: '/en/login' }
 }))
 
 vi.mock('next/navigation', () => ({
-  usePathname: () => '/en/login',
+  usePathname: () => pathnameRef.current,
   useRouter: () => ({
     push: pushMock
   })
@@ -59,6 +61,7 @@ describe('Login page', () => {
     loginMock.mockClear()
     refreshCaptchaMock.mockClear()
     clearQueryClientMock.mockClear()
+    pathnameRef.current = '/en/login'
   })
 
   it('submits login successfully and stores xsrf token', async () => {
@@ -139,5 +142,43 @@ describe('Login page', () => {
     render(<Login />)
 
     expect(screen.getByRole('link', { name: 'Forgot password' })).toHaveAttribute('href', '/en/forgot-password')
+    expect(screen.getByRole('button', { name: 'Register now!' })).toBeInTheDocument()
+  })
+
+  it('uses the specified recovery entry text in all three languages', () => {
+    expect(messagesFor('en').auth.accountRecoveryEntry).toBe(
+      'Want to restore or permanently delete your account? Go to Account Recovery and Deletion.'
+    )
+    expect(messagesFor('zh-HK').auth.accountRecoveryEntry).toBe('想恢復或徹底刪除帳戶？請前往「帳戶恢復與刪除」。')
+    expect(messagesFor('zh-CN').auth.accountRecoveryEntry).toBe('想恢复或彻底删除账户？请前往「账户恢复与删除」。')
+  })
+
+  it('links the recovery entry to account recovery in the current login language', () => {
+    render(<Login />)
+
+    expect(
+      screen.getByRole('link', {
+        name: 'Want to restore or permanently delete your account? Go to Account Recovery and Deletion.'
+      })
+    ).toHaveAttribute('href', '/en/account-recovery')
+  })
+
+  it('keeps the recovery entry on the same language as the login page', () => {
+    pathnameRef.current = '/zh-HK/login'
+    const { unmount } = render(<Login />)
+
+    expect(screen.getByRole('link', { name: '想恢復或徹底刪除帳戶？請前往「帳戶恢復與刪除」。' })).toHaveAttribute(
+      'href',
+      '/zh-HK/account-recovery'
+    )
+    unmount()
+
+    pathnameRef.current = '/zh-CN/login'
+    render(<Login />)
+
+    expect(screen.getByRole('link', { name: '想恢复或彻底删除账户？请前往「账户恢复与删除」。' })).toHaveAttribute(
+      'href',
+      '/zh-CN/account-recovery'
+    )
   })
 })

@@ -121,6 +121,9 @@ const Login = () => {
             </Button>
           </Form.Item>
         </Form>
+        <p className="mt-2 text-center">
+          <Link href={href('/account-recovery')}>{t.auth.accountRecoveryEntry}</Link>
+        </p>
       </div>
 
       <RegisterForm open={open} onCancel={handleCancel} handleRegisterSuccess={handleRegisterSuccess} handleRegisterError={handleRegisterError} />

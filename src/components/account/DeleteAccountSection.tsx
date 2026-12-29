@@ -195,7 +195,7 @@ const DeleteAccountSection = () => {
         open={open}
         onCancel={handleClose}
         afterClose={handleAfterClose}
-        okText={step === 'confirm' ? t.deleteAccount.sendCode : t.deleteAccount.permanentlyDelete}
+        okText={step === 'confirm' ? t.deleteAccount.sendCode : t.deleteAccount.confirmDelete}
         okType={step === 'verify' ? 'danger' : 'primary'}
         cancelText={t.common.cancel}
         confirmLoading={step === 'verify' ? isPendingDeleteAccount : isPendingRequestDeleteToken}
@@ -213,9 +213,13 @@ const DeleteAccountSection = () => {
       >
         {step === 'confirm' ? (
           <>
-            <Paragraph>
-              {t.deleteAccount.confirmBody}
-            </Paragraph>
+            <ol className="mb-4 list-decimal pl-5">
+              <li>{t.deleteAccount.confirmScheduledDelete}</li>
+              <li>{t.deleteAccount.confirmRestoreWindow}</li>
+              <li>{t.deleteAccount.confirmNoRestoreAfter}</li>
+              <li>{t.deleteAccount.confirmPermanentDeleteEarly}</li>
+              <li>{t.deleteAccount.confirmPublicResumeHidden}</li>
+            </ol>
             <Paragraph className="mb-0">
               {t.deleteAccount.sendHint}
             </Paragraph>
