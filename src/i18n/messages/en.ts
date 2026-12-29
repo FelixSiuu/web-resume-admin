@@ -65,6 +65,7 @@ export const en = {
     forgotPassword: 'Forgot password',
     logIn: ' Log in',
     registerNow: 'Register now!',
+    accountRecoveryEntry: 'Want to restore or permanently delete your account? Go to Account Recovery and Deletion.',
     loginFailed: 'Login failed, please try again.',
     registerTitle: 'Register!!',
     create: 'Create',

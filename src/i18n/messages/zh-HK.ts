@@ -67,6 +67,7 @@ const zhHK: Messages = {
     forgotPassword: '忘記密碼',
     logIn: '登入',
     registerNow: '立即註冊！',
+    accountRecoveryEntry: '想恢復或徹底刪除帳戶？請前往「帳戶恢復與刪除」。',
     loginFailed: '登入失敗，請再試一次。',
     registerTitle: '註冊！！',
     create: '建立',

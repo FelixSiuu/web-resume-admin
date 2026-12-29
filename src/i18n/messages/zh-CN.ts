@@ -67,6 +67,7 @@ const zhCN: Messages = {
     forgotPassword: '忘记密码',
     logIn: '登录',
     registerNow: '立即注册！',
+    accountRecoveryEntry: '想恢复或彻底删除账户？请前往「账户恢复与删除」。',
     loginFailed: '登录失败，请再试一次。',
     registerTitle: '注册！！',
     create: '创建',
